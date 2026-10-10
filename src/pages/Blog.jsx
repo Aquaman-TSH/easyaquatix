@@ -31,7 +31,10 @@ export default function Blog() {
 
   const q = query.trim().toLowerCase()
   const filtered = rest.filter((post) => {
-    const matchesCategory = category === 'All' || post.category === category
+    const matchesCategory =
+      category === 'All' ||
+      post.category === category ||
+      (post.categories || []).includes(category)
     const matchesQuery =
       !q ||
       [post.title, post.excerpt, post.content, post.tags?.join(' ')]

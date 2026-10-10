@@ -2119,6 +2119,7 @@ ORP can't tell you how much ammonia is in your tank. What it can do, once it kno
     date: '2026-10-10',
     readTime: '6 min read',
     category: 'Software & Tools',
+    categories: ['Advanced Aquatics'],
     tags: ['aquatic sentinel', 'orp', 'ammonia', 'water quality', 'overfeeding', 'trends', 'advanced aquatics'],
   },
 ];
@@ -2128,7 +2129,7 @@ export function getPostBySlug(slug) {
 }
 
 export function getPostsByCategory(category) {
-  return posts.filter(p => p.category === category);
+  return posts.filter((p) => p.category === category || (p.categories || []).includes(category));
 }
 
 export function getRecentPosts(count = 3) {
@@ -2138,7 +2139,7 @@ export function getRecentPosts(count = 3) {
 }
 
 export function getAllCategories() {
-  return [...new Set(posts.map((p) => p.category).filter(Boolean))].sort();
+  return [...new Set(posts.flatMap((p) => [p.category, ...(p.categories || [])]).filter(Boolean))].sort();
 }
 
 export function getRelatedPosts(post, count = 3) {
