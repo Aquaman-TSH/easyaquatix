@@ -1593,6 +1593,10 @@ Watch how parameters move after each water change. A tank that takes three days 
 
 Summer evaporation [concentrates hardness](/blog/summer-tank-care-beating-the-heat); winter heating dries the air and lowers temps. Compare this year's charts to last season's — not to an arbitrary ideal — and adjust your maintenance window accordingly.
 
+### The ORP and Ammonia Shadow
+
+One trend deserves its own deep dive. ORP won't tell you a ppm number, but a falling ORP compared with the tank's own baseline — cross-checked against pH, EC, and your Health records — is how you catch ammonia building and overfeeding before the fish show it. We explain the full story, including when the warning stays quiet on purpose, in [Spot Ammonia and Overfeeding Problems Early: Reading ORP and Other Trends in Aquatic Sentinel](/blog/reading-orp-ammonia-trends).
+
 ## Hardware in the Loop: IoT Devices That Watch With You
 
 Everything above relies on your own eyes, hands, and consistency. The advanced setup adds a second observer: hardware. Aquatic Sentinel connects to smart plugs, sensors, and switches over your home network — Tuya smart devices (cloud and local), Kasa/TP-Link plugs, ESPHome devices, and BLE probes — and turns equipment from something you check into something the system checks for you.
@@ -1992,6 +1996,130 @@ The full breakdown of every pick, including what to look for when you shop, live
     readTime: '7 min read',
     category: 'Getting Started',
     tags: ['hardware', 'thermometer', 'temperature monitor', 'heater', 'gravel vacuum', 'beginner', 'equipment'],
+  },
+  {
+    id: 26,
+    title: 'Spot Ammonia and Overfeeding Problems Early: Reading ORP and Other Trends in Aquatic Sentinel',
+    slug: 'reading-orp-ammonia-trends',
+    image: '/images/blog/reading-orp-ammonia-trends.svg',
+    excerpt: 'An ORP probe can\'t measure ammonia - but a falling ORP against your tank\'s own baseline, cross-checked with pH and EC, is an early warning to test before your fish notice. How the Ammonia risk warning works, why it never shows a ppm number, and what to do when it fires.',
+    content: `An ORP probe cannot measure ammonia by itself, but it can help you spot dangerous trends as they start. A falling ORP, a sliding pH or a climbing EC, each compared with your own tank's normal, is an early sign that ammonia may be building or that the tank is being overfed, and a prompt to test before your fish notice anything. This article is a companion to our [complete guide to Aquatic Sentinel for advanced hobbyists](/blog/aquatic-sentinel-advanced-hobbyists-guide), which covers the wider data-discipline picture.
+
+That is the idea behind **Ammonia risk**, a warning in Aquatic Sentinel. It reads a tank's ORP history, judges today's reading against that tank's own baseline, and checks it against pH, EC and your own records. It tells you one of three things: nothing, *watch*, or *test now*. It never tells you how much ammonia is in the water, because ORP can't measure that directly, and this article explains why that is a feature rather than a gap. You'll learn how the warning works, why it never gives a ppm figure, and what to do when it fires.
+
+## How Aquatic Sentinel Turns a Falling ORP Into a Warning
+
+The check runs on the ORP readings you already log, whether they come from a water quality monitor or a pen. It works in four steps.
+
+### 1. It learns your tank's normal
+
+The baseline is the tank's typical ORP over the past 60 days, averaged one point per day, so a probe that logs every 30 minutes doesn't outweigh a weekly manual test. It leaves out the most recent three days, so a developing problem can't drag its own baseline down. It also measures how much that tank normally varies, with a floor of 10 mV so a very steady tank doesn't turn a 5 mV blip into an emergency.
+
+### 2. It takes pH out of the picture
+
+A pH rise lowers ORP by itself, so a drop that pH explains shouldn't scare anyone. Before judging, the check adjusts for the change in pH, using about 30 mV per pH unit. Textbook chemistry says nearer 59 mV, but aquarium water responds less, so we under-correct on purpose. The worst result is a quieter warning, not a false alarm.
+
+### 3. It judges the drop
+
+The check compares the median of the last two days with the baseline.
+
+|Level|What triggers it|What the warning tells you|
+|-|-|-|
+|Normal|ORP is within its usual range|Nothing. It stays silent.|
+|Watch|At least 30 mV below baseline, and at least twice the tank's usual variation|Test ammonia today. Check for overfeeding, a dead or dying inhabitant, or an overdue water change.|
+|Test now|At least 60 mV below baseline and at least three times the usual variation, or a Watch plus a second sign|Test ammonia now. If it reads above zero, a water change and a day without feeding are the usual first steps.|
+
+The warning spells out the size of the change so you can judge it yourself. For example: *"ORP is about 60 mV below this tank's usual (350 → 290 mV over the last 2 days)."*
+
+### 4. It looks for a second sign
+
+A modest drop on its own earns a Watch. To reach Test now it needs backing from one of these:
+
+- pH has fallen by 0.15 or more.
+- EC is up by 15% or more (freshwater tanks only, because salt swamps EC).
+- ORP has already been sliding for several days, at least 15 mV below baseline between days three and seven back.
+- A death was logged in the tank's Health records in the last week.
+
+One reading is never enough for Test now. A single recent reading can raise a Watch, because one reading might be a probe glitch, but a second reading has to confirm it.
+
+### When it stays quiet on purpose
+
+The check needs at least five days of ORP readings spread over a week or more, plus a reading from the last 72 hours. Without that it says nothing rather than guessing. Silence is not an all-clear, and we say so below.
+
+You'll find the warning in the Trend Watch box on the Dashboard and on the Parameters page for the tank you're viewing. Trend Watch also flags slow pH slides and EC climbs on their own, which often point to waste building up.
+
+![The Ammonia risk warning in Aquatic Sentinel's Trend Watch, judging today's ORP against your tank's own baseline](/images/blog/reading-orp-ammonia-trends-warning.png)
+
+## Why an ORP Probe Can't Measure Ammonia
+
+ORP, or oxidation-reduction potential, is a single number in millivolts. A metal electrode sits in the water and reports the combined pull of everything that wants to take electrons (dissolved oxygen, for one) against everything that wants to give them up (organic waste, for another). Ammonia is part of that crowd, but it barely registers at the probe.
+
+What ORP does pick up is the *conditions* that tend to come with an ammonia problem. A tank that is falling behind on waste often has more organics, less dissolved oxygen, or both, and both pull ORP down. A falling ORP is a shadow of the problem, not a measurement of it.
+
+That is also why a falling ORP is ambiguous. Several things can lower it:
+
+- Ammonia and other waste building up: overfeeding, a dead or dying inhabitant, an overdue water change.
+- Low dissolved oxygen: warm water, weak flow, heavy stocking.
+- Heavy organic load: a dirty filter or decaying plant matter.
+- A pH rise, which lowers ORP all by itself.
+- A probe that needs calibrating, or one you just replaced.
+
+An ORP drop narrows the list of suspects. It does not name one.
+
+### Why there is no ppm number
+
+We did try to treat ORP like nitrate. Nitrate builds up steadily and moves a tank's conductivity (EC), so Aquatic Sentinel can estimate it from EC readings. Ammonia doesn't behave that way. In a cycled tank it reads zero almost every time you test, so there is almost nothing to calibrate against. In our own tank data, the best tank had six paired ORP and ammonia tests, topping out at 0.25 ppm. Across every tank there were only eight pairs.
+
+A ppm model fitted to eight points would be fiction. Worse, a confident "0.0 ppm estimated" sitting next to a falling ORP could talk someone out of testing, which is the dangerous direction to be wrong in. So the warning says *test* and leaves the number to your test kit.
+
+## Trends, Not Snapshots: Compare the Tank With Itself
+
+The useful question is not "what is my ORP?" but "is my ORP different from usual?" Healthy tanks sit at very different levels. A reef commonly settles around 350 mV, while a heavily planted freshwater tank is often nearer 200 mV. Published "healthy" ranges disagree with each other too, which is a good hint that no single number suits every tank.
+
+So the number that matters is the *departure* from that tank's own normal. A reading of 200 mV is a red flag on a reef and perfectly ordinary on a planted tank. Every tank also wobbles a little from day to day, so a useful warning has to know how much *your* tank normally wobbles before it calls a change meaningful.
+
+This is the same principle as setting alert thresholds from your own history instead of a guidebook: your tank is its own baseline.
+
+ORP isn't the only parameter worth trending. A pH that slides over several days, or an EC that climbs on a freshwater tank, is the same kind of slow signal. Both often accompany overfeeding or a filter that is struggling to keep up, and a chart shows the slope that a single test can't.
+
+## What Happened on a Real Tank
+
+On October 7, 2026, the warning fired on one of our own tanks. ORP had slipped below that tank's usual, the message told us to test ammonia, and ammonia had in fact risen. After a careful search, we found the source: a hidden dead fish. That is exactly the kind of problem nobody logs, because nobody knows it is there yet, and the trend is what gave it away. Looking for a dead inhabitant is one of the checks the warning suggests.
+
+What the event does show is the behavior we were aiming for: a falling ORP became a *specific action* (test ammonia, then go looking for the cause) instead of a number someone had to interpret.
+
+## Getting the Most From It
+
+A few habits help the warning do its best work:
+
+- **Keep the probe calibrated, and note the date.** Slow drift can look like a slide, so calibrate on your usual schedule. After you recalibrate or replace a probe, treat the next warnings with care until the new readings have built a fresh baseline.
+- **Keep your regular tests.** ORP can stay flat through some spikes, so the warning is an extra pair of eyes, not a replacement for the kit.
+- **Treat a zero reading as useful information.** If ammonia tests at zero, something still moved ORP below its usual. Low oxygen, a dirty filter and heavy organic load are worth ruling out, and you may have caught a different problem early.
+- **Log readings regularly.** Ammonia risk needs at least five days of readings, spread over a week or more, before it speaks up. A monitor that logs automatically gets you there fastest. The check also wants two recent readings before it gets loud, so one odd reading won't set it off.
+
+## Using It on Your Own Tank
+
+### Set it up once
+
+1. **Get ORP into the app.** A water quality monitor on your network builds a baseline fastest. A pen you read regularly works too. You need readings on at least five different days, spread over a week or more.
+2. **Keep the probe calibrated, and note the date.** If you recalibrate or replace it, you'll know to distrust the next warnings.
+3. **Log deaths in the Health records.** A death in the last week is one of the signs that lifts a Watch to Test now.
+
+### When the warning fires
+
+1. **Test ammonia and nitrite now.** Use the same kit you always use. Remember that the same total-ammonia reading is more dangerous in warmer, higher-pH water.
+2. **If ammonia is above zero,** stop feeding for a day, do a water change, and add aeration. Test again that evening, then twice a day until it's back to zero.
+3. **If ammonia reads zero,** don't shrug the warning off. Look at recent feeding, and check for a dead or hidden inhabitant, a clogged filter, weak flow, and the probe's calibration date.
+4. **Log the test either way.** Pairs of ORP readings and ammonia tests are the raw material for making this warning smarter, so a zero reading is worth recording too.
+
+### The short version
+
+ORP can't tell you how much ammonia is in your tank. What it can do, once it knows your tank's normal, is tell you it's time to find out, ideally before a fish does.`,
+    author: 'Easy Aquatix Team',
+    date: '2026-10-10',
+    readTime: '6 min read',
+    category: 'Software & Tools',
+    tags: ['aquatic sentinel', 'orp', 'ammonia', 'water quality', 'overfeeding', 'trends', 'advanced aquatics'],
   },
 ];
 

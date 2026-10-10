@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { useParams, Link } from 'react-router-dom'
 import { getPostBySlug, getRelatedPosts } from '../data/blog'
 import BlogCard from '../components/ui/BlogCard'
@@ -203,6 +203,7 @@ export default function BlogPost() {
   const post = getPostBySlug(slug)
   const related = useMemo(() => getRelatedPosts(post, 3), [post])
   const [copied, setCopied] = useState(false)
+  const [lightbox, setLightbox] = useState(null)
 
   const formatDate = (dateStr) => {
     return new Date(dateStr).toLocaleDateString('en-US', {
@@ -245,6 +246,20 @@ export default function BlogPost() {
       // Clipboard unavailable — ignore
     }
   }
+
+  const handleContentImageClick = (e) => {
+    if (e.target.tagName !== 'IMG') return
+    setLightbox({ src: e.target.src, alt: e.target.alt || '' })
+  }
+
+  useEffect(() => {
+    if (!lightbox) return
+    const onKey = (e) => {
+      if (e.key === 'Escape') setLightbox(null)
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [lightbox])
 
   if (!post) {
     return (
@@ -322,6 +337,7 @@ export default function BlogPost() {
         {/* Content */}
         <div
           className="prose prose-lg max-w-none"
+          onClick={handleContentImageClick}
           dangerouslySetInnerHTML={{ __html: renderContent(post.content) }}
         />
 
@@ -405,6 +421,38 @@ export default function BlogPost() {
 
       {/* Newsletter */}
       <NewsletterCTA />
+
+      {/* Image lightbox */}
+      {lightbox && (
+        <div
+          className="fixed inset-0 z-[100] bg-black/90 flex items-center justify-center p-4"
+          onClick={() => setLightbox(null)}
+          role="dialog"
+          aria-modal="true"
+          aria-label="Image viewer"
+        >
+          <button
+            onClick={() => setLightbox(null)}
+            aria-label="Close image viewer"
+            className="absolute top-5 right-5 w-11 h-11 flex items-center justify-center rounded-full bg-white/10 text-white hover:bg-white/20 transition-colors"
+          >
+            <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+
+          <div className="max-w-5xl w-full" onClick={(e) => e.stopPropagation()}>
+            <img
+              src={lightbox.src}
+              alt={lightbox.alt}
+              className="w-full max-h-[85vh] object-contain rounded-xl"
+            />
+            {lightbox.alt && (
+              <p className="text-center text-white/90 text-sm mt-4">{lightbox.alt}</p>
+            )}
+          </div>
+        </div>
+      )}
     </div>
   )
 }

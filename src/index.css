@@ -34,6 +34,11 @@ body {
   background-color: #fafbfc;
 }
 
+/* ===== Blog content images open in lightbox on click ===== */
+.prose img {
+  cursor: zoom-in;
+}
+
 /* ===== Scroll-triggered entrance animations ===== */
 .anim-hidden {
   opacity: 0;
