@@ -7,6 +7,8 @@
     "dev": "vite",
     "build": "vite build",
     "test:version": "node --test scripts/version.test.mjs",
+    "test:tools": "node --test scripts/aquariumTools.test.mjs",
+    "test": "node --test scripts/version.test.mjs scripts/aquariumTools.test.mjs",
     "preview": "vite preview",
     "deploy": "vite build && wrangler pages deploy dist --project-name easyaquatix --branch main"
   },
