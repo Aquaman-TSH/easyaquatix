@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { getFeaturedProducts } from '../data/products'
 import { getRecentPosts } from '../data/blog'
@@ -8,6 +9,7 @@ import AnimatedCounter from '../components/ui/AnimatedCounter'
 import { Bubbles, BubbleStream } from '../components/ui/AquaticAnimations'
 import { useInView } from '../hooks/useInView'
 import { usePageMeta } from '../hooks/usePageMeta'
+import { FALLBACK_PILL_LABEL, getLatestReleasePillLabel } from '../services/versionService'
 
 function AnimSection({ children, className = '', animClass = 'anim-hidden', delay = '' }) {
   const [ref, isVisible] = useInView()
@@ -21,6 +23,15 @@ function AnimSection({ children, className = '', animClass = 'anim-hidden', dela
 export default function Home() {
   const featuredProducts = getFeaturedProducts()
   const recentPosts = getRecentPosts(3)
+  const [releasePillLabel, setReleasePillLabel] = useState(FALLBACK_PILL_LABEL)
+
+  useEffect(() => {
+    let active = true
+    getLatestReleasePillLabel().then((label) => {
+      if (active) setReleasePillLabel(label)
+    })
+    return () => { active = false }
+  }, [])
 
   usePageMeta({
     title: 'Easy Aquatix - Smart Aquarium Solutions',
@@ -53,7 +64,7 @@ export default function Home() {
               className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/10 border border-white/25 text-sm text-primary-100 font-medium hover:bg-white/20 transition-colors mb-6 pill-glow"
             >
               <span className="w-2 h-2 rounded-full bg-accent-400" />
-              New: Aquatic Sentinel 3.82.21 is now available
+              {releasePillLabel}
               <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M7 17L17 7M7 7h10v10" />
               </svg>

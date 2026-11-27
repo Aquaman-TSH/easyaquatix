@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
+    "test:version": "node --test scripts/version.test.mjs",
     "preview": "vite preview",
     "deploy": "vite build && wrangler pages deploy dist --project-name easyaquatix --branch main"
   },
