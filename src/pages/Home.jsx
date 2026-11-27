@@ -9,7 +9,7 @@ import AnimatedCounter from '../components/ui/AnimatedCounter'
 import { Bubbles, BubbleStream } from '../components/ui/AquaticAnimations'
 import { useInView } from '../hooks/useInView'
 import { usePageMeta } from '../hooks/usePageMeta'
-import { FALLBACK_PILL_LABEL, getLatestReleasePillLabel } from '../services/versionService'
+import { FALLBACK_PILL_LABEL, getLatestReleasePillLabel, RELEASES_PAGE_URL } from '../services/versionService'
 
 function AnimSection({ children, className = '', animClass = 'anim-hidden', delay = '' }) {
   const [ref, isVisible] = useInView()
@@ -58,7 +58,7 @@ export default function Home() {
         <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-2 pb-28 sm:pb-36 lg:pb-44">
           <div className="max-w-3xl">
             <a
-              href="https://as.easyaquatix.com"
+              href={RELEASES_PAGE_URL}
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/10 border border-white/25 text-sm text-primary-100 font-medium hover:bg-white/20 transition-colors mb-6 pill-glow"

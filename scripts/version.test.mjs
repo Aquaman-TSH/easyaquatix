@@ -2,6 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {
   FALLBACK_PILL_LABEL,
+  RELEASES_PAGE_URL,
   releasePillLabel,
   versionFromTag
 } from '../src/services/versionService.js'
@@ -31,4 +32,11 @@ test('releasePillLabel uses the extracted version', () => {
 
 test('releasePillLabel falls back when there is no version', () => {
   assert.equal(releasePillLabel(''), FALLBACK_PILL_LABEL)
+})
+
+test('release pill points at the GitHub releases page', () => {
+  assert.equal(
+    RELEASES_PAGE_URL,
+    'https://github.com/Aquaman-TSH/aquasentinel-releases/releases/'
+  )
 })

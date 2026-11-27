@@ -1,4 +1,5 @@
 const RELEASES_API = 'https://api.github.com/repos/Aquaman-TSH/aquasentinel-releases/releases'
+export const RELEASES_PAGE_URL = 'https://github.com/Aquaman-TSH/aquasentinel-releases/releases/'
 const CACHE_DURATION = 10 * 60 * 1000
 
 export const FALLBACK_PILL_LABEL = 'Aquatic Sentinel — latest release'
