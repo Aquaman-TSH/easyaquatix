@@ -102,14 +102,12 @@ export default function ProductCard({ product }) {
           >
             View Details
           </button>
-          <a
-            href="https://github.com/Aquaman-TSH/aquasentinel-releases/releases"
-            target="_blank"
-            rel="noopener noreferrer"
+          <Link
+            to="/downloads"
             className="flex-1 text-center px-4 py-2.5 text-sm font-medium text-white bg-teal-600 rounded-xl hover:bg-teal-700 transition-colors"
           >
             Download Beta Now
-          </a>
+          </Link>
         </div>
       </div>
     </div>

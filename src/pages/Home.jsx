@@ -90,10 +90,10 @@ export default function Home() {
             </p>
             <div className="mt-10 flex flex-col sm:flex-row gap-4">
               <Link
-                to="/shop"
+                to="/downloads"
                 className="inline-flex items-center justify-center px-8 py-3.5 rounded-lg bg-white text-primary-700 font-semibold text-sm hover:bg-primary-50 transition-colors shadow-lg pulse-glow"
               >
-                Shop Now
+                Download Free Beta
               </Link>
               <Link
                 to="/about"
@@ -269,10 +269,10 @@ export default function Home() {
             <div>
               <h3 className="text-2xl font-bold text-gray-900 mb-4">Easy Setup</h3>
               <p className="text-gray-600 leading-relaxed mb-4">
-                Get started in minutes. Our software is intuitive, lightweight, and works on all major platforms. No complicated configuration — just sign up and start monitoring.
+                Get started in minutes. Our software is intuitive, lightweight, and runs on Windows, Linux and Android. No complicated configuration — download it, run the setup wizard, and start monitoring.
               </p>
               <ul className="space-y-3">
-                {['No complex configuration', 'Cloud-synced across devices'].map((item) => (
+                {['No complex configuration', 'Your data stays on your own computer'].map((item) => (
                   <li key={item} className="flex items-center gap-3 text-gray-600">
                     <span className="w-5 h-5 rounded-full bg-primary-100 flex items-center justify-center flex-shrink-0">
                       <svg className="w-3 h-3 text-primary-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M5 13l4 4L19 7" /></svg>

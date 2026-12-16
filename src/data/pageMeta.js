@@ -38,7 +38,7 @@ export const pageMeta = {
     description: 'Fishkeeping with a smile — comics, stories, and lighthearted takes on the aquarium hobby.',
   },
   '/downloads': {
-    title: 'Downloads | Easy Aquatix',
+    title: 'Download Aquatic Sentinel for Windows, Linux & Android | Easy Aquatix',
     description: 'Download the latest Easy Aquatix software and resources, including Aquatic Sentinel for Windows 10/11, Linux, and Android, plus the free NetDiagnose network diagnostic tool for Windows 10/11.',
   },
   '/support': {

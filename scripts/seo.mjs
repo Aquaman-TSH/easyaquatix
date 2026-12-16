@@ -12,7 +12,7 @@ import { posts } from '../src/data/blog.js'
 import { products } from '../src/data/products.js'
 import { pageMeta, getBlogPostMeta, getProductMeta } from '../src/data/pageMeta.js'
 import { buildHeadTags, canonicalUrl } from '../src/lib/seo.js'
-import { organizationLd, websiteLd, breadcrumbLd } from '../src/lib/structuredData.js'
+import { organizationLd, websiteLd, breadcrumbLd, softwareApplicationLd } from '../src/lib/structuredData.js'
 
 export const SEO_START = '<!--seo:start-->'
 export const SEO_END = '<!--seo:end-->'
@@ -23,6 +23,13 @@ export function escapeHtml(value) {
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;')
+}
+
+// Structured data for the static pages that have some.
+function jsonLdFor(path) {
+  if (path === '/') return [organizationLd(), websiteLd()]
+  if (path === '/downloads') return [softwareApplicationLd()]
+  return []
 }
 
 // Every route that should get its own prerendered HTML file.
@@ -36,7 +43,7 @@ export function getRouteEntries() {
       meta: { ...meta, path },
       // Home and the blog index change whenever a post is added.
       lastmod: path === '/' || path === '/blog' ? latestPostDate : undefined,
-      jsonLd: path === '/' ? [organizationLd(), websiteLd()] : [],
+      jsonLd: jsonLdFor(path),
     })
   }
 

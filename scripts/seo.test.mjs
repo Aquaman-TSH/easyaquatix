@@ -155,6 +155,16 @@ test('every route renders exactly one of each key tag', () => {
   }
 })
 
+test('downloads page carries SoftwareApplication data driven by the platform list, with no rating', () => {
+  const html = renderPage(template, getRouteEntries().find((e) => e.path === '/downloads'))
+  const match = html.match(/<script type="application\/ld\+json" data-seo-ld="[^"]+">(.+?)<\/script>/)
+  const data = JSON.parse(match[1])
+  assert.equal(data['@type'], 'SoftwareApplication')
+  assert.equal(data.operatingSystem, 'Windows, Linux, Android')
+  assert.equal(data.offers.price, '0')
+  assert.equal(data.aggregateRating, undefined)
+})
+
 test('home page carries Organization and WebSite data; posts carry breadcrumbs', () => {
   const entries = getRouteEntries()
   const home = renderPage(template, entries.find((e) => e.path === '/'))

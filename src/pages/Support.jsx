@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom'
 import NewsletterCTA from '../components/ui/NewsletterCTA'
 import { usePageMeta } from '../hooks/usePageMeta'
 import { pageMeta } from '../data/pageMeta'
+import { platformSummary } from '../data/downloads'
 
 export default function Support() {
   usePageMeta(pageMeta['/support'])
@@ -120,7 +121,7 @@ export default function Support() {
                 </svg>
               </summary>
               <div className="px-6 pb-5 text-gray-600 text-sm leading-relaxed">
-                Currently, Aquatic Sentinel is available for Windows. macOS and Linux versions are planned for future releases.
+                Aquatic Sentinel runs on {platformSummary}. Macs, iPhones and iPads can use it through a web browser while a Windows, Linux or Android copy is running. See the <Link to="/downloads" className="text-primary-600 font-medium">Downloads page</Link> for installers and steps.
               </div>
             </details>
 

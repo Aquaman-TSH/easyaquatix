@@ -4,18 +4,9 @@ import { getProductBySlug } from '../data/products'
 import { useCart } from '../context/CartContext'
 import { usePageMeta } from '../hooks/usePageMeta'
 import { getProductMeta, productNotFoundMeta } from '../data/pageMeta'
+import { appScreenshots } from '../data/screenshots'
 
-const screenshots = [
-  { src: '/images/app/dashboard.png', caption: 'Real-time dashboard with live parameters and trends' },
-  { src: '/images/app/parameters.png', caption: 'Water parameter tracking and charts' },
-  { src: '/images/app/automations.png', caption: 'Automation engine — WHEN/THEN rules with triggers and actions' },
-  { src: '/images/app/devices.png', caption: 'Smart device management — plugs, sensors, and switches' },
-  { src: '/images/app/power.png', caption: 'Power monitoring, cost estimates, and phantom loads' },
-  { src: '/images/app/timers.png', caption: 'Countdown and alarm timers with alerts' },
-  { src: '/images/app/schedules.png', caption: 'Maintenance scheduling across all your tanks' },
-  { src: '/images/app/assistant.png', caption: 'AI assistant with voice control' },
-  { src: '/images/app/settings.png', caption: 'Settings — including remote access' },
-]
+const screenshots = appScreenshots
 
 export default function ProductDetail() {
   const { slug } = useParams()
@@ -170,18 +161,16 @@ export default function ProductDetail() {
               </div>
             </div>
 
-            {/* Add to Cart */}
-            <a
-              href="https://github.com/Aquaman-TSH/aquasentinel-releases/releases"
-              target="_blank"
-              rel="noopener noreferrer"
+            {/* Download */}
+            <Link
+              to="/downloads"
               className="w-full sm:w-auto px-10 py-4 rounded-xl bg-primary-600 text-white font-semibold text-base hover:bg-primary-700 active:bg-primary-800 transition-colors shadow-lg shadow-primary-600/25 flex items-center justify-center gap-2"
             >
               <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 10y-2v4l3 3m0 0l-3-3m3 3v2a2 2 0 01-2 2H7a2 2 0 01-2-2V7a2 2 0 012-2h4a2 2 0 012 2v2m-2 0h2a2 2 0 012 2v2m-4 0h2m2-4h-2" />
               </svg>
               Download Beta Now
-            </a>
+            </Link>
 
             {/* Platform & Version */}
             <div className="mt-8 flex flex-wrap gap-4 text-sm text-gray-500">
