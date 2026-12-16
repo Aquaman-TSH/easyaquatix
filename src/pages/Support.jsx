@@ -1,12 +1,10 @@
 import { Link } from 'react-router-dom'
 import NewsletterCTA from '../components/ui/NewsletterCTA'
 import { usePageMeta } from '../hooks/usePageMeta'
+import { pageMeta } from '../data/pageMeta'
 
 export default function Support() {
-  usePageMeta({
-    title: 'Support Center | Easy Aquatix',
-    description: 'Find answers, get help, and learn how to make the most of Easy Aquatix products. Contact support within 24 hours.',
-  })
+  usePageMeta(pageMeta['/support'])
 
   return (
     <div>

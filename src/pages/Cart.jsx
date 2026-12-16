@@ -1,14 +1,12 @@
 import { Link } from 'react-router-dom'
 import { useCart } from '../context/CartContext'
 import { usePageMeta } from '../hooks/usePageMeta'
+import { pageMeta } from '../data/pageMeta'
 
 export default function Cart() {
   const { items, removeItem, updateQuantity, totalPrice, clearCart } = useCart()
 
-  usePageMeta({
-    title: 'Your Cart | Easy Aquatix',
-    description: 'Review the items in your Easy Aquatix cart and check out securely with Lemon Squeezy.',
-  })
+  usePageMeta(pageMeta['/cart'])
 
   const handleCheckout = () => {
     const checkoutUrl = 'https://YOUR_STORE.lemonsqueezy.com/checkout/buy'

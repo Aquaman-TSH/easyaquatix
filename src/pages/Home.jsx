@@ -9,6 +9,7 @@ import AnimatedCounter from '../components/ui/AnimatedCounter'
 import { Bubbles, BubbleStream } from '../components/ui/AquaticAnimations'
 import { useInView } from '../hooks/useInView'
 import { usePageMeta } from '../hooks/usePageMeta'
+import { pageMeta } from '../data/pageMeta'
 import { FALLBACK_PILL_LABEL, getLatestReleasePillLabel, RELEASES_PAGE_URL } from '../services/versionService'
 
 function AnimSection({ children, className = '', animClass = 'anim-hidden', delay = '' }) {
@@ -33,10 +34,7 @@ export default function Home() {
     return () => { active = false }
   }, [])
 
-  usePageMeta({
-    title: 'Easy Aquatix - Smart Aquarium Solutions',
-    description: 'Easy Aquatix helps aquarists monitor water parameters, track maintenance, and keep aquatic environments thriving with intelligent software and expert guides.',
-  })
+  usePageMeta(pageMeta['/'])
 
   return (
     <div>

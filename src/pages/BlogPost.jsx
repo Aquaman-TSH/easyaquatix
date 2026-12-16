@@ -4,6 +4,7 @@ import { getPostBySlug, getRelatedPosts } from '../data/blog'
 import BlogCard from '../components/ui/BlogCard'
 import NewsletterCTA from '../components/ui/NewsletterCTA'
 import { usePageMeta } from '../hooks/usePageMeta'
+import { getBlogPostMeta, postNotFoundMeta } from '../data/pageMeta'
 
 function escapeHtml(str) {
   return str
@@ -217,10 +218,7 @@ export default function BlogPost() {
   const encodedUrl = encodeURIComponent(shareUrl)
   const encodedTitle = encodeURIComponent(post ? post.title : '')
 
-  usePageMeta({
-    title: post ? `${post.title} | Easy Aquatix` : 'Post Not Found | Easy Aquatix',
-    description: post ? post.excerpt : 'The blog post you are looking for does not exist or has been removed.',
-  })
+  usePageMeta(post ? getBlogPostMeta(post) : postNotFoundMeta)
 
   const jsonLd = post
     ? {

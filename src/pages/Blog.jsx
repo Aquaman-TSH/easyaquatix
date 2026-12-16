@@ -4,6 +4,7 @@ import { posts, getAllCategories } from '../data/blog'
 import BlogCard from '../components/ui/BlogCard'
 import NewsletterCTA from '../components/ui/NewsletterCTA'
 import { usePageMeta } from '../hooks/usePageMeta'
+import { pageMeta } from '../data/pageMeta'
 
 function formatDate(dateStr) {
   return new Date(dateStr).toLocaleDateString('en-US', {
@@ -19,10 +20,7 @@ export default function Blog() {
 
   const categories = getAllCategories()
 
-  usePageMeta({
-    title: 'Blog & Resources | Easy Aquatix',
-    description: 'Tips, guides, and insights to help you become a better aquarist — water quality, maintenance, smart automation, and more.',
-  })
+  usePageMeta(pageMeta['/blog'])
 
   // Newest first, newest featured post gets the hero slot
   const sortedPosts = [...posts].sort((a, b) => new Date(b.date) - new Date(a.date))

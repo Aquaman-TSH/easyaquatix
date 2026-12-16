@@ -1,5 +1,6 @@
 import { Fragment, useEffect, useState } from 'react'
 import { usePageMeta } from '../hooks/usePageMeta'
+import { pageMeta } from '../data/pageMeta'
 
 const PAGES = [
   { src: '/images/humor/AIFK-ep1-pg1.jpg', alt: 'Fishkeeping 101, Episode 1 — Page 1' },
@@ -14,10 +15,7 @@ const PAGES = [
 const PDF_URL = '/images/humor/AIFK-Episode-1.pdf'
 
 export default function Humor() {
-  usePageMeta({
-    title: 'Humor | Easy Aquatix',
-    description: 'Fishkeeping with a smile — comics, stories, and lighthearted takes on the aquarium hobby.',
-  })
+  usePageMeta(pageMeta['/humor'])
 
   const [lightbox, setLightbox] = useState(null)
 

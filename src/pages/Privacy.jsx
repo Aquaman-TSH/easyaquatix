@@ -1,10 +1,8 @@
 import { usePageMeta } from '../hooks/usePageMeta'
+import { pageMeta } from '../data/pageMeta'
 
 export default function Privacy() {
-  usePageMeta({
-    title: 'Privacy Policy | Easy Aquatix',
-    description: "Easy Aquatix's privacy policy — how we collect, use, and protect your information.",
-  })
+  usePageMeta(pageMeta['/privacy'])
 
   const sections = [
     {

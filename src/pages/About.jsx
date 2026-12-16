@@ -1,11 +1,9 @@
 import { Link } from 'react-router-dom'
 import { usePageMeta } from '../hooks/usePageMeta'
+import { pageMeta } from '../data/pageMeta'
 
 export default function About() {
-  usePageMeta({
-    title: 'About Us | Easy Aquatix',
-    description: 'Easy Aquatix combines smart technology with expert knowledge to help aquarists maintain healthy, beautiful aquariums.',
-  })
+  usePageMeta(pageMeta['/about'])
 
   return (
     <div>

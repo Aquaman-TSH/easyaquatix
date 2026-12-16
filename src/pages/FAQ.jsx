@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom'
 import { usePageMeta } from '../hooks/usePageMeta'
+import { pageMeta } from '../data/pageMeta'
 
 const faqGroups = [
   {
@@ -68,10 +69,7 @@ const faqGroups = [
 ]
 
 export default function FAQ() {
-  usePageMeta({
-    title: 'FAQ | Easy Aquatix',
-    description: 'Answers to common questions about Easy Aquatix and Aquatic Sentinel — getting started, pricing, platforms, smart device support, and support options.',
-  })
+  usePageMeta(pageMeta['/faq'])
 
   return (
     <div>

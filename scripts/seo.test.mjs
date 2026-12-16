@@ -1,0 +1,166 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { existsSync, readFileSync } from 'node:fs'
+import { fileURLToPath } from 'node:url'
+import path from 'node:path'
+import { posts } from '../src/data/blog.js'
+import { products } from '../src/data/products.js'
+import { pageMeta } from '../src/data/pageMeta.js'
+import { ogCardSlugs } from '../src/data/ogCards.js'
+import { DEFAULT_OG_IMAGE, SITE_URL, buildHeadTags, canonicalUrl, resolveOgImage } from '../src/lib/seo.js'
+import { buildSitemap, escapeHtml, getRouteEntries, outputFileFor, renderPage } from './seo.mjs'
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
+const template = readFileSync(path.join(root, 'index.html'), 'utf8')
+const count = (haystack, needle) => haystack.split(needle).length - 1
+
+test('every static route in routes.jsx has page metadata, and nothing extra', () => {
+  const routes = readFileSync(path.join(root, 'src/routes.jsx'), 'utf8')
+  const paths = [...routes.matchAll(/<Route path="([^"]+)"/g)]
+    .map((match) => match[1])
+    .filter((p) => p !== '*' && !p.includes(':'))
+  assert.deepEqual([...paths].sort(), Object.keys(pageMeta).sort())
+})
+
+test('titles and descriptions are present and unique across every page', () => {
+  const entries = getRouteEntries()
+  const titles = new Set()
+  const descriptions = new Set()
+  for (const { path: p, meta } of entries) {
+    assert.ok(meta.title, `${p} has a title`)
+    assert.ok(meta.description, `${p} has a description`)
+    assert.ok(!titles.has(meta.title), `duplicate title: ${meta.title}`)
+    assert.ok(!descriptions.has(meta.description), `duplicate description on ${p}`)
+    titles.add(meta.title)
+    descriptions.add(meta.description)
+  }
+})
+
+test('canonicalUrl has no trailing slash except for the home page', () => {
+  assert.equal(canonicalUrl('/'), `${SITE_URL}/`)
+  assert.equal(canonicalUrl('/blog/'), `${SITE_URL}/blog`)
+  assert.equal(canonicalUrl('/blog/post'), `${SITE_URL}/blog/post`)
+})
+
+test('SVG images fall back to the default social card; raster images are kept', () => {
+  assert.equal(resolveOgImage('/images/blog/post.svg'), DEFAULT_OG_IMAGE)
+  assert.equal(resolveOgImage(undefined), DEFAULT_OG_IMAGE)
+  assert.equal(resolveOgImage('/images/blog/cycling-guide.jpg'), '/images/blog/cycling-guide.jpg')
+})
+
+test('buildHeadTags: noindex pages get robots and no canonical', () => {
+  const find = (tags, key, value) => tags.find((tag) => tag.attrs[key] === value)
+  const indexable = buildHeadTags({ title: 'T', description: 'D', path: '/about' }).tags
+  assert.equal(find(indexable, 'rel', 'canonical').attrs.href, `${SITE_URL}/about`)
+  assert.equal(find(indexable, 'name', 'robots'), undefined)
+
+  const hidden = buildHeadTags({ title: 'T', description: 'D', path: '/cart', noindex: true }).tags
+  assert.equal(find(hidden, 'name', 'robots').attrs.content, 'noindex, follow')
+  assert.equal(find(hidden, 'rel', 'canonical'), undefined)
+})
+
+test('buildHeadTags: social image URLs are absolute and articles carry publish data', () => {
+  const { tags } = buildHeadTags({
+    title: 'T',
+    description: 'D',
+    path: '/blog/x',
+    type: 'article',
+    publishedTime: '2026-01-02',
+    section: 'Fish Care',
+  })
+  const prop = (name) => tags.find((tag) => tag.attrs.property === name)?.attrs.content
+  assert.equal(prop('og:image'), `${SITE_URL}${DEFAULT_OG_IMAGE}`)
+  assert.equal(tags.find((tag) => tag.attrs.name === 'twitter:image').attrs.content, `${SITE_URL}${DEFAULT_OG_IMAGE}`)
+  assert.equal(prop('og:type'), 'article')
+  assert.equal(prop('article:published_time'), '2026-01-02')
+  assert.equal(prop('article:section'), 'Fish Care')
+})
+
+test('sitemap lists every post and product once, and excludes noindex pages', () => {
+  const sitemap = buildSitemap(getRouteEntries())
+  const locs = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1])
+
+  assert.equal(new Set(locs).size, locs.length, 'no duplicate URLs')
+  assert.ok(locs.every((loc) => loc.startsWith(`${SITE_URL}/`)))
+  for (const post of posts) assert.ok(locs.includes(`${SITE_URL}/blog/${post.slug}`), post.slug)
+  for (const product of products) assert.ok(locs.includes(`${SITE_URL}/product/${product.slug}`), product.slug)
+  assert.ok(!locs.includes(`${SITE_URL}/cart`), 'cart is noindex')
+  assert.ok(locs.includes(`${SITE_URL}/tools`) && locs.includes(`${SITE_URL}/downloads`))
+  // 14 indexable static pages + posts + products
+  assert.equal(locs.length, 14 + posts.length + products.length)
+  // the product slugs the old hand-written sitemap listed do not exist
+  assert.ok(!locs.some((loc) => loc.includes('aquatic-sentinel-pro')))
+})
+
+test('every share image a page points at exists in public/', () => {
+  for (const { path: p, meta } of getRouteEntries()) {
+    const image = resolveOgImage(meta.image)
+    assert.ok(existsSync(path.join(root, 'public', image)), `${p}: missing public${image}`)
+  }
+})
+
+test('posts with a generated card use it; others fall back to a raster image or the default', () => {
+  const entries = getRouteEntries()
+  for (const post of posts) {
+    const { meta } = entries.find((e) => e.path === `/blog/${post.slug}`)
+    const image = resolveOgImage(meta.image)
+    assert.ok(!image.endsWith('.svg'), post.slug)
+    if (ogCardSlugs.has(post.slug)) assert.equal(image, `/images/og/blog/${post.slug}.jpg`)
+  }
+})
+
+test('outputFileFor maps routes to files inside dist', () => {
+  assert.equal(outputFileFor('/'), 'index.html')
+  assert.equal(outputFileFor('/blog'), 'blog/index.html')
+  assert.equal(outputFileFor('/blog/some-post'), 'blog/some-post/index.html')
+})
+
+test('renderPage escapes text, keeps "$" literal, and cannot be broken out of', () => {
+  const entry = {
+    path: '/blog/x',
+    meta: {
+      title: 'Fish & "Chips" <b> | Easy Aquatix',
+      description: 'Heaters cost $8-12 and $& more, see "this".',
+      path: '/blog/x',
+    },
+    jsonLd: [{ name: '</script><script>alert(1)</script>' }],
+  }
+  const html = renderPage(template, entry)
+
+  assert.ok(html.includes('<title>Fish &amp; &quot;Chips&quot; &lt;b&gt; | Easy Aquatix</title>'))
+  assert.ok(html.includes('content="Heaters cost $8-12 and $&amp; more, see &quot;this&quot;."'))
+  assert.equal(count(html, '</script><script>alert(1)'), 0)
+  assert.equal(count(html, '<title>'), 1)
+  assert.equal(count(html, 'name="description"'), 1)
+})
+
+test('renderPage is idempotent', () => {
+  const entry = getRouteEntries().find((e) => e.path === '/')
+  const once = renderPage(template, entry)
+  assert.equal(renderPage(once, entry), once)
+})
+
+test('every route renders exactly one of each key tag', () => {
+  for (const entry of getRouteEntries()) {
+    const html = renderPage(template, entry)
+    const indexable = !entry.meta.noindex
+    assert.equal(count(html, '<title>'), 1, entry.path)
+    assert.equal(count(html, 'name="description"'), 1, entry.path)
+    assert.equal(count(html, 'property="og:title"'), 1, entry.path)
+    assert.equal(count(html, 'property="og:image"'), 1, entry.path)
+    assert.equal(count(html, 'rel="canonical"'), indexable ? 1 : 0, entry.path)
+    assert.equal(count(html, 'name="robots"'), indexable ? 0 : 1, entry.path)
+    // the template's own head content survives
+    assert.ok(html.includes('rel="icon"') && html.includes('id="root"'), entry.path)
+  }
+})
+
+test('home page carries Organization and WebSite data; posts carry breadcrumbs', () => {
+  const entries = getRouteEntries()
+  const home = renderPage(template, entries.find((e) => e.path === '/'))
+  assert.ok(home.includes('"@type":"Organization"') && home.includes('"@type":"WebSite"'))
+
+  const post = renderPage(template, entries.find((e) => e.path === `/blog/${posts[0].slug}`))
+  assert.ok(post.includes('"@type":"BreadcrumbList"'))
+  assert.ok(post.includes(`data-seo-ld="${escapeHtml(`${SITE_URL}/blog/${posts[0].slug}`)}"`))
+})

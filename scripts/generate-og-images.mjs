@@ -1,0 +1,108 @@
+// Generates the social-share cards (1200x630 PNG) used for Open Graph / Twitter previews:
+//   public/images/og/default.jpg          - fallback for pages without their own card
+//   public/images/og/blog/<slug>.jpg      - one per blog post
+// and writes src/data/ogCards.js, the list of slugs that have a card.
+//
+// Dev tool, not part of the build: run it after adding a blog post and commit the output.
+//   node scripts/generate-og-images.mjs
+// Needs Playwright with Chromium (not a project dependency): `npm i -D playwright`
+// then `npx playwright install chromium`, or any environment that already provides it.
+
+import { createRequire } from 'node:module'
+import { mkdir, readFile, writeFile } from 'node:fs/promises'
+import path from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { posts } from '../src/data/blog.js'
+import { OG_CARD_SIZE } from '../src/lib/seo.js'
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
+const outDir = path.join(root, 'public/images/og')
+
+let chromium
+try {
+  ;({ chromium } = createRequire(import.meta.url)('playwright'))
+} catch {
+  console.error('Playwright is not installed. Run: npm i -D playwright && npx playwright install chromium')
+  process.exit(1)
+}
+
+const esc = (text) => String(text).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+
+const logoBase64 = (await readFile(path.join(root, 'public/images/logo/easyaquatix-logo.png'))).toString('base64')
+
+function titleSize(title) {
+  if (title.length <= 40) return 68
+  if (title.length <= 70) return 58
+  return 48
+}
+
+function cardHtml({ eyebrow, title, subtitle, background }) {
+  return `<!doctype html><html><head><meta charset="utf-8"><style>
+    * { box-sizing: border-box; margin: 0; }
+    body { width: ${OG_CARD_SIZE.width}px; height: ${OG_CARD_SIZE.height}px; overflow: hidden;
+      font-family: 'Inter', 'Helvetica Neue', Arial, sans-serif; color: #fff; background: ${background};
+      position: relative; }
+    .orb { position: absolute; border-radius: 50%; background: #2dd4bf; opacity: .12; }
+    .o1 { width: 520px; height: 520px; right: -140px; top: -180px; }
+    .o2 { width: 380px; height: 380px; left: -120px; bottom: -200px; opacity: .08; background: #fff; }
+    .wrap { position: relative; height: 100%; padding: 64px 72px; display: flex; align-items: center; gap: 56px; }
+    .text { flex: 1; min-width: 0; display: flex; flex-direction: column; height: 100%; justify-content: center; }
+    .eyebrow { align-self: flex-start; font-size: 24px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase;
+      padding: 8px 20px; border-radius: 999px; background: rgba(255,255,255,.16); border: 1px solid rgba(255,255,255,.3); margin-bottom: 28px; }
+    h1 { font-size: ${titleSize(title)}px; line-height: 1.12; font-weight: 800; letter-spacing: -.02em;
+      display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+    .sub { margin-top: 26px; font-size: 28px; line-height: 1.4; color: rgba(255,255,255,.82); max-width: 700px; }
+    .site { position: absolute; left: 72px; bottom: 44px; font-size: 24px; font-weight: 600; color: rgba(255,255,255,.75); }
+    .badge { flex: none; width: 300px; height: 300px; border-radius: 50%; background: #fff; display: flex; align-items: center;
+      justify-content: center; box-shadow: 0 20px 60px rgba(0,0,0,.35); }
+    .badge img { width: 230px; height: auto; }
+  </style></head><body>
+    <div class="orb o1"></div><div class="orb o2"></div>
+    <div class="wrap">
+      <div class="text">
+        ${eyebrow ? `<div class="eyebrow">${esc(eyebrow)}</div>` : ''}
+        <h1>${esc(title)}</h1>
+        ${subtitle ? `<p class="sub">${esc(subtitle)}</p>` : ''}
+      </div>
+      <div class="badge"><img src="data:image/png;base64,${logoBase64}" alt=""></div>
+    </div>
+    <div class="site">easyaquatix.com</div>
+  </body></html>`
+}
+
+const browser = await chromium.launch()
+const page = await browser.newPage({ viewport: OG_CARD_SIZE, deviceScaleFactor: 1 })
+
+async function render(file, card) {
+  await mkdir(path.dirname(file), { recursive: true })
+  await page.setContent(cardHtml(card), { waitUntil: 'load' })
+  await page.evaluate(() => document.fonts.ready)
+  // JPEG: the smooth gradients make PNGs ~10x larger for no visible gain
+  await page.screenshot({ path: file, type: 'jpeg', quality: 88 })
+}
+
+await render(path.join(outDir, 'default.jpg'), {
+  title: 'Smart Solutions for Your Aquarium',
+  subtitle: 'Aquatic Sentinel software, free aquarium tools, and expert guides for fishkeepers.',
+  background: 'linear-gradient(135deg, #0a1628 0%, #0e2a4a 55%, #0f3a5a 100%)',
+})
+
+const slugs = []
+for (const post of posts) {
+  await render(path.join(outDir, 'blog', `${post.slug}.jpg`), {
+    eyebrow: post.category,
+    title: post.title,
+    background: 'linear-gradient(135deg, #0d9488 0%, #1e3a8a 100%)',
+  })
+  slugs.push(post.slug)
+}
+await browser.close()
+
+const manifest = `// Generated by scripts/generate-og-images.mjs - do not edit by hand.
+// Slugs of blog posts that have a share card at public/images/og/blog/<slug>.jpg.
+export const ogCardSlugs = new Set([
+${slugs.map((slug) => `  '${slug}',`).join('\n')}
+])
+`
+await writeFile(path.join(root, 'src/data/ogCards.js'), manifest)
+console.log(`og: wrote default.jpg and ${slugs.length} post cards`)

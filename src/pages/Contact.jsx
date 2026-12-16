@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { usePageMeta } from '../hooks/usePageMeta'
+import { pageMeta } from '../data/pageMeta'
 
 export default function Contact() {
   const [formData, setFormData] = useState({
@@ -10,10 +11,7 @@ export default function Contact() {
   })
   const [submitStatus, setSubmitStatus] = useState('idle') // 'idle' | 'loading' | 'success' | 'error'
 
-  usePageMeta({
-    title: 'Contact Us | Easy Aquatix',
-    description: 'Have a question, feedback, or need support? Contact the Easy Aquatix team — we respond within 24 hours.',
-  })
+  usePageMeta(pageMeta['/contact'])
 
   const handleChange = (e) => {
     setFormData({ ...formData, [e.target.name]: e.target.value })

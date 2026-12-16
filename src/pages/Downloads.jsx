@@ -1,11 +1,9 @@
 import { Link } from 'react-router-dom'
 import { usePageMeta } from '../hooks/usePageMeta'
+import { pageMeta } from '../data/pageMeta'
 
 export default function Downloads() {
-  usePageMeta({
-    title: 'Downloads | Easy Aquatix',
-    description: 'Download the latest Easy Aquatix software and resources, including Aquatic Sentinel for Windows 10/11, Linux, and Android, plus the free NetDiagnose network diagnostic tool for Windows 10/11.',
-  })
+  usePageMeta(pageMeta['/downloads'])
 
   return (
     <div>

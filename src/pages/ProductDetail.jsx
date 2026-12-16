@@ -3,6 +3,7 @@ import { useParams, Link } from 'react-router-dom'
 import { getProductBySlug } from '../data/products'
 import { useCart } from '../context/CartContext'
 import { usePageMeta } from '../hooks/usePageMeta'
+import { getProductMeta, productNotFoundMeta } from '../data/pageMeta'
 
 const screenshots = [
   { src: '/images/app/dashboard.png', caption: 'Real-time dashboard with live parameters and trends' },
@@ -22,12 +23,7 @@ export default function ProductDetail() {
   const { addItem } = useCart()
   const [lightbox, setLightbox] = useState(null)
 
-  usePageMeta({
-    title: product ? `${product.name} | Easy Aquatix` : 'Product Not Found | Easy Aquatix',
-    description: product
-      ? product.shortDescription
-      : 'The product you are looking for does not exist or has been removed.',
-  })
+  usePageMeta(product ? getProductMeta(product) : productNotFoundMeta)
 
   const jsonLd = product
     ? {
