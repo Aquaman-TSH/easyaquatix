@@ -4,7 +4,7 @@ const CACHE_DURATION = 10 * 60 * 1000
 
 export const FALLBACK_PILL_LABEL = 'Aquatic Sentinel — latest release'
 
-let cachedRelease = null
+let cachedReleases = null
 let cacheTime = 0
 let inflight = null
 
@@ -19,7 +19,7 @@ export function releasePillLabel(tagName) {
   return version ? `New: Aquatic Sentinel ${version} is now available` : FALLBACK_PILL_LABEL
 }
 
-async function fetchLatestRelease() {
+async function fetchReleases() {
   const response = await fetch(RELEASES_API, {
     headers: { Accept: 'application/vnd.github+json' },
     cache: 'no-cache'
@@ -34,31 +34,37 @@ async function fetchLatestRelease() {
     throw new Error('No releases found')
   }
 
-  // Beta builds are all published as prereleases, so /releases/latest is empty;
-  // the newest entry in the list is the current release.
-  return releases[0]
+  return releases
 }
 
-// The newest release (tag, publish date and downloadable assets), cached for ten
-// minutes and shared by everything on the page. Rejects if GitHub cannot be reached.
-export async function getLatestRelease() {
+// Every release, newest first, cached for ten minutes and shared by everything on the
+// page (home pill, Downloads, Changelog) so a visit makes one GitHub API request.
+// Rejects if GitHub cannot be reached.
+export async function getReleases() {
   const now = Date.now()
-  if (cachedRelease && now - cacheTime < CACHE_DURATION) {
-    return cachedRelease
+  if (cachedReleases && now - cacheTime < CACHE_DURATION) {
+    return cachedReleases
   }
 
   if (!inflight) {
-    inflight = fetchLatestRelease()
-      .then((release) => {
-        cachedRelease = release
+    inflight = fetchReleases()
+      .then((releases) => {
+        cachedReleases = releases
         cacheTime = Date.now()
-        return release
+        return releases
       })
       .finally(() => {
         inflight = null
       })
   }
   return inflight
+}
+
+// Beta builds are all published as prereleases, so /releases/latest is empty;
+// the newest entry in the list is the current release.
+export async function getLatestRelease() {
+  const releases = await getReleases()
+  return releases[0]
 }
 
 export async function getLatestReleasePillLabel() {

@@ -107,7 +107,10 @@ export default function Downloads() {
           </p>
           <p className="mt-3 text-sm text-primary-200 min-h-5" aria-live="polite">
             {release.status === 'ready' && release.version && (
-              <>Latest version {release.version}{publishedOn && <> &middot; released {publishedOn}</>}</>
+              <>
+                Latest version {release.version}{publishedOn && <> &middot; released {publishedOn}</>} &middot;{' '}
+                <Link to="/changelog" className="underline hover:text-white">What&apos;s new</Link>
+              </>
             )}
             {release.status === 'loading' && 'Checking for the latest version…'}
             {release.status === 'error' && "Couldn't check the latest version. The button below opens every download."}

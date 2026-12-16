@@ -86,8 +86,8 @@ test('sitemap lists every post and product once, and excludes noindex pages', ()
   for (const product of products) assert.ok(locs.includes(`${SITE_URL}/product/${product.slug}`), product.slug)
   assert.ok(!locs.includes(`${SITE_URL}/cart`), 'cart is noindex')
   assert.ok(locs.includes(`${SITE_URL}/tools`) && locs.includes(`${SITE_URL}/downloads`))
-  // 14 indexable static pages + posts + products
-  assert.equal(locs.length, 14 + posts.length + products.length)
+  // 15 indexable static pages + posts + products
+  assert.equal(locs.length, 15 + posts.length + products.length)
   // the product slugs the old hand-written sitemap listed do not exist
   assert.ok(!locs.some((loc) => loc.includes('aquatic-sentinel-pro')))
 })

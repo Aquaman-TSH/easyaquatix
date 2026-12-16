@@ -1,46 +1,34 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useInView } from '../../hooks/useInView'
 
+// Counts up once to `end` and stops there. The number on screen is always the
+// number that was passed in: no random start, no ticking past it, no reset.
 export default function AnimatedCounter({ end, suffix = '', prefix = '', duration = 2000, className = '' }) {
-  const [count, setCount] = useState(() => 10 + Math.floor(Math.random() * 40))
+  const [count, setCount] = useState(0)
   const [ref, isVisible] = useInView()
-  const phaseRef = useRef(0)
 
-  // Initial count-up animation
   useEffect(() => {
-    if (!isVisible || phaseRef.current !== 0) return
-    phaseRef.current = 1
+    if (!isVisible) return
 
+    const reduceMotion =
+      typeof window.matchMedia === 'function' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    if (reduceMotion) {
+      setCount(end)
+      return
+    }
+
+    let frame
     const startTime = performance.now()
     const step = (now) => {
-      const elapsed = now - startTime
-      const progress = Math.min(elapsed / duration, 1)
+      const progress = Math.min((now - startTime) / duration, 1)
       const eased = 1 - Math.pow(1 - progress, 3)
-      setCount(Math.floor(eased * end))
-      if (progress < 1) requestAnimationFrame(step)
+      setCount(progress < 1 ? Math.floor(eased * end) : end)
+      if (progress < 1) frame = requestAnimationFrame(step)
     }
-    requestAnimationFrame(step)
+    frame = requestAnimationFrame(step)
+    return () => cancelAnimationFrame(frame)
   }, [isVisible, end, duration])
-
-  // Continuous slow climb
-  useEffect(() => {
-    if (!isVisible || phaseRef.current !== 1) return
-
-    const interval = setInterval(() => {
-      setCount((c) => c + 1)
-    }, 2000 + Math.random() * 1500)
-
-    return () => clearInterval(interval)
-  }, [isVisible])
-
-  // Reset every 10 minutes to a small random number
-  useEffect(() => {
-    const resetInterval = setInterval(() => {
-      setCount(10 + Math.floor(Math.random() * 40))
-    }, 10 * 60 * 1000)
-
-    return () => clearInterval(resetInterval)
-  }, [end])
 
   return (
     <span ref={ref} className={className}>

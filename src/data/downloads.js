@@ -65,6 +65,9 @@ export const platforms = [
   },
 ]
 
+// Counts stated in the releases README; update them when a release changes them.
+export const appFacts = { parameters: 13, species: 217 }
+
 // Devices that cannot run the app but can open it in a browser while one of the
 // platforms above is running.
 export const browserOnlyDevices = ['mac', 'ios']

@@ -90,13 +90,13 @@ export default function About() {
                   and sticky notes was tedious and error-prone. We knew there had to be a better way.
                 </p>
                 <p>
-                  In 2025 we started development of Aquatic Sentinel — our flagship management software — and it quickly became
-                  the go-to tool for aquarists who wanted a smarter, cleaner way to manage their tanks.
+                  In 2025 we started development of Aquatic Sentinel — our flagship management software — for aquarists
+                  who want a smarter, cleaner way to manage their tanks.
                 </p>
                 <p>
                   Since then, we've expanded our product line to include professional-grade tools, comprehensive
-                  guides, and utilities that cover every aspect of aquarium keeping. Our growing community of
-                  thousands of users inspires us to keep pushing boundaries.
+                  guides, and utilities that cover every aspect of aquarium keeping. Our growing beta community
+                  inspires us to keep pushing boundaries.
                 </p>
               </div>
             </div>
