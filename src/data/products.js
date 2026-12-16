@@ -21,9 +21,8 @@ export const products = [
     ],
     image: '/images/shop/dashboard.png',
     images: ['/images/shop/dashboard.png'],
-    badge: 'Best Seller',
-    rating: 5,
-    reviewCount: 124,
+    badge: 'Free Beta',
+    featured: true,
     platform: platformSummary,
     lemonSqueezyVariantId: 'YOUR_VARIANT_ID_HERE',
   },
@@ -44,5 +43,5 @@ export function getProductsByCategory(category) {
 }
 
 export function getFeaturedProducts() {
-  return products.filter(p => p.badge);
+  return products.filter(p => p.featured);
 }
