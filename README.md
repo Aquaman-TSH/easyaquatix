@@ -45,7 +45,8 @@ The dev server runs at **http://localhost:4105** (port is fixed via `strictPort`
 | Command | What it does |
 |---|---|
 | `npm run dev` | Start the Vite dev server on port 4105 |
-| `npm run build` | Production build to `dist/` |
+| `npm run build` | Production build to `dist/`, then generates `sitemap.xml` and per-page HTML with SEO tags |
+| `npm test` | Run the unit tests (version, aquarium tools, SEO) |
 | `npm run preview` | Preview the production build locally |
 | `npm run deploy` | Build, then deploy `dist/` to Cloudflare Pages |
 
@@ -81,6 +82,12 @@ src/
 ## Blog
 
 The blog is the education engine of the site — 20+ articles written for new fishkeepers, from cycling and water parameters to species care guides and smart-tank setup. Content lives in `src/data/blog.js`.
+
+## SEO
+
+Page titles, descriptions and indexing rules live in `src/data/pageMeta.js`, and blog and product pages derive theirs from `blog.js` and `products.js`. `npm run build` uses them to write `dist/sitemap.xml` and a real HTML file per route (title, canonical, Open Graph and Twitter tags) so crawlers and link previews work without running JavaScript. A new route needs an entry in `pageMeta.js`; `npm test` fails if it is missing.
+
+Social share cards live in `public/images/og/`. After adding a blog post, run `node scripts/generate-og-images.mjs` (needs Playwright with Chromium) and commit the new card; posts without one fall back to their image or the default card.
 
 ## API
 

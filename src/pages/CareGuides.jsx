@@ -1,11 +1,9 @@
 import { Link } from 'react-router-dom'
 import { usePageMeta } from '../hooks/usePageMeta'
+import { pageMeta } from '../data/pageMeta'
 
 export default function CareGuides() {
-  usePageMeta({
-    title: 'Care Guides | Easy Aquatix',
-    description: 'Comprehensive aquarium care guides for every level — cycling, water quality, maintenance, and advanced topics.',
-  })
+  usePageMeta(pageMeta['/care-guides'])
 
   return (
     <div>

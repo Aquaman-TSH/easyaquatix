@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { usePageMeta } from '../hooks/usePageMeta'
+import { pageMeta } from '../data/pageMeta'
 import {
   FISH_PRESETS,
   TANK_TYPES,
@@ -648,10 +649,7 @@ function CycleChecker() {
 export default function Tools() {
   const [activeTool, setActiveTool] = useState('water-change')
 
-  usePageMeta({
-    title: 'Aquarium Tools | Easy Aquatix',
-    description: 'Free aquarium calculators for water changes, medication dosing, parameter ranges, tank volume, stocking checks, and nitrogen-cycle staging.',
-  })
+  usePageMeta(pageMeta['/tools'])
 
   return (
     <div>

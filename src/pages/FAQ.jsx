@@ -1,5 +1,7 @@
 import { Link } from 'react-router-dom'
 import { usePageMeta } from '../hooks/usePageMeta'
+import { pageMeta } from '../data/pageMeta'
+import { platformSummary } from '../data/downloads'
 
 const faqGroups = [
   {
@@ -15,7 +17,11 @@ const faqGroups = [
       },
       {
         question: 'What platforms does Aquatic Sentinel support?',
-        answer: 'Aquatic Sentinel runs locally on Windows. For remote users using phones and other mobile devices, it will run on devices that run Android, iOS, macOS, Linux, and others that support standard web browsers.',
+        answer: (
+          <>
+            Aquatic Sentinel runs on {platformSummary}. Macs, iPhones and iPads can use it through a web browser while a Windows, Linux or Android copy is running. Installers and steps are on the <Link to="/downloads" className="text-primary-600 font-medium">Downloads page</Link>.
+          </>
+        ),
       },
     ],
   },
@@ -68,10 +74,7 @@ const faqGroups = [
 ]
 
 export default function FAQ() {
-  usePageMeta({
-    title: 'FAQ | Easy Aquatix',
-    description: 'Answers to common questions about Easy Aquatix and Aquatic Sentinel — getting started, pricing, platforms, smart device support, and support options.',
-  })
+  usePageMeta(pageMeta['/faq'])
 
   return (
     <div>
