@@ -5,6 +5,7 @@
 export const blogWidgetNames = [
   'toc',
   'fishkeeping-quiz',
+  'key-rules',
   'beginner-evidence',
   'failure-chart',
   'success-plan',

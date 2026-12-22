@@ -2134,17 +2134,19 @@ ORP can't tell you how much ammonia is in your tank. What it can do, once it kno
 
 Almost every beginner's first tank starts with excitement and ends with a question: why did my fish die? The reassuring part is that the reasons are few, well understood and preventable. This guide shows you what they are, when they tend to strike, and what to do about each one.
 
-If you have not taken the quiz above yet, do it first. It takes about two minutes and gives you an honest answer on whether fish keeping fits your life right now. Then read on for the evidence, a chart of every reason beginners fail (with the fix for each), and a plan for your first six months.
+If you have not taken the quiz above yet, do it first. It takes about two minutes and gives you an honest answer on whether fish keeping fits your life right now. Then read on for what we know about why beginners fail, a chart of every reason (with the fix for each), and a plan for your first six months.
+
+!widget[key-rules]
 
 ## The honest truth about beginner failure
 
-You may have read that most new fish keepers quit within a year or two. It is a popular claim, repeated so often that it feels like fact. We went looking for the survey behind it and could not find one.
+You will often hear that most new fish keepers give up within the first year or two. It is something hobbyists say to each other, and it rings true to anyone who has watched a first tank go wrong. But the figures people quote are anecdotal: they are passed around on forums and blogs, and we have not been able to trace any of them to a published study. Treat them as a sign that beginners struggle, not as a measurement.
 
 !widget[beginner-evidence]
 
-That does not mean beginners never struggle. They do, and in the same predictable ways. Hobbyist guides and retailer advice point to the same pattern: the most dangerous time is the first weeks of a new tank, before the filter has grown the bacteria that make fish waste safe. After that, trouble tends to come from adding fish too fast, overfeeding, and a maintenance routine that slowly slips.
+Beginners do struggle, and in the same predictable ways. Hobbyist guides and retailer advice point to the same pattern: the most dangerous time is the first weeks of a new tank, before the filter has grown the bacteria that make fish waste safe. After that, trouble tends to come from adding fish too fast, overfeeding, and a maintenance routine that slowly slips.
 
-So instead of a statistic we cannot stand behind, here is something more useful: a map of what goes wrong, and when.
+So rather than lean on a number nobody has verified, here is something more useful: a map of what goes wrong, and when. We will add real figures here if a study measures them.
 
 ## Why beginners fail, and how to fix each reason
 
@@ -2192,7 +2194,7 @@ Never rinse filter media under the tap. Chlorine kills the bacteria you spent si
 
 ## Bring new fish home safely
 
-Disease usually arrives with new fish. A study that inspected freshwater fish in Spanish aquarium shops and surveyed aquarists found that white spot, dropsy, and bacterial and parasitic infections were the most common problems, including in species that are popular with hobbyists.
+Disease usually arrives with new fish. A study that inspected freshwater fish in 12 Spanish aquarium shops, and added disease records from three hobby forums, found that white spot, dropsy, and bacterial and gill-and-skin-fluke infections were the most common problems. The unhealthy fish it saw in shops were species that are popular with hobbyists.
 
 Buy from a store with clean tanks and active fish. Quarantine every new fish for three to four weeks in a separate tank before it joins the main one. Acclimate slowly: float the sealed bag for about 15–20 minutes to match the temperature, then mix in small amounts of your tank water. Never pour the shop's bag water into your tank. Our guide to [why every tank needs a quarantine tank](/blog/why-every-tank-needs-a-quarantine-tank) shows how.
 

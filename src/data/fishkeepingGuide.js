@@ -8,11 +8,13 @@
 // ---------------------------------------------------------------------------
 
 export const evidence = {
-  // When we last looked for a published failure rate.
+  // When this section was last reviewed. Update it, and replace the anecdotal figures below,
+  // if a study with real numbers on beginner attrition is published.
   checked: 'December 2026',
-  // Figures that circulate online. We looked for a survey behind each one and found none
-  // with a stated sample or method, so the article shows them as unverified.
-  unverifiedClaims: [
+  // Figures that circulate in the hobby. They are anecdotal: repeated on forums and blogs, with no
+  // sample or method we can verify, and about quitting over roughly two years (or with no time
+  // frame), not the first month or six months. The article labels them as anecdotal.
+  anecdotalClaims: [
     '75% of new fish keepers quit within two years',
     'Up to 65% of people quit because their fish keep dying',
     '80% of people who enter the hobby are gone within two years',
@@ -31,6 +33,19 @@ export const evidence = {
     },
   ],
 }
+
+// ---------------------------------------------------------------------------
+// Five habits (the at-a-glance summary near the top of the article)
+// Numbers match the cycling guide, the weekly routine and the quarantine guide.
+// ---------------------------------------------------------------------------
+
+export const keyRules = [
+  { id: 'cycle', icon: 'cycle', title: 'Cycle before you add fish', text: 'Run the tank for 4–6 weeks with no fish, until ammonia and nitrite both read 0.' },
+  { id: 'test', icon: 'test', title: 'Test, do not guess', text: 'Use a liquid test kit: daily while the tank cycles, then weekly.' },
+  { id: 'size', icon: 'tank', title: 'Go as big as you can', text: 'Aim for 20 gallons (76 L) or more, with a filter. Never a bowl.' },
+  { id: 'fish', icon: 'fish', title: 'Add a few fish at a time', text: 'Start with a few hardy fish, and quarantine new arrivals for 3–4 weeks.' },
+  { id: 'routine', icon: 'routine', title: 'Keep a routine', text: 'Feed lightly and change 15–25% of the water every week. About 30 minutes a week.' },
+]
 
 // ---------------------------------------------------------------------------
 // Why beginners fail, and the fixes (chart)

@@ -262,6 +262,14 @@ export default function FishkeepingQuiz() {
                             </div>
                             <p className="mt-1 text-sm text-gray-500">You answered: {item.answer}</p>
                             <p className="mt-2 text-sm text-gray-700">{item.fix}</p>
+                            {item.readMore && (
+                              <Link
+                                to={item.readMore.to}
+                                className="mt-2 inline-block text-sm font-medium text-primary-700 underline underline-offset-2 hover:text-primary-800"
+                              >
+                                Read: {item.readMore.label}
+                              </Link>
+                            )}
                           </li>
                         ))}
                       </ul>

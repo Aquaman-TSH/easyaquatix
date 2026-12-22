@@ -4,6 +4,7 @@ import BeginnerFish from './BeginnerFish'
 import EvidenceCheck from './EvidenceCheck'
 import FailureChart from './FailureChart'
 import FishkeepingQuiz from './FishkeepingQuiz'
+import KeyRules from './KeyRules'
 import SuccessPlan from './SuccessPlan'
 import TableOfContents from './TableOfContents'
 import VideoLinks from './VideoLinks'
@@ -12,6 +13,7 @@ import VideoLinks from './VideoLinks'
 export const blogWidgets = {
   toc: TableOfContents,
   'fishkeeping-quiz': FishkeepingQuiz,
+  'key-rules': KeyRules,
   'beginner-evidence': EvidenceCheck,
   'failure-chart': FailureChart,
   'success-plan': SuccessPlan,

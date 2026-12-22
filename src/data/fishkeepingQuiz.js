@@ -23,6 +23,7 @@ export const questions = [
       { label: 'I could find 30 minutes most weeks, but some weeks would slip', points: 2 },
     ],
     fix: 'Fish need the same care every week, however busy the week is. Put a fixed weekly slot in your calendar for the water change and water test. If you cannot find about 30 minutes a week, a tank will struggle to stay healthy.',
+    readMore: { to: '/blog/10-minute-weekly-water-change-routine', label: 'The 10-Minute Weekly Water Change Routine' },
   },
   {
     id: 'patience',
@@ -37,6 +38,7 @@ export const questions = [
       { label: 'Frustrating, but I would wait', points: 2 },
     ],
     fix: 'Read our cycling guide before you buy any fish. The wait is part of the hobby, and it is when you learn to use a test kit with nothing at risk.',
+    readMore: { to: '/blog/complete-guide-cycling-aquarium', label: 'The Complete Guide to Cycling' },
   },
   {
     id: 'testing',
@@ -51,6 +53,7 @@ export const questions = [
       { label: 'What is a test kit and why do I need one?', points: 0 },
     ],
     fix: 'A test kit measures the invisible things that harm fish: ammonia, nitrite and nitrate. Buy a liquid test kit (strips are less accurate) before you buy fish, and learn what the readings mean. Our water parameters guide covers it. You may hear of keepers who never test. They are usually experienced, with established tanks. While a new tank cycles, a test kit is the only way to know when it is safe for fish.',
+    readMore: { to: '/blog/understanding-water-parameters', label: 'Understanding Water Parameters' },
   },
   {
     id: 'research',
@@ -64,6 +67,7 @@ export const questions = [
       { label: 'Whatever fish I like the most (most colorful, ones I find most attractive)', points: 0 },
     ],
     fix: 'Choose your species before you go shopping, and check adult size, group size and temperature for each. Start with hardy beginner species. Our beginner fish guide has a short list.',
+    readMore: { to: '/blog/top-5-beginner-fish-care-guide', label: 'Top 5 Beginner Fish' },
   },
   {
     id: 'size',
@@ -77,6 +81,7 @@ export const questions = [
       { label: '5 to 9 gallons (19–34 L)', points: 1 },
     ],
     fix: 'If you can, start with 20 gallons (76 L) or more: mistakes get diluted instead of becoming emergencies. Our care guides give 10 gallons (38 L) as the minimum for most beginner fish, and 5 gallons (19 L) only for a single betta. Under 5 gallons, only shrimp and snails really fit, and an unfiltered bowl is very hard to keep healthy.',
+    readMore: { to: '/blog/nano-pico-tanks-small-space-setups', label: 'Nano and Pico Tanks' },
   },
   {
     id: 'problem',
@@ -90,6 +95,7 @@ export const questions = [
       { label: 'Change all the water and add every treatment the store sells', points: 1 },
     ],
     fix: 'Test first, then change one thing at a time and write down what you did. Big changes, like a 100% water change or stacking several treatments, often swap one problem for another.',
+    readMore: { to: '/blog/10-common-beginner-fishkeeping-mistakes', label: '10 Common Beginner Fishkeeping Mistakes' },
   },
   {
     id: 'budget',
@@ -105,6 +111,7 @@ export const questions = [
       { label: 'I have budgeted for the setup and the ongoing supplies', points: 2 },
     ],
     fix: 'Fish keeping can be done on a small budget: buy secondhand equipment, start with a few hardy fish, and list every cost before you buy (tank, stand, filter, heater, thermometer, test kit, conditioner, food, electricity). Keep a little aside for a heater or filter that fails.',
+    readMore: { to: '/blog/inexpensive-aquarium-hardware-beginners', label: 'Inexpensive Aquarium Hardware for Beginners' },
   },
   {
     id: 'commitment',
@@ -134,6 +141,7 @@ export const questions = [
       { label: 'I have not thought about it yet', points: 1 },
     ],
     fix: 'Line up a trusted helper before you need one, and read our vacation care guide. Test everything is stable well before you leave.',
+    readMore: { to: '/blog/vacation-care-keeping-aquarium-safe-while-away', label: 'Vacation Care Guide' },
   },
   {
     id: 'space',
@@ -238,6 +246,7 @@ export function scoreQuiz(answers) {
       // A 0 is a red flag unless the question says it is advice only (redFlag: false).
       redFlag: option.points === 0 && q.redFlag !== false,
       fix: q.fix,
+      readMore: q.readMore ?? null,
     }
   })
 

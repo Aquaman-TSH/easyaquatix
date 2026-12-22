@@ -19,6 +19,7 @@ import {
   beginnerFish,
   evidence,
   failureReasons,
+  keyRules,
   learningVideos,
   notForBeginners,
   reasonGroups,
@@ -356,9 +357,9 @@ test('beginner fish: photos exist and the numbers match the Top 5 care guide', (
   assert.ok(careGuide.includes('64-75°F') && beginnerFish.find((f) => f.id === 'zebra-danio').temperature.f === '64–75°F')
 })
 
-test('evidence section is honest: sourced study, flagged claims, no invented statistics', () => {
+test('evidence section is honest: a sourced study, claims labelled anecdotal, no invented statistics', () => {
   assert.ok(evidence.checked)
-  assert.ok(evidence.unverifiedClaims.length >= 2)
+  assert.ok(evidence.anecdotalClaims.length >= 2)
   for (const study of evidence.studies) {
     assert.match(study.url, /^https:\/\//)
     assert.ok(study.citation.includes('(20') && study.summary && study.takeaway)
@@ -438,7 +439,7 @@ test('the "Is fish keeping for me?" quiz is the very first thing in the article'
 test('every widget the article uses is registered, and every registered widget is wired up', () => {
   const used = widgetNamesIn(post.content)
   for (const name of used) assert.ok(blogWidgetNames.includes(name), `unknown widget ${name}`)
-  for (const name of ['fishkeeping-quiz', 'beginner-evidence', 'failure-chart', 'success-plan', 'beginner-fish', 'video-links']) {
+  for (const name of ['fishkeeping-quiz', 'key-rules', 'beginner-evidence', 'failure-chart', 'success-plan', 'beginner-fish', 'video-links']) {
     assert.ok(used.includes(name), `article does not use ${name}`)
   }
   const registry = readFileSync(`${root}src/components/blog/index.js`, 'utf8')
@@ -472,6 +473,44 @@ test('every internal link in the article goes somewhere real', () => {
       assert.ok(knownPaths.has(link), `unknown path ${link}`)
     }
   }
+})
+
+test('the study is described the way its abstract describes it, and the figures are called anecdotal', () => {
+  const study = evidence.studies[0]
+  for (const text of [study.summary, post.content]) {
+    assert.doesNotMatch(text, /questionnaire|surveyed aquarists/i, 'the paper used shop inspections and forum records, not a survey of aquarists')
+  }
+  assert.match(study.summary, /12 aquarium retailers/)
+  assert.match(study.summary, /three internet forums/)
+  assert.match(post.content, /12 Spanish aquarium shops/)
+  assert.match(study.url, /pubmed\.ncbi\.nlm\.nih\.gov\/30628582/)
+  assert.match(study.citation, /132\(2\): 157–162/)
+  // Article text and widget agree that the quoted figures are anecdotal and unverified.
+  assert.match(post.content, /anecdotal/)
+  assert.doesNotMatch(post.content, /no reliable number|could not find one|went looking/i)
+})
+
+test('five habits: numbers match the rest of the guide', () => {
+  assert.equal(keyRules.length, 5)
+  assert.equal(new Set(keyRules.map((r) => r.id)).size, 5)
+  const text = keyRules.map((r) => r.text).join(' ')
+  for (const fact of ['4–6 weeks', '20 gallons (76 L)', '3–4 weeks', '15–25%', '30 minutes']) {
+    assert.ok(text.includes(fact), `habits should mention ${fact}`)
+  }
+  for (const rule of keyRules) assert.ok(rule.title && rule.text && rule.icon, rule.id)
+})
+
+test('quiz result advice links to the guides it mentions, and every link goes to a real post', () => {
+  const linked = questions.filter((q) => q.readMore)
+  assert.ok(linked.length >= 6, `only ${linked.length} questions link to a guide`)
+  for (const q of linked) {
+    assert.match(q.readMore.to, /^\/blog\//)
+    assert.ok(getPostBySlug(q.readMore.to.replace('/blog/', '')), `${q.id} links to a missing post ${q.readMore.to}`)
+    assert.ok(q.readMore.label.length > 5)
+  }
+  // The link reaches the result page through scoring.
+  const budget = scoreQuiz({ ...answersWith(3), budget: labelIndex('budget', 'Money is very tight, and I could not cover a surprise cost') })
+  assert.equal(budget.workOn.find((r) => r.id === 'budget').readMore.to, '/blog/inexpensive-aquarium-hardware-beginners')
 })
 
 test('the article does not state unsourced "X% of beginners quit/fail" statistics', () => {
