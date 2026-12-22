@@ -2127,14 +2127,14 @@ ORP can't tell you how much ammonia is in your tank. What it can do, once it kno
     title: 'How to Succeed in Fish Keeping',
     slug: 'how-to-succeed-in-fish-keeping',
     image: '/images/blog/care-guide-betta-red.jpg',
-    excerpt: 'Most beginner fish deaths are preventable. Take the two-minute quiz to see whether fish keeping fits your life, then follow a visual, step-by-step plan for your first six months, with charts, diagrams and videos.',
+    excerpt: 'Most beginner fish deaths are preventable. Take the one-minute quiz to see whether fish keeping fits your life, then follow a visual, step-by-step plan for your first six months, with charts, diagrams and videos.',
     content: `!widget[fishkeeping-quiz]
 
 !widget[toc]
 
 Almost every beginner's first tank starts with excitement and ends with a question: why did my fish die? The reassuring part is that the reasons are few, well understood and preventable. This guide shows you what they are, when they tend to strike, and what to do about each one.
 
-If you have not taken the quiz above yet, do it first. It takes about two minutes and gives you an honest answer on whether fish keeping fits your life right now. Then read on for what we know about why beginners fail, a chart of every reason (with the fix for each), and a plan for your first six months.
+If you have not taken the quiz above yet, do it first. It takes about a minute and gives you an honest answer on whether fish keeping fits your life right now. Then read on for what we know about why beginners fail, a chart of every reason (with the fix for each), and a plan for your first six months.
 
 !widget[key-rules]
 

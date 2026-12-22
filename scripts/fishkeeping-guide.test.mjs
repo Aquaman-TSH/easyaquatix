@@ -513,6 +513,16 @@ test('quiz result advice links to the guides it mentions, and every link goes to
   assert.equal(budget.workOn.find((r) => r.id === 'budget').readMore.to, '/blog/inexpensive-aquarium-hardware-beginners')
 })
 
+test('the quiz label and the article agree on how long the quiz takes', () => {
+  const component = readFileSync(`${root}src/components/blog/FishkeepingQuiz.jsx`, 'utf8')
+  const label = component.match(/(\w+)-minute self-check/i)
+  assert.ok(label, 'the quiz should say how long it takes')
+  assert.equal(label[1].toLowerCase(), 'one')
+  assert.match(post.excerpt, /one-minute quiz/i)
+  assert.match(post.content, /takes about a minute/i)
+  assert.doesNotMatch(post.excerpt + post.content, /two[- ]minute quiz|quiz[^.]{0,40}two minutes/i)
+})
+
 test('the article does not state unsourced "X% of beginners quit/fail" statistics', () => {
   // The evidence widget deliberately shows these claims as unverified; the article text must not assert them.
   assert.ok(!/\d+\s?%\s+(of\s+)?(new|beginners|people|hobbyists|fish\s?keepers|aquarists)/i.test(post.content))

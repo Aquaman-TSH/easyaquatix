@@ -102,7 +102,7 @@ export default function FishkeepingQuiz() {
       className="not-prose my-10 scroll-mt-24 overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm"
     >
       <div className="bg-gradient-to-br from-[#0a1628] via-[#0e2a4a] to-[#0f3a5a] px-6 py-7 text-white sm:px-8">
-        <p className="text-xs font-semibold uppercase tracking-widest text-primary-200">Two-minute self-check</p>
+        <p className="text-xs font-semibold uppercase tracking-widest text-primary-200">One-minute self-check</p>
         <h2 id="quiz-title" className="mt-1 text-2xl font-bold sm:text-3xl">
           Is fish keeping for me?
         </h2>
