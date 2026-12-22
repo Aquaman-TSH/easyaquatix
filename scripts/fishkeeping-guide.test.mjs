@@ -361,6 +361,7 @@ test('videos: valid 11-character IDs, no duplicates, every topic covered, URLs p
     assert.ok(!ids.has(video.id), `duplicate video ${video.id}`)
     ids.add(video.id)
     assert.ok(video.title.length > 10)
+    assert.ok(video.channel && video.channel.length > 2, `${video.id} should record its channel`)
     assert.ok(videoTopics.some((t) => t.id === video.topic), `${video.id} has unknown topic`)
     assert.equal(videoUrl(video.id), `https://www.youtube.com/watch?v=${video.id}`)
   }

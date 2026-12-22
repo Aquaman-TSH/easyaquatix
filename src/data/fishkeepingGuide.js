@@ -380,7 +380,10 @@ export const notForBeginners = {
 // ---------------------------------------------------------------------------
 
 // Independent creators on YouTube. We found these through search and have not reviewed every
-// tip in them, so the page says so. `id` is the 11-character YouTube video ID.
+// tip in them, so the page says so. `id` is the 11-character YouTube video ID. `channel` is the
+// creator's name as YouTube reports it. On 2026-12-22 every ID was looked up with YouTube's oEmbed
+// endpoint to confirm the video exists, is public and has this title and channel; that lookup
+// cannot tell us whether the advice in a video is right, so a person still needs to watch them.
 export const videoTopics = [
   { id: 'cycling', label: 'Understand the nitrogen cycle' },
   { id: 'setup', label: 'Set up your first tank' },
@@ -390,18 +393,18 @@ export const videoTopics = [
 ]
 
 export const learningVideos = [
-  { topic: 'cycling', id: 'qtAIyZw5ElA', title: 'Cycling a New Aquarium (Nitrogen Cycle Demonstration)' },
-  { topic: 'cycling', id: 'Vm3iUY9PjKQ', title: 'How to Cycle a Fish Tank - The Nitrogen Cycle' },
-  { topic: 'cycling', id: 'eiDpm5Gq7qo', title: 'Tutorial: Fishless Cycle' },
-  { topic: 'setup', id: '_cwB9z7unUY', title: 'How to Set Up Your First Freshwater Aquarium' },
-  { topic: 'setup', id: 'jAK9OTQEriQ', title: 'Setting up Your First Fish Tank: Ultimate Aquarium Beginner Guide' },
-  { topic: 'water-change', id: 'kjGs09VhVec', title: 'How to clean your aquarium with a vacuum gravel cleaner' },
-  { topic: 'water-change', id: 'Gedz5kyGc8M', title: 'Aquarium water change - super easy water siphoning' },
-  { topic: 'introducing', id: 'gxjpEZeaYqg', title: 'The Drip Method: Introducing new fish to your aquarium' },
-  { topic: 'introducing', id: '8wDDMBHvwVM', title: 'How to Acclimate New Fish by Drip Acclimating' },
-  { topic: 'mistakes', id: 'lMHhVFpmsls', title: 'You Can Kill Your Fish Without Knowing It: 10 Beginner Mistakes to Avoid' },
-  { topic: 'mistakes', id: '3XDaAPLbu50', title: 'I Wish I Knew This YEARS Ago! 7 Common Mistakes That New Fish Keepers Should Avoid!' },
-  { topic: 'mistakes', id: 'V9f2b5S8VxQ', title: "3 Signs You're Feeding Your Fish Too Much! (And How to Fix It)" },
+  { topic: 'cycling', id: 'qtAIyZw5ElA', title: 'Cycling a New Aquarium (Nitrogen Cycle Demonstration)', channel: 'Betta World For Bettas' },
+  { topic: 'cycling', id: 'Vm3iUY9PjKQ', title: 'How to Cycle a Fish Tank - The Nitrogen Cycle', channel: 'Super Scienced' },
+  { topic: 'cycling', id: 'eiDpm5Gq7qo', title: 'Tutorial: Fishless Cycle', channel: 'J&R Aquatic Animal Rescue' },
+  { topic: 'setup', id: '_cwB9z7unUY', title: 'How to Set Up Your First Freshwater Aquarium | Beginner Step-by-Step Guide', channel: 'FINZAVIA AQUATICS' },
+  { topic: 'setup', id: 'jAK9OTQEriQ', title: 'Setting up Your First Fish Tank: Ultimate Aquarium Beginner Guide', channel: 'The Nerdy Fish Girl' },
+  { topic: 'water-change', id: 'kjGs09VhVec', title: 'How to clean your aquarium with a vacuum gravel cleaner', channel: 'PetlandDiscounts' },
+  { topic: 'water-change', id: '4pBc2P8C8-s', title: 'How to Clean Your Fish Tank - NEED to Know', channel: 'Chris with Palmer Aquatics' },
+  { topic: 'introducing', id: 'gxjpEZeaYqg', title: 'The Drip Method: Introducing new fish to your aquarium', channel: 'Forge Wettlin' },
+  { topic: 'introducing', id: '8wDDMBHvwVM', title: 'How to Acclimate New Fish by Drip Acclimating', channel: 'AquatikGuru' },
+  { topic: 'mistakes', id: 'lMHhVFpmsls', title: 'You Can Kill Your Fish Without Knowing It: 10 Beginner Mistakes to Avoid', channel: 'Nature Pets & Aquariums' },
+  { topic: 'mistakes', id: '3XDaAPLbu50', title: 'I Wish I Knew This YEARS Ago! 7 Common Mistakes That New Fish Keepers Should Avoid!', channel: 'KeepingFishSimple' },
+  { topic: 'mistakes', id: 'V9f2b5S8VxQ', title: "3 Signs You're Feeding Your Fish Too Much! (And How to Fix It)", channel: 'Aquarium Fish Keepers' },
 ]
 
 export const videoUrl = (id) => `https://www.youtube.com/watch?v=${id}`
