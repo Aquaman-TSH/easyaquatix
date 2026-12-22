@@ -48,9 +48,9 @@ export const questions = [
       { label: 'Weekly, once the tank is running', points: 2 },
       { label: 'Only if something looks wrong', points: 1 },
       { label: 'Daily while the tank cycles, then weekly', points: 3 },
-      { label: 'What is a test kit and why do I need one?', points: 1 },
+      { label: 'What is a test kit and why do I need one?', points: 0 },
     ],
-    fix: 'A test kit measures the invisible things that harm fish: ammonia, nitrite and nitrate. Buy a liquid test kit (strips are less accurate) before you buy fish, and learn what the readings mean. Our water parameters guide covers it.',
+    fix: 'A test kit measures the invisible things that harm fish: ammonia, nitrite and nitrate. Buy a liquid test kit (strips are less accurate) before you buy fish, and learn what the readings mean. Our water parameters guide covers it. You may hear of keepers who never test. They are usually experienced, with established tanks. While a new tank cycles, a test kit is the only way to know when it is safe for fish.',
   },
   {
     id: 'research',

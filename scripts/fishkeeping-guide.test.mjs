@@ -157,13 +157,15 @@ test('time: "it will vary" is a red flag, with advice about fixed weekly care', 
   assert.match(result.redFlags[0].fix, /same care every week/i)
 })
 
-test('testing: "what is a test kit?" is an honest beginner answer, so it is not a red flag, and the advice explains what a kit is', () => {
+test('testing: not knowing what a test kit is counts as a red flag (no way to know the water), and the advice explains the kit and the "I never test" claim', () => {
   const answers = { ...answersWith(3), testing: labelIndex('testing', 'What is a test kit and why do I need one?') }
   const result = scoreQuiz(answers)
-  const item = result.workOn.find((r) => r.id === 'testing')
-  assert.equal(item.points, 1)
-  assert.equal(item.redFlag, false)
+  assert.equal(result.redFlags.length, 1)
+  const item = result.redFlags[0]
+  assert.equal(item.id, 'testing')
+  assert.equal(item.points, 0)
   assert.match(item.fix, /measures the invisible things/i)
+  assert.match(item.fix, /never test/i)
 })
 
 test('choosing fish: picking by looks alone is a red flag', () => {
