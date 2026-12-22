@@ -181,7 +181,7 @@ export default function Home() {
       </section>
 
       {/* ===== Alternating Features ===== */}
-      <section className="py-20 bg-gray-50/50">
+      <section className="py-20 bg-gray-50/50 overflow-x-clip">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <AnimSection className="text-center mb-16">
             <h2 className="text-3xl sm:text-4xl font-bold text-gray-900">Why Easy Aquatix?</h2>
