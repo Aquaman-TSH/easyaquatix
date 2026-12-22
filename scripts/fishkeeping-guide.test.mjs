@@ -13,6 +13,7 @@ import {
   pickVerdict,
   questions,
   scoreQuiz,
+  scoringRules,
   verdicts,
 } from '../src/data/fishkeepingQuiz.js'
 import {
@@ -254,6 +255,29 @@ test('score thresholds: 75% is ready, 50% is not-yet territory, with the edges i
   assert.equal(scoreQuiz(answersTotalling(readyMin - 1, 0)).verdict, 'almost')
   assert.equal(scoreQuiz(answersTotalling(notYetBelow, 0)).verdict, 'almost')
   assert.equal(scoreQuiz(answersTotalling(notYetBelow - 1, 0)).verdict, 'notyet')
+})
+
+test('the scoring explanation shown with the result matches the real rules at every edge', () => {
+  const rules = scoringRules()
+  assert.equal(rules.total, 30)
+  assert.deepEqual([rules.notYetMax, rules.homeworkMin, rules.homeworkMax, rules.readyMin], [14, 15, 22, 23])
+  assert.equal(pickVerdict(rules.notYetMax, 0), 'notyet')
+  assert.equal(pickVerdict(rules.homeworkMin, 0), 'almost')
+  assert.equal(pickVerdict(rules.homeworkMax, 0), 'almost')
+  assert.equal(pickVerdict(rules.readyMin, 0), 'ready')
+  assert.equal(pickVerdict(rules.readyMin, rules.readyMaxRedFlags), 'ready')
+  assert.equal(pickVerdict(rules.readyMin, rules.readyMaxRedFlags + 1), 'almost')
+  assert.equal(pickVerdict(rules.total, rules.notYetMinRedFlags), 'notyet')
+  assert.deepEqual(rules.softZeroTopics, ['Budget'])
+})
+
+test('the scoring rules are shown only with the result, not before or during the quiz', () => {
+  const component = readFileSync(`${root}src/components/blog/FishkeepingQuiz.jsx`, 'utf8')
+  const afterResult = component.slice(component.indexOf('{result && ('))
+  assert.ok(afterResult.includes('<HowDecided'), 'HowDecided should be rendered inside the result view')
+  assert.ok(!component.slice(0, component.indexOf('{result && (')).includes('<HowDecided'), 'HowDecided must not appear before the result')
+  // Nothing else on the question screens (or in the article) spells out the pass marks.
+  assert.doesNotMatch(post.content, /\b(23|15|22|14)\s+(to|or)\b[^.]{0,30}points/i)
 })
 
 test('red flags override a good score: one is tolerated, two block "ready", three mean "not yet"', () => {

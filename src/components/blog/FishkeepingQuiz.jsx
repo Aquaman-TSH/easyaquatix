@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { describeVerdict, isComplete, POINTS_PER_QUESTION, questions, scoreQuiz } from '../../data/fishkeepingQuiz'
+import { describeVerdict, isComplete, POINTS_PER_QUESTION, questions, scoreQuiz, scoringRules } from '../../data/fishkeepingQuiz'
 import { scrollToId } from './scrollToId'
 
 // Full class names only (Tailwind scans the source, so they cannot be built from strings).
@@ -23,6 +23,109 @@ const tones = {
     panel: 'border-rose-200 bg-rose-50',
     icon: 'M6 18L18 6M6 6l12 12',
   },
+}
+
+const redFlagWord = (count) => (count === 1 ? 'red flag' : 'red flags')
+
+// Shown only with the result, never before or during the quiz, so knowing how it is scored cannot
+// nudge anyone's answers. Explains the score, marks where it falls, and which rule applied.
+function HowDecided({ result }) {
+  const rules = scoringRules()
+  const flags = result.redFlags.length
+  const values = rules.total + 1
+  const flagsLow = rules.readyMaxRedFlags + 1
+  const flagsHigh = rules.notYetMinRedFlags - 1
+  const midFlags = flagsLow === flagsHigh ? `${flagsLow} red flags` : `${flagsLow} to ${flagsHigh} red flags`
+
+  const bands = [
+    { id: 'notyet', name: 'Not right yet', from: 0, to: rules.notYetMax, bar: 'bg-rose-400', text: 'text-rose-800' },
+    { id: 'almost', name: 'Homework first', from: rules.homeworkMin, to: rules.homeworkMax, bar: 'bg-amber-400', text: 'text-amber-800' },
+    { id: 'ready', name: 'Set up to succeed', from: rules.readyMin, to: rules.total, bar: 'bg-emerald-500', text: 'text-emerald-800' },
+  ]
+  const width = (band) => `${((band.to - band.from + 1) / values) * 100}%`
+  // Centre the "You" label over the score, but near either end of the bar keep it inside the card
+  // and let its pointer (an 8px arrow) slide to the score instead of the label's middle.
+  const markerPercent = ((result.score + 0.5) / values) * 100
+  const nearEnd = markerPercent > 88 ? 'right' : markerPercent < 12 ? 'left' : 'middle'
+  const markerShift = { right: 'translateX(calc(-100% + 4px))', left: 'translateX(-4px)', middle: 'translateX(-50%)' }[nearEnd]
+  const markerArrow = { right: 'ml-auto', left: 'mr-auto', middle: 'mx-auto' }[nearEnd]
+  const rows = [
+    {
+      id: 'ready',
+      name: 'Set up to succeed',
+      color: 'text-emerald-700',
+      rule: `${rules.readyMin} to ${rules.total} points, with no more than ${rules.readyMaxRedFlags} ${redFlagWord(rules.readyMaxRedFlags)}.`,
+    },
+    {
+      id: 'almost',
+      name: 'Homework first',
+      color: 'text-amber-700',
+      rule: `${rules.homeworkMin} to ${rules.homeworkMax} points, or ${rules.readyMin} to ${rules.total} points with ${midFlags}.`,
+    },
+    {
+      id: 'notyet',
+      name: 'Not right yet',
+      color: 'text-rose-700',
+      rule: `${rules.notYetMax} points or fewer, or ${rules.notYetMinRedFlags} or more red flags at any score.`,
+    },
+  ]
+
+  return (
+    <div id="how-decided" className="mt-8 rounded-xl border border-gray-200 bg-white p-5">
+      <h4 className="text-sm font-semibold uppercase tracking-wide text-gray-700">How your result was decided</h4>
+      <p className="mt-2 text-sm text-gray-700">
+        You scored {result.score} out of {result.max} and had {flags} {redFlagWord(flags)}. Each answer is worth 0 to{' '}
+        {POINTS_PER_QUESTION} points. An answer worth 0 is a red flag
+        {rules.softZeroTopics.length > 0 && <>, except on {rules.softZeroTopics.join(' and ')}, where it is listed with advice but does not count</>}.
+      </p>
+
+      <div
+        className="relative mt-8"
+        role="img"
+        aria-label={`Your score of ${result.score} on a scale of 0 to ${rules.total}. ${bands
+          .map((band) => `${band.name}: ${band.from} to ${band.to}`)
+          .join('. ')}.`}
+      >
+        <div className="absolute -top-6 whitespace-nowrap" style={{ left: `${markerPercent}%`, transform: markerShift }} aria-hidden="true">
+          <span className="block rounded bg-gray-900 px-1.5 py-0.5 text-[11px] font-semibold leading-none text-white">
+            You: {result.score}
+          </span>
+          <span className={`block h-0 w-0 border-x-4 border-t-4 border-x-transparent border-t-gray-900 ${markerArrow}`} />
+        </div>
+        <div className="flex h-3 overflow-hidden rounded-full" aria-hidden="true">
+          {bands.map((band) => (
+            <div key={band.id} className={band.bar} style={{ width: width(band) }} />
+          ))}
+        </div>
+        <div className="mt-1.5 flex text-xs font-semibold" aria-hidden="true">
+          {bands.map((band) => (
+            <div key={band.id} className={band.text} style={{ width: width(band) }}>
+              {band.from}–{band.to}
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <ul className="mt-4 space-y-2 text-sm text-gray-700">
+        {rows.map((row) => {
+          const applies = row.id === result.verdict
+          return (
+            <li
+              key={row.id}
+              className={`rounded-lg px-3 py-2 ${applies ? 'bg-gray-50 ring-1 ring-gray-300' : ''}`}
+              aria-current={applies ? 'true' : undefined}
+            >
+              <span className={`font-semibold ${row.color}`}>{row.name}:</span> {row.rule}
+              {applies && <span className="ml-2 rounded-full bg-gray-900 px-2 py-0.5 text-xs font-semibold text-white">Your result</span>}
+            </li>
+          )
+        })}
+      </ul>
+      <p className="mt-3 text-xs text-gray-500">
+        Red flags can hold a good score back, so a high score with several red flags does not always earn the top result.
+      </p>
+    </div>
+  )
 }
 
 function ScoreRing({ percent, score, max, tone }) {
@@ -291,6 +394,8 @@ export default function FishkeepingQuiz() {
                       </div>
                     </div>
                   )}
+
+                  <HowDecided result={result} />
 
                   <div className="mt-8 flex flex-wrap items-center gap-3 border-t border-gray-100 pt-6">
                     <button

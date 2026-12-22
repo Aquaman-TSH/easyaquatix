@@ -215,6 +215,25 @@ export const verdicts = {
   },
 }
 
+// The scoring rules in plain numbers, for the "How your result was decided" part of the result
+// screen. Derived from the thresholds above, so the explanation always matches pickVerdict.
+export function scoringRules() {
+  const total = questions.length * POINTS_PER_QUESTION
+  const readyMin = Math.ceil((READY_MIN_PERCENT / 100) * total)
+  const notYetMax = Math.ceil((NOT_YET_BELOW_PERCENT / 100) * total) - 1
+  return {
+    total,
+    readyMin,
+    notYetMax,
+    homeworkMin: notYetMax + 1,
+    homeworkMax: readyMin - 1,
+    readyMaxRedFlags: READY_MAX_RED_FLAGS,
+    notYetMinRedFlags: NOT_YET_MIN_RED_FLAGS,
+    // Topics where a 0 is advice, not a red flag.
+    softZeroTopics: questions.filter((q) => q.redFlag === false).map((q) => q.topic),
+  }
+}
+
 // answers: { [questionId]: index into that question's options }
 export function isComplete(answers) {
   return questions.every((q) => {
