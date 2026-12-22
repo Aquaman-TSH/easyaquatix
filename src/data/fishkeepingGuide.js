@@ -23,10 +23,10 @@ export const evidence = {
     {
       id: 'maceda-veiga-cable-2019',
       citation:
-        'Maceda-Veiga, A. and Cable, J. (2019). Diseased fish in the freshwater trade: from retailers to private aquarists. Diseases of Aquatic Organisms.',
-      url: 'https://www.pubmed.gov/30628582/',
+        'Maceda-Veiga, A. and Cable, J. (2019). Diseased fish in the freshwater trade: from retailers to private aquarists. Diseases of Aquatic Organisms 132(2): 157–162. doi:10.3354/dao03310.',
+      url: 'https://pubmed.ncbi.nlm.nih.gov/30628582/',
       summary:
-        'Researchers inspected freshwater fish at 12 aquarium retailers in Spain over 2015–2016, monitored three aquarist forums every month, and collected 100 questionnaires from aquarists. White spot (Ichthyophthirius), dropsy, and bacterial and monogenean (gill and skin fluke) infections were the most common diseases, and the unhealthy species included ones that are popular with aquarists.',
+        'Researchers visually inspected freshwater fish at 12 aquarium retailers in Spain in 2015 and 2016, and added disease records from three internet forums with more than 100,000 users. Of 312 species recorded, 22 were reported diseased, most of them live-bearers (the Poeciliidae family, which includes guppies and mollies). White spot (Ichthyophthirius), dropsy, and bacterial and monogenean (gill and skin fluke) infections were the most common diseases, and the unhealthy species at shops were popular with aquarists.',
       takeaway: 'Disease really does arrive with new fish. That is why quarantine matters.',
     },
   ],
