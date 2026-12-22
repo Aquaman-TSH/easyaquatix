@@ -8,6 +8,7 @@ import {
   POINTS_PER_QUESTION,
   READY_MAX_RED_FLAGS,
   READY_MIN_PERCENT,
+  describeVerdict,
   isComplete,
   pickVerdict,
   questions,
@@ -91,12 +92,54 @@ test('best answers give full marks and a "ready" verdict with nothing to fix', (
   assert.equal(result.strengths.length, 10)
 })
 
-test('worst answers give zero and a "not yet" verdict with every area flagged as a red flag', () => {
+test('worst answers give zero and a "not yet" verdict, with every area listed to work on', () => {
   const result = scoreQuiz(answersWith(0))
   assert.equal(result.score, 0)
   assert.equal(result.verdict, 'notyet')
-  assert.equal(result.redFlags.length, 10)
   assert.equal(result.workOn.length, 10)
+  // Budget is advice, not a red flag, so 9 of the 10 zeros count as red flags.
+  assert.equal(result.redFlags.length, 9)
+})
+
+test('a 0 on budget is advice, not a red flag: it is listed to work on but does not count toward the verdict', () => {
+  const soft = questions.filter((q) => q.redFlag === false)
+  assert.deepEqual(soft.map((q) => q.id), ['budget'])
+  const budgetIndex = questions.findIndex((q) => q.id === 'budget')
+  const result = scoreQuiz(answersWith((_, i) => (i === budgetIndex ? 0 : 3)))
+  assert.equal(result.score, 27)
+  assert.equal(result.redFlags.length, 0)
+  assert.equal(result.verdict, 'ready')
+  const item = result.workOn.find((r) => r.id === 'budget')
+  assert.ok(item, 'budget should still be listed under areas to work on')
+  assert.equal(item.redFlag, false)
+  assert.match(item.fix, /small budget|secondhand/i)
+  // The same zero on any other question is a red flag.
+  const other = scoreQuiz(answersWith((_, i) => (i === 0 ? 0 : 3)))
+  assert.equal(other.redFlags.length, 1)
+  assert.equal(other.workOn[0].redFlag, true)
+})
+
+test('someone who always picks the second-best answer is told so honestly, not sent to "areas flagged below" that do not exist', () => {
+  const result = scoreQuiz(answersWith(2))
+  assert.equal(result.verdict, 'almost')
+  assert.equal(result.workOn.length, 0)
+  const copy = describeVerdict(result)
+  assert.notEqual(copy.headline, verdicts.almost.headline)
+  assert.doesNotMatch(copy.summary + copy.nextSteps.join(' '), /flagged below|a few of your answers/i)
+  assert.ok(copy.tone && copy.nextSteps.length >= 2)
+  // As soon as one answer is weak enough to list, the standard "homework first" copy comes back.
+  const withWeakSpot = scoreQuiz(answersWith((_, i) => (i === 0 ? 1 : 2)))
+  assert.equal(withWeakSpot.verdict, 'almost')
+  assert.equal(describeVerdict(withWeakSpot).headline, verdicts.almost.headline)
+  // The other verdicts are untouched.
+  assert.equal(describeVerdict(scoreQuiz(answersWith(3))).headline, verdicts.ready.headline)
+  assert.equal(describeVerdict(scoreQuiz(answersWith(0))).headline, verdicts.notyet.headline)
+})
+
+test('abandoning fish is covered: the worst commitment answer warns against releasing fish into the wild', () => {
+  const q = questions.find((x) => x.id === 'commitment')
+  assert.match(q.options.find((o) => o.points === 0).label, /release/i)
+  assert.match(q.fix, /never release/i)
 })
 
 test('uniform middling answers land where you would expect', () => {
@@ -161,6 +204,8 @@ test('every verdict the scorer can return has copy to show', () => {
     assert.ok(v.headline && v.summary && v.nextSteps.length >= 2, id)
     assert.ok(['success', 'caution', 'stop'].includes(v.tone), id)
   }
+  const clean = verdicts.almost.whenNothingFlagged
+  assert.ok(clean.headline && clean.summary && clean.nextSteps.length >= 2)
   assert.match(verdicts.notyet.summary, /not starting|not to start|suggest not starting/i)
 })
 
@@ -361,11 +406,10 @@ test('the article has a table of contents worth showing', () => {
 
 test('quiz advice names sections that really exist in the article', () => {
   const headings = extractHeadings(post.content).map((h) => h.text)
-  for (const verdict of Object.values(verdicts)) {
-    for (const step of verdict.nextSteps) {
-      for (const [, quoted] of step.matchAll(/"([^"]+)"/g)) {
-        assert.ok(headings.includes(quoted), `"${quoted}" is not a heading in the article`)
-      }
+  const everyNextStep = Object.values(verdicts).flatMap((v) => [...v.nextSteps, ...(v.whenNothingFlagged?.nextSteps ?? [])])
+  for (const step of everyNextStep) {
+    for (const [, quoted] of step.matchAll(/"([^"]+)"/g)) {
+      assert.ok(headings.includes(quoted), `"${quoted}" is not a heading in the article`)
     }
   }
 })

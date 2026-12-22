@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { isComplete, POINTS_PER_QUESTION, questions, scoreQuiz, verdicts } from '../../data/fishkeepingQuiz'
+import { describeVerdict, isComplete, POINTS_PER_QUESTION, questions, scoreQuiz } from '../../data/fishkeepingQuiz'
 import { scrollToId } from './scrollToId'
 
 // Full class names only (Tailwind scans the source, so they cannot be built from strings).
@@ -206,7 +206,7 @@ export default function FishkeepingQuiz() {
         {result && (
           <div aria-live="polite">
             {(() => {
-              const verdict = verdicts[result.verdict]
+              const verdict = describeVerdict(result)
               const tone = tones[verdict.tone]
               return (
                 <>
@@ -254,7 +254,7 @@ export default function FishkeepingQuiz() {
                           <li key={item.id} className="rounded-xl border border-gray-200 bg-gray-50 p-4">
                             <div className="flex flex-wrap items-center gap-2">
                               <span className="font-semibold text-gray-900">{item.topic}</span>
-                              {item.points === 0 && (
+                              {item.redFlag && (
                                 <span className="rounded-full bg-rose-100 px-2 py-0.5 text-xs font-semibold text-rose-700">
                                   Red flag
                                 </span>

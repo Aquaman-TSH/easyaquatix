@@ -3,7 +3,9 @@
 // can run it in Node. Nothing here is collected or sent anywhere.
 //
 // Every option is worth 0-3 points. A 0 is a "red flag": an answer that, on its own,
-// makes a healthy tank hard to maintain. Options are deliberately not sorted by points.
+// makes a healthy tank hard to maintain. A question can set redFlag: false where a 0 is
+// advice rather than a warning sign (budget: money is tight, which is not a reason not to
+// start, but is worth planning for). Options are deliberately not sorted by points.
 
 export const POINTS_PER_QUESTION = 3
 
@@ -16,8 +18,8 @@ export const questions = [
     options: [
       { label: 'Maybe 15 minutes, when I remember', points: 1 },
       { label: 'Almost none. I want to set it up and leave it alone', points: 0 },
-      { label: 'An hour or more. I would enjoy the routine', points: 3 },
-      { label: 'About 30 minutes: a daily glance and one weekly water change', points: 2 },
+      { label: '30 minutes a week: a daily glance and a weekly water change', points: 3 },
+      { label: 'I could find 30 minutes most weeks, but some weeks would slip', points: 2 },
     ],
     fix: 'Put a fixed weekly slot in your calendar for the water change and water test. If you cannot find about 30 minutes a week, a tank will struggle to stay healthy.',
   },
@@ -28,23 +30,23 @@ export const questions = [
       'A new tank needs about 4–6 weeks to "cycle" (grow the bacteria that make fish waste safe) before it can hold a full set of fish. How does that sound?',
     why: 'Adding fish to an uncycled tank is the most common way beginners lose their first fish.',
     options: [
-      { label: 'I already planned to cycle the tank before adding fish', points: 3 },
+      { label: 'Fine. I would use the time to read, plan and test the water', points: 3 },
       { label: 'Way too long. I want fish the day I set it up', points: 0 },
-      { label: 'Fine. I would use the time to read and plan', points: 2 },
-      { label: 'Frustrating, but I would probably wait', points: 1 },
+      { label: 'I would probably give in and add a few fish early', points: 1 },
+      { label: 'Frustrating, but I would wait', points: 2 },
     ],
     fix: 'Read our cycling guide before you buy any fish. The wait is part of the hobby, and it is when you learn to use a test kit with nothing at risk.',
   },
   {
     id: 'testing',
     topic: 'Testing',
-    question: 'Will you test your water with a test kit and learn what the numbers mean?',
+    question: 'How often will you test your water with a test kit?',
     why: 'Ammonia and nitrite are invisible. Clear water can still be dangerous.',
     options: [
       { label: 'Clear water means clean water, so I would not test', points: 0 },
       { label: 'Weekly, once the tank is running', points: 2 },
       { label: 'Only if something looks wrong', points: 1 },
-      { label: 'Daily while the tank cycles, then weekly, and I would keep a log', points: 3 },
+      { label: 'Daily while the tank cycles, then weekly', points: 3 },
     ],
     fix: 'Buy a liquid test kit (strips are less accurate) before you buy fish, and learn what ammonia, nitrite and nitrate readings mean. Our water parameters guide covers it.',
   },
@@ -90,53 +92,55 @@ export const questions = [
   {
     id: 'budget',
     topic: 'Budget',
+    redFlag: false,
     question:
-      'Setup is only part of the cost. Over time you will pay for food, water conditioner, test kits, filter media, electricity, and sometimes a replacement heater or filter. How do you feel about that?',
+      'Setup is only part of the cost. Food, conditioner, test kits, filter media, electricity and the odd replacement heater or filter add up. How does that fit your budget?',
     why: 'Equipment fails. A tank with no money behind it can turn a broken heater into a lost tank.',
     options: [
-      { label: 'I need to spend as little as possible and could not cover a surprise', points: 0 },
       { label: 'I can cover the basics, but a surprise cost would hurt', points: 1 },
-      { label: 'I have budgeted for the setup and the ongoing supplies', points: 2 },
       { label: 'I have budgeted for setup, supplies and a small emergency fund', points: 3 },
+      { label: 'Money is very tight, and I could not cover a surprise cost', points: 0 },
+      { label: 'I have budgeted for the setup and the ongoing supplies', points: 2 },
     ],
-    fix: 'List every cost: tank, stand, filter, heater, thermometer, test kit, conditioner, food and electricity. Keep a little aside for a heater or filter that fails.',
+    fix: 'Fish keeping can be done on a small budget: buy secondhand equipment, start with a few hardy fish, and list every cost before you buy (tank, stand, filter, heater, thermometer, test kit, conditioner, food, electricity). Keep a little aside for a heater or filter that fails.',
   },
   {
     id: 'commitment',
     topic: 'Commitment',
-    question: 'Some fish live a few years. Others can live 10–20 years or more. How long do you see yourself doing this?',
+    question:
+      'Some fish live a few years. Others can live 10–20 years or more. If you lost interest or your life changed, what would you do with your fish?',
     why: 'Fish are living animals. A tank you lose interest in is a problem for the fish, not just for you.',
     options: [
-      { label: 'I am in for at least a couple of years', points: 2 },
-      { label: 'It is a long-term hobby for me, and I would rehome fish responsibly if my life changed', points: 3 },
-      { label: 'I will probably lose interest within a few months', points: 0 },
-      { label: 'I am not sure how long I will want to do this', points: 1 },
+      { label: 'Keep caring for them, but the tank would probably get less attention', points: 2 },
+      { label: 'Care for them while I can, and find them a good home if I cannot', points: 3 },
+      { label: 'Let the tank go, or release them somewhere', points: 0 },
+      { label: 'I have not thought about it', points: 1 },
     ],
-    fix: 'Treat fish as a long-term responsibility. Start with a few hardy fish and see how the routine feels before you expand, and check how long each species lives before you buy it.',
+    fix: 'Treat fish as a long-term responsibility, and check how long each species lives before you buy it. Plan a home for them first: local aquarium clubs, shops and other hobbyists often take fish. Never release aquarium fish or plants into rivers, ponds or drains, because they can spread disease and harm local wildlife.',
   },
   {
     id: 'away',
     topic: 'Time away',
-    question: 'How often are you away from home for a week or more?',
+    question: 'If you were away for a week, who would check on the tank?',
     why: 'Healthy adult fish can go a few days without food, but a failing filter or heater with nobody watching is a real risk.',
     options: [
-      { label: 'Often, and there would be nobody to check the tank', points: 0 },
-      { label: 'Occasionally, and a friend or relative could help', points: 2 },
-      { label: 'Rarely, or I would arrange a trusted fish-sitter in advance', points: 3 },
-      { label: 'Sometimes, and I have not thought about who would help', points: 1 },
+      { label: 'Nobody, and I am often away for a week or more', points: 0 },
+      { label: 'A friend or relative could look in, but they know nothing about fish', points: 2 },
+      { label: 'A trusted person who knows the basics, arranged in advance', points: 3 },
+      { label: 'I have not thought about it yet', points: 1 },
     ],
     fix: 'Line up a trusted helper before you need one, and read our vacation care guide. Test everything is stable well before you leave.',
   },
   {
     id: 'space',
     topic: 'Space',
-    question: 'Where will the tank live?',
+    question: 'What will the tank sit on?',
     why: 'Water is heavy: about 8 lb per gallon (1 kg per litre). A 20-gallon tank is roughly 200 lb or more once it has glass, gravel and decor.',
     options: [
-      { label: 'A sturdy stand or furniture made for the weight, level, near an outlet, out of direct sun', points: 3 },
-      { label: 'Not sure yet. Wherever there is room', points: 1 },
-      { label: 'A flat spot near an outlet, mostly out of direct sunlight', points: 2 },
-      { label: 'Whatever furniture I have, even if it wobbles or sits in direct sun', points: 0 },
+      { label: 'An aquarium stand, or furniture I know can take the weight', points: 3 },
+      { label: 'I have not decided yet', points: 1 },
+      { label: 'Sturdy furniture, but I have not checked the weight', points: 2 },
+      { label: 'Whatever is handy, even if it wobbles', points: 0 },
     ],
     fix: 'Put the tank on a stand made for its weight, on a level floor, near an outlet and away from direct sun. Sunlight feeds algae and heats the water.',
   },
@@ -172,6 +176,18 @@ export const verdicts = {
       'Retake the quiz once you have changed those answers.',
       'Read "Why beginners fail, and how to fix each reason" below.',
     ],
+    // Shown instead when no answer was weak enough to list under "Areas to work on"
+    // (for example, someone who picked the second-best answer every time).
+    whenNothingFlagged: {
+      headline: 'You are close: a little more preparation will do it',
+      summary:
+        'None of your answers are warning signs, but none of them are strong across the board either. A little more reading and planning before you buy fish will put you in a good position.',
+      nextSteps: [
+        'Read "Why beginners fail, and how to fix each reason" so you know what to watch for.',
+        'Follow the first-six-months plan below, in order.',
+        'Retake the quiz after reading, and see which answers you would now change.',
+      ],
+    },
   },
   notyet: {
     id: 'notyet',
@@ -209,12 +225,21 @@ export function scoreQuiz(answers) {
 
   const results = questions.map((q) => {
     const option = q.options[answers[q.id]]
-    return { id: q.id, topic: q.topic, question: q.question, answer: option.label, points: option.points, fix: q.fix }
+    return {
+      id: q.id,
+      topic: q.topic,
+      question: q.question,
+      answer: option.label,
+      points: option.points,
+      // A 0 is a red flag unless the question says it is advice only (redFlag: false).
+      redFlag: option.points === 0 && q.redFlag !== false,
+      fix: q.fix,
+    }
   })
 
   const score = results.reduce((sum, r) => sum + r.points, 0)
   const max = questions.length * POINTS_PER_QUESTION
-  const redFlags = results.filter((r) => r.points === 0)
+  const redFlags = results.filter((r) => r.redFlag)
   const verdict = pickVerdict(score, redFlags.length)
 
   return {
@@ -228,4 +253,14 @@ export function scoreQuiz(answers) {
     strengths: results.filter((r) => r.points === POINTS_PER_QUESTION),
     results,
   }
+}
+
+// The copy to show for a result. Almost always verdicts[result.verdict]; the exception is the
+// "almost" verdict when nothing is listed under "Areas to work on", where telling someone to
+// work through the areas flagged below would point at nothing.
+export function describeVerdict(result) {
+  const base = verdicts[result.verdict]
+  const { whenNothingFlagged, ...rest } = base
+  if (result.verdict === 'almost' && result.workOn.length === 0 && whenNothingFlagged) return { ...rest, ...whenNothingFlagged }
+  return rest
 }
