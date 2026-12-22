@@ -50,22 +50,26 @@ const answersWith = (pointsFor) =>
 // Quiz
 // ---------------------------------------------------------------------------
 
-test('every question has unique id, four options worth 0, 1, 2 and 3 points, and advice', () => {
+test('every question has a unique id, 4 or 5 options covering 0, 1, 2 and 3 points, and advice', () => {
   const ids = new Set()
   for (const q of questions) {
     assert.ok(!ids.has(q.id), `duplicate id ${q.id}`)
     ids.add(q.id)
     assert.ok(q.question && q.why && q.fix && q.topic, `${q.id} is missing text`)
-    assert.deepEqual(q.options.map((o) => o.points).sort(), [0, 1, 2, 3], `${q.id} points`)
-    assert.equal(new Set(q.options.map((o) => o.label)).size, 4, `${q.id} has duplicate option labels`)
+    assert.ok(q.options.length >= 4 && q.options.length <= 5, `${q.id} has ${q.options.length} options`)
+    for (const wanted of [0, 1, 2, 3]) {
+      assert.ok(q.options.some((o) => o.points === wanted), `${q.id} has no ${wanted}-point option`)
+    }
+    assert.ok(q.options.every((o) => [0, 1, 2, 3].includes(o.points)), `${q.id} has a score outside 0-3`)
+    assert.equal(new Set(q.options.map((o) => o.label)).size, q.options.length, `${q.id} has duplicate option labels`)
   }
   assert.equal(questions.length, 10)
 })
 
-test('the best answer is spread across all four positions, so "always pick the second one" does not work', () => {
-  const counts = [0, 0, 0, 0]
-  for (const q of questions) counts[q.options.findIndex((o) => o.points === POINTS_PER_QUESTION)]++
-  assert.ok(counts.every((n) => n >= 1), `best-answer positions: ${counts}`)
+test('the best answers are spread across the first four positions, so "always pick the second one" does not work', () => {
+  const counts = [0, 0, 0, 0, 0]
+  for (const q of questions) q.options.forEach((o, i) => { if (o.points === POINTS_PER_QUESTION) counts[i]++ })
+  assert.ok(counts.slice(0, 4).every((n) => n >= 1), `best-answer positions: ${counts}`)
   assert.ok(counts.every((n) => n <= 4), `best-answer positions: ${counts}`)
 })
 
@@ -134,6 +138,54 @@ test('someone who always picks the second-best answer is told so honestly, not s
   // The other verdicts are untouched.
   assert.equal(describeVerdict(scoreQuiz(answersWith(3))).headline, verdicts.ready.headline)
   assert.equal(describeVerdict(scoreQuiz(answersWith(0))).headline, verdicts.notyet.headline)
+})
+
+// Index of the option with this exact label, so a test can pick one specific answer.
+const labelIndex = (questionId, label) => {
+  const q = questions.find((x) => x.id === questionId)
+  const index = q.options.findIndex((o) => o.label === label)
+  assert.notEqual(index, -1, `${questionId} has no option "${label}"`)
+  return index
+}
+
+test('time: "it will vary" is a red flag, with advice about fixed weekly care', () => {
+  const label = 'It will vary and depends on my life schedule and activities'
+  const answers = { ...answersWith(3), time: labelIndex('time', label) }
+  const result = scoreQuiz(answers)
+  assert.equal(questions.find((q) => q.id === 'time').options[answers.time].points, 0)
+  assert.deepEqual(result.redFlags.map((r) => r.id), ['time'])
+  assert.match(result.redFlags[0].fix, /same care every week/i)
+})
+
+test('testing: "what is a test kit?" is an honest beginner answer, so it is not a red flag, and the advice explains what a kit is', () => {
+  const answers = { ...answersWith(3), testing: labelIndex('testing', 'What is a test kit and why do I need one?') }
+  const result = scoreQuiz(answers)
+  const item = result.workOn.find((r) => r.id === 'testing')
+  assert.equal(item.points, 1)
+  assert.equal(item.redFlag, false)
+  assert.match(item.fix, /measures the invisible things/i)
+})
+
+test('choosing fish: picking by looks alone is a red flag', () => {
+  const label = 'Whatever fish I like the most (most colorful, ones I find most attractive)'
+  const result = scoreQuiz({ ...answersWith(3), research: labelIndex('research', label) })
+  assert.deepEqual(result.redFlags.map((r) => r.id), ['research'])
+})
+
+test('commitment: taking fish back to the shop is a plan but not a sure one, and the advice says to ask the shop first', () => {
+  const result = scoreQuiz({ ...answersWith(3), commitment: labelIndex('commitment', 'Take them back to the fish store where I bought them') })
+  const item = result.workOn.find((r) => r.id === 'commitment')
+  assert.equal(item.points, 1)
+  assert.equal(item.redFlag, false)
+  assert.match(item.fix, /some shops do not take fish back, so ask before you buy/i)
+})
+
+test('time away: paying an experienced fish sitter is a best answer', () => {
+  const label = 'Pay for an experienced and trusted fish keeper or pet sitter with fish experience'
+  const result = scoreQuiz({ ...answersWith(3), away: labelIndex('away', label) })
+  assert.equal(result.score, 30)
+  assert.equal(result.verdict, 'ready')
+  assert.equal(result.workOn.length, 0)
 })
 
 test('abandoning fish is covered: the worst commitment answer warns against releasing fish into the wild', () => {

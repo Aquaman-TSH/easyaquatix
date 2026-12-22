@@ -2,7 +2,7 @@
 // Pure data and scoring (no JSX, no browser APIs) so scripts/fishkeeping-guide.test.mjs
 // can run it in Node. Nothing here is collected or sent anywhere.
 //
-// Every option is worth 0-3 points. A 0 is a "red flag": an answer that, on its own,
+// Each question has 4-5 options worth 0-3 points, and always at least one of each score. A 0 is a "red flag": an answer that, on its own,
 // makes a healthy tank hard to maintain. A question can set redFlag: false where a 0 is
 // advice rather than a warning sign (budget: money is tight, which is not a reason not to
 // start, but is worth planning for). Options are deliberately not sorted by points.
@@ -19,9 +19,10 @@ export const questions = [
       { label: 'Maybe 15 minutes, when I remember', points: 1 },
       { label: 'Almost none. I want to set it up and leave it alone', points: 0 },
       { label: '30 minutes a week: a daily glance and a weekly water change', points: 3 },
+      { label: 'It will vary and depends on my life schedule and activities', points: 0 },
       { label: 'I could find 30 minutes most weeks, but some weeks would slip', points: 2 },
     ],
-    fix: 'Put a fixed weekly slot in your calendar for the water change and water test. If you cannot find about 30 minutes a week, a tank will struggle to stay healthy.',
+    fix: 'Fish need the same care every week, however busy the week is. Put a fixed weekly slot in your calendar for the water change and water test. If you cannot find about 30 minutes a week, a tank will struggle to stay healthy.',
   },
   {
     id: 'patience',
@@ -47,8 +48,9 @@ export const questions = [
       { label: 'Weekly, once the tank is running', points: 2 },
       { label: 'Only if something looks wrong', points: 1 },
       { label: 'Daily while the tank cycles, then weekly', points: 3 },
+      { label: 'What is a test kit and why do I need one?', points: 1 },
     ],
-    fix: 'Buy a liquid test kit (strips are less accurate) before you buy fish, and learn what ammonia, nitrite and nitrate readings mean. Our water parameters guide covers it.',
+    fix: 'A test kit measures the invisible things that harm fish: ammonia, nitrite and nitrate. Buy a liquid test kit (strips are less accurate) before you buy fish, and learn what the readings mean. Our water parameters guide covers it.',
   },
   {
     id: 'research',
@@ -59,7 +61,7 @@ export const questions = [
       { label: 'Ask the store and buy what they suggest', points: 1 },
       { label: 'I will have a written plan: species, numbers, adult sizes, who gets along', points: 3 },
       { label: 'I will research adult size, temperament and water needs first', points: 2 },
-      { label: 'Whichever looks best on the day', points: 0 },
+      { label: 'Whatever fish I like the most (most colorful, ones I find most attractive)', points: 0 },
     ],
     fix: 'Choose your species before you go shopping, and check adult size, group size and temperature for each. Start with hardy beginner species. Our beginner fish guide has a short list.',
   },
@@ -114,9 +116,10 @@ export const questions = [
       { label: 'Keep caring for them, but the tank would probably get less attention', points: 2 },
       { label: 'Care for them while I can, and find them a good home if I cannot', points: 3 },
       { label: 'Let the tank go, or release them somewhere', points: 0 },
+      { label: 'Take them back to the fish store where I bought them', points: 1 },
       { label: 'I have not thought about it', points: 1 },
     ],
-    fix: 'Treat fish as a long-term responsibility, and check how long each species lives before you buy it. Plan a home for them first: local aquarium clubs, shops and other hobbyists often take fish. Never release aquarium fish or plants into rivers, ponds or drains, because they can spread disease and harm local wildlife.',
+    fix: 'Treat fish as a long-term responsibility, and check how long each species lives before you buy it. Plan a home for them first: local aquarium clubs and other hobbyists often take fish, and some shops do, but some shops do not take fish back, so ask before you buy. Never release aquarium fish or plants into rivers, ponds or drains, because they can spread disease and harm local wildlife.',
   },
   {
     id: 'away',
@@ -127,6 +130,7 @@ export const questions = [
       { label: 'Nobody, and I am often away for a week or more', points: 0 },
       { label: 'A friend or relative could look in, but they know nothing about fish', points: 2 },
       { label: 'A trusted person who knows the basics, arranged in advance', points: 3 },
+      { label: 'Pay for an experienced and trusted fish keeper or pet sitter with fish experience', points: 3 },
       { label: 'I have not thought about it yet', points: 1 },
     ],
     fix: 'Line up a trusted helper before you need one, and read our vacation care guide. Test everything is stable well before you leave.',
