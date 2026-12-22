@@ -190,6 +190,34 @@ test('time away: paying an experienced fish sitter is a best answer', () => {
   assert.equal(result.workOn.length, 0)
 })
 
+test('tank size: 20+ gallons is best, 10-19 is fine, 5-9 is listed with advice, and under 5 or a bowl is a red flag', () => {
+  const sizeIndex = (label) => labelIndex('size', label)
+  const score = (label) => scoreQuiz({ ...answersWith(3), size: sizeIndex(label) })
+  assert.equal(score('20 gallons (76 L) or larger').workOn.length, 0)
+
+  const tenToNineteen = score('10 to 19 gallons (38–72 L)')
+  assert.equal(tenToNineteen.score, 29)
+  assert.equal(tenToNineteen.workOn.length, 0)
+  assert.equal(tenToNineteen.verdict, 'ready')
+
+  const fiveToNine = score('5 to 9 gallons (19–34 L)')
+  const item = fiveToNine.workOn.find((r) => r.id === 'size')
+  assert.equal(item.points, 1)
+  assert.equal(item.redFlag, false)
+
+  const tiny = score('Under 5 gallons (19 L), or a bowl or vase with no filter')
+  assert.deepEqual(tiny.redFlags.map((r) => r.id), ['size'])
+
+  // The advice matches what the care guides say.
+  const size = questions.find((q) => q.id === 'size')
+  assert.match(size.fix, /10 gallons \(38 L\) as the minimum for most beginner fish/)
+  assert.match(size.fix, /5 gallons \(19 L\) only for a single betta/)
+  for (const fish of beginnerFish) {
+    const gallons = Number(fish.minTank.match(/^(\d+) gallons/)[1])
+    assert.ok(gallons >= 5, `${fish.id} needs at least 5 gallons in the guide, but the quiz treats under 5 as a red flag`)
+  }
+})
+
 test('abandoning fish is covered: the worst commitment answer warns against releasing fish into the wild', () => {
   const q = questions.find((x) => x.id === 'commitment')
   assert.match(q.options.find((o) => o.points === 0).label, /release/i)

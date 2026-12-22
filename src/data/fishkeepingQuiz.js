@@ -71,12 +71,12 @@ export const questions = [
     question: 'What size tank are you planning?',
     why: 'More water makes the tank more forgiving. A small tank turns a small mistake into a crisis faster.',
     options: [
-      { label: '5 to 19 gallons (19–72 L)', points: 2 },
-      { label: 'A bowl or vase with no filter', points: 0 },
+      { label: '10 to 19 gallons (38–72 L)', points: 2 },
+      { label: 'Under 5 gallons (19 L), or a bowl or vase with no filter', points: 0 },
       { label: '20 gallons (76 L) or larger', points: 3 },
-      { label: 'Under 5 gallons (19 L)', points: 1 },
+      { label: '5 to 9 gallons (19–34 L)', points: 1 },
     ],
-    fix: 'If you can, start with 20 gallons (76 L) or more: mistakes get diluted instead of becoming emergencies. An unfiltered bowl is very hard to keep healthy.',
+    fix: 'If you can, start with 20 gallons (76 L) or more: mistakes get diluted instead of becoming emergencies. Our care guides give 10 gallons (38 L) as the minimum for most beginner fish, and 5 gallons (19 L) only for a single betta. Under 5 gallons, only shrimp and snails really fit, and an unfiltered bowl is very hard to keep healthy.',
   },
   {
     id: 'problem',
