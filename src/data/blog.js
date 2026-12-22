@@ -2122,6 +2122,104 @@ ORP can't tell you how much ammonia is in your tank. What it can do, once it kno
     categories: ['Advanced Aquatics'],
     tags: ['aquatic sentinel', 'orp', 'ammonia', 'water quality', 'overfeeding', 'trends', 'advanced aquatics'],
   },
+  {
+    id: 27,
+    title: 'How to Succeed in Fish Keeping',
+    slug: 'how-to-succeed-in-fish-keeping',
+    image: '/images/blog/care-guide-betta-red.jpg',
+    excerpt: 'Most beginner fish deaths are preventable. Take the two-minute quiz to see whether fish keeping fits your life, then follow a visual, step-by-step plan for your first six months, with charts, diagrams and videos.',
+    content: `!widget[fishkeeping-quiz]
+
+!widget[toc]
+
+Almost every beginner's first tank starts with excitement and ends with a question: why did my fish die? The reassuring part is that the reasons are few, well understood and preventable. This guide shows you what they are, when they tend to strike, and what to do about each one.
+
+If you have not taken the quiz above yet, do it first. It takes about two minutes and gives you an honest answer on whether fish keeping fits your life right now. Then read on for the evidence, a chart of every reason beginners fail (with the fix for each), and a plan for your first six months.
+
+## The honest truth about beginner failure
+
+You may have read that most new fish keepers quit within a year or two. It is a popular claim, repeated so often that it feels like fact. We went looking for the survey behind it and could not find one.
+
+!widget[beginner-evidence]
+
+That does not mean beginners never struggle. They do, and in the same predictable ways. Hobbyist guides and retailer advice point to the same pattern: the most dangerous time is the first weeks of a new tank, before the filter has grown the bacteria that make fish waste safe. After that, trouble tends to come from adding fish too fast, overfeeding, and a maintenance routine that slowly slips.
+
+So instead of a statistic we cannot stand behind, here is something more useful: a map of what goes wrong, and when.
+
+## Why beginners fail, and how to fix each reason
+
+There are twelve reasons, and nearly all of them come from the same place: a beginner's instincts (add the fish now, feed them more, change everything, skip a week) work against how a tank really behaves. The chart shows each reason, which stage of your first six months it is most likely to strike, and the fix. Tap a row to open it.
+
+!widget[failure-chart]
+
+Look at the pattern. In the first six weeks the danger is chemistry you cannot see. In months two and three it is doing too much too soon. By months four to six it is the routine: the water changes that get skipped and the tank that quietly stops being fun. Each phase needs a different habit, which is why the plan later in this guide is built around them.
+
+## The number one killer: an uncycled tank
+
+If you remember one thing from this guide, make it this: fish produce ammonia, and a brand-new tank has nothing to deal with it. Ammonia and nitrite are toxic. Nitrate is far less harmful. A colony of bacteria in your filter and gravel turns one into the next. Growing that colony is called cycling, and it is the step beginners skip, because it means waiting with an empty tank.
+
+![The nitrogen cycle: waste becomes ammonia, then nitrite, then nitrate](/images/blog/fishkeeping-nitrogen-cycle-flow.svg)
+
+A fishless cycle usually takes four to six weeks. You add a source of ammonia, test every day, and watch the numbers rise and fall. When a dose of ammonia is gone within 24 hours and nitrite also reads zero, the colony is ready for a few fish.
+
+![What ammonia, nitrite and nitrate readings do during a cycle](/images/blog/fishkeeping-cycle-curve.svg)
+
+Seeding the filter with media from a healthy, disease-free tank can speed this up. Either way, your test kit decides when you are ready, not the calendar. Our [complete guide to cycling](/blog/complete-guide-cycling-aquarium) has the step-by-step method, and the videos near the end of this article show it being done.
+
+## Pick a tank that forgives mistakes
+
+Bigger is easier. It sounds backwards, but a larger volume of water dilutes mistakes. The same overfeeding that can turn a 5-gallon tank toxic within days barely registers in 40 gallons.
+
+![The same amount of fish waste in a 5, 20 and 40 gallon tank](/images/blog/fishkeeping-tank-size-stability.svg)
+
+If you can, start with 20 gallons (76 L) or more, on a stand made for the weight (water weighs about 8 lb per gallon). Always use a filter, and a heater if your fish need warmth. Bowls and vases without filters are very hard to keep healthy, and a small tank is not an easy tank: it is a tank with less room for error. If small is all you have room for, read [Nano and Pico Tanks](/blog/nano-pico-tanks-small-space-setups) first.
+
+## Choose fish that forgive mistakes
+
+Choose your fish before you buy anything else. Check the adult size, how many need to live together, how they behave, and what temperature they want. These five are the fish we recommend most often to beginners. Two rules apply to all of them: add a few at a time, and quarantine anything new.
+
+!widget[beginner-fish]
+
+Fish that look spectacular in the shop may need conditions you cannot provide, so do not buy on impulse. For more choices and tankmate advice, see [Top 10 Freshwater Fish for Beginners](/blog/top-10-freshwater-fish-beginners).
+
+## Feed less and keep a routine
+
+Most of what keeps a tank healthy is boring, which is good news: boring is easy to turn into a habit. Feed a small pinch once or twice a day, only what the fish finish in under a minute. Change 15–25% of the water every week, treating the new water with a conditioner first. Test with a liquid kit weekly, and daily while the tank cycles. That is about 30 minutes a week.
+
+![A daily, weekly and monthly routine for a healthy tank](/images/blog/fishkeeping-weekly-rhythm.svg)
+
+Never rinse filter media under the tap. Chlorine kills the bacteria you spent six weeks growing, so swish it in a bucket of old tank water instead. And change one thing at a time: when something looks wrong, test first, then fix. If you want help remembering, [Aquatic Sentinel](/product/aquatic-sentinel) can log your test results and alert you when a reading drifts, but a notebook and a calendar reminder work too. Our [10-minute weekly water change routine](/blog/10-minute-weekly-water-change-routine) walks through the whole job.
+
+## Bring new fish home safely
+
+Disease usually arrives with new fish. A study that inspected freshwater fish in Spanish aquarium shops and surveyed aquarists found that white spot, dropsy, and bacterial and parasitic infections were the most common problems, including in species that are popular with hobbyists.
+
+Buy from a store with clean tanks and active fish. Quarantine every new fish for three to four weeks in a separate tank before it joins the main one. Acclimate slowly: float the sealed bag for about 15–20 minutes to match the temperature, then mix in small amounts of your tank water. Never pour the shop's bag water into your tank. Our guide to [why every tank needs a quarantine tank](/blog/why-every-tank-needs-a-quarantine-tank) shows how.
+
+## Your first six months, step by step
+
+Put it all together and your first six months look like this. Work through it in order, and do not skip ahead.
+
+!widget[success-plan]
+
+## Watch it done: videos for every step
+
+Seeing a water change or a drip acclimation done once is worth a page of instructions. These videos cover the steps above.
+
+!widget[video-links]
+
+## What to do next
+
+If the quiz said you are set up to succeed, follow the plan above and be patient with the cycle. If it flagged some homework, fix those things first and [retake the quiz](#is-fish-keeping-for-me). And if it said not yet, take that seriously: waiting costs you nothing, and it spares fish that cannot choose their owner.
+
+When your tank is running, [Aquatic Sentinel](/downloads) is free to download during the beta and helps you keep track of the numbers that matter. Welcome to the hobby.`,
+    author: 'Easy Aquatix Team',
+    date: '2026-12-22',
+    readTime: '12 min read',
+    category: 'Getting Started',
+    categories: ['Fish Care'],
+    tags: ['beginner', 'getting started', 'fish keeping', 'quiz', 'cycling', 'mistakes', 'prevention'],
+  },
 ];
 
 export function getPostBySlug(slug) {

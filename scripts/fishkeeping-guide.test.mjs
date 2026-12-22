@@ -1,0 +1,371 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { existsSync, readFileSync } from 'node:fs'
+import { fileURLToPath } from 'node:url'
+import {
+  NOT_YET_BELOW_PERCENT,
+  NOT_YET_MIN_RED_FLAGS,
+  POINTS_PER_QUESTION,
+  READY_MAX_RED_FLAGS,
+  READY_MIN_PERCENT,
+  isComplete,
+  pickVerdict,
+  questions,
+  scoreQuiz,
+  verdicts,
+} from '../src/data/fishkeepingQuiz.js'
+import {
+  beginnerFish,
+  evidence,
+  failureReasons,
+  learningVideos,
+  notForBeginners,
+  reasonGroups,
+  successPlan,
+  timeWindows,
+  videoTopics,
+  videoUrl,
+} from '../src/data/fishkeepingGuide.js'
+import { createSlugger, extractHeadings, slugifyHeading, splitWidgets, widgetNamesIn } from '../src/lib/blogContent.js'
+import { blogWidgetNames } from '../src/data/blogWidgets.js'
+import { getPostBySlug, posts } from '../src/data/blog.js'
+import { products } from '../src/data/products.js'
+
+const root = fileURLToPath(new URL('..', import.meta.url))
+const fileExists = (publicPath) => existsSync(`${root}public${publicPath}`)
+
+// Answers that give each question the stated number of points (one answer per question).
+const answersWith = (pointsFor) =>
+  Object.fromEntries(
+    questions.map((q, i) => {
+      const wanted = typeof pointsFor === 'function' ? pointsFor(q, i) : pointsFor
+      const index = q.options.findIndex((option) => option.points === wanted)
+      assert.notEqual(index, -1, `${q.id} has no ${wanted}-point option`)
+      return [q.id, index]
+    })
+  )
+
+// ---------------------------------------------------------------------------
+// Quiz
+// ---------------------------------------------------------------------------
+
+test('every question has unique id, four options worth 0, 1, 2 and 3 points, and advice', () => {
+  const ids = new Set()
+  for (const q of questions) {
+    assert.ok(!ids.has(q.id), `duplicate id ${q.id}`)
+    ids.add(q.id)
+    assert.ok(q.question && q.why && q.fix && q.topic, `${q.id} is missing text`)
+    assert.deepEqual(q.options.map((o) => o.points).sort(), [0, 1, 2, 3], `${q.id} points`)
+    assert.equal(new Set(q.options.map((o) => o.label)).size, 4, `${q.id} has duplicate option labels`)
+  }
+  assert.equal(questions.length, 10)
+})
+
+test('the best answer is spread across all four positions, so "always pick the second one" does not work', () => {
+  const counts = [0, 0, 0, 0]
+  for (const q of questions) counts[q.options.findIndex((o) => o.points === POINTS_PER_QUESTION)]++
+  assert.ok(counts.every((n) => n >= 1), `best-answer positions: ${counts}`)
+  assert.ok(counts.every((n) => n <= 4), `best-answer positions: ${counts}`)
+})
+
+test('scoring needs every question answered, and ignores out-of-range answers', () => {
+  assert.equal(scoreQuiz({}), null)
+  assert.equal(scoreQuiz(undefined), null)
+  const partial = answersWith(3)
+  delete partial.time
+  assert.equal(isComplete(partial), false)
+  assert.equal(scoreQuiz(partial), null)
+  assert.equal(scoreQuiz({ ...answersWith(3), time: 9 }), null)
+  assert.equal(scoreQuiz({ ...answersWith(3), time: -1 }), null)
+  assert.equal(scoreQuiz({ ...answersWith(3), time: '1' }), null)
+})
+
+test('best answers give full marks and a "ready" verdict with nothing to fix', () => {
+  const result = scoreQuiz(answersWith(3))
+  assert.equal(result.score, 30)
+  assert.equal(result.max, 30)
+  assert.equal(result.percent, 100)
+  assert.equal(result.verdict, 'ready')
+  assert.equal(result.workOn.length, 0)
+  assert.equal(result.redFlags.length, 0)
+  assert.equal(result.strengths.length, 10)
+})
+
+test('worst answers give zero and a "not yet" verdict with every area flagged as a red flag', () => {
+  const result = scoreQuiz(answersWith(0))
+  assert.equal(result.score, 0)
+  assert.equal(result.verdict, 'notyet')
+  assert.equal(result.redFlags.length, 10)
+  assert.equal(result.workOn.length, 10)
+})
+
+test('uniform middling answers land where you would expect', () => {
+  assert.equal(scoreQuiz(answersWith(1)).verdict, 'notyet') // 10/30
+  assert.equal(scoreQuiz(answersWith(2)).verdict, 'almost') // 20/30
+})
+
+// Builds answers worth `total` points with `zeros` red-flag answers (the rest 1-3 points each).
+function answersTotalling(total, zeros) {
+  const wanted = Array(questions.length).fill(0)
+  let remaining = total
+  const scoring = questions.length - zeros
+  for (let i = 0; i < scoring; i++) {
+    const left = scoring - i - 1
+    const give = Math.min(3, Math.max(1, remaining - left)) // leave at least 1 point for each later question
+    wanted[i] = give
+    remaining -= give
+  }
+  assert.equal(remaining, 0, `cannot make ${total} points with ${zeros} zeros`)
+  return answersWith((_, i) => wanted[i])
+}
+
+test('score thresholds: 75% is ready, 50% is not-yet territory, with the edges in the right place', () => {
+  const max = questions.length * POINTS_PER_QUESTION
+  const readyMin = Math.ceil((READY_MIN_PERCENT / 100) * max) // 23 of 30
+  const notYetBelow = Math.ceil((NOT_YET_BELOW_PERCENT / 100) * max) // 15 of 30
+
+  assert.equal(scoreQuiz(answersTotalling(readyMin, 0)).verdict, 'ready')
+  assert.equal(scoreQuiz(answersTotalling(readyMin - 1, 0)).verdict, 'almost')
+  assert.equal(scoreQuiz(answersTotalling(notYetBelow, 0)).verdict, 'almost')
+  assert.equal(scoreQuiz(answersTotalling(notYetBelow - 1, 0)).verdict, 'notyet')
+})
+
+test('red flags override a good score: one is tolerated, two block "ready", three mean "not yet"', () => {
+  assert.equal(READY_MAX_RED_FLAGS, 1)
+  assert.equal(NOT_YET_MIN_RED_FLAGS, 3)
+  // 9 x 3 + 1 zero = 27 (90%)
+  assert.equal(scoreQuiz(answersTotalling(27, 1)).verdict, 'ready')
+  // 8 x 3 + 2 zeros = 24 (80%) but two red flags
+  const two = scoreQuiz(answersTotalling(24, 2))
+  assert.equal(two.percent, 80)
+  assert.equal(two.redFlags.length, 2)
+  assert.equal(two.verdict, 'almost')
+  // 7 x 3 + 3 zeros = 21 (70%) with three red flags
+  const three = scoreQuiz(answersTotalling(21, 3))
+  assert.equal(three.redFlags.length, 3)
+  assert.equal(three.verdict, 'notyet')
+  // even 90% with three red flags is not-yet (impossible with 10 questions, so check the picker directly)
+  assert.equal(pickVerdict(27, 3), 'notyet')
+})
+
+test('"work on" lists the weakest answers first and carries advice for each', () => {
+  const result = scoreQuiz(answersWith((_, i) => [0, 1, 2, 3, 3, 3, 3, 3, 3, 3][i]))
+  assert.deepEqual(result.workOn.map((r) => r.points), [0, 1])
+  assert.ok(result.workOn.every((r) => r.fix.length > 20))
+})
+
+test('every verdict the scorer can return has copy to show', () => {
+  for (const id of ['ready', 'almost', 'notyet']) {
+    const v = verdicts[id]
+    assert.equal(v.id, id)
+    assert.ok(v.headline && v.summary && v.nextSteps.length >= 2, id)
+    assert.ok(['success', 'caution', 'stop'].includes(v.tone), id)
+  }
+  assert.match(verdicts.notyet.summary, /not starting|not to start|suggest not starting/i)
+})
+
+// ---------------------------------------------------------------------------
+// Guide data
+// ---------------------------------------------------------------------------
+
+test('failure reasons are complete, well-formed, and link to real posts', () => {
+  assert.equal(failureReasons.length, 12)
+  const ids = new Set()
+  for (const r of failureReasons) {
+    assert.ok(!ids.has(r.id), `duplicate ${r.id}`)
+    ids.add(r.id)
+    assert.ok(reasonGroups[r.group], `${r.id} has unknown group ${r.group}`)
+    assert.ok(r.title && r.problem && r.effect && r.success, `${r.id} missing text`)
+    assert.ok(r.fixes.length >= 2, `${r.id} needs at least two fixes`)
+    for (const window of timeWindows) {
+      assert.ok([0, 1, 2].includes(r.windows[window.id]), `${r.id}.${window.id}`)
+    }
+    assert.ok(Object.values(r.windows).some((level) => level > 0), `${r.id} never strikes?`)
+    if (r.readMore) {
+      assert.match(r.readMore.to, /^\/blog\//)
+      assert.ok(getPostBySlug(r.readMore.to.replace('/blog/', '')), `${r.id} links to a missing post: ${r.readMore.to}`)
+    }
+  }
+})
+
+test('the chart shows different phases for different problems (not one flat pattern)', () => {
+  for (const window of timeWindows) {
+    assert.ok(failureReasons.some((r) => r.windows[window.id] === 2), `nothing peaks in ${window.label}`)
+  }
+})
+
+test('success plan covers the first six months in order', () => {
+  assert.deepEqual(
+    successPlan.map((p) => p.id),
+    ['plan', 'cycle', 'first-fish', 'routine', 'settle']
+  )
+  for (const phase of successPlan) assert.ok(phase.steps.length >= 3, phase.id)
+})
+
+test('videos: valid 11-character IDs, no duplicates, every topic covered, URLs point at YouTube', () => {
+  const ids = new Set()
+  for (const video of learningVideos) {
+    assert.match(video.id, /^[A-Za-z0-9_-]{11}$/, video.title)
+    assert.ok(!ids.has(video.id), `duplicate video ${video.id}`)
+    ids.add(video.id)
+    assert.ok(video.title.length > 10)
+    assert.ok(videoTopics.some((t) => t.id === video.topic), `${video.id} has unknown topic`)
+    assert.equal(videoUrl(video.id), `https://www.youtube.com/watch?v=${video.id}`)
+  }
+  for (const topic of videoTopics) {
+    assert.ok(learningVideos.some((v) => v.topic === topic.id), `no video for ${topic.id}`)
+  }
+})
+
+test('beginner fish: photos exist and the numbers match the Top 5 care guide', () => {
+  assert.equal(beginnerFish.length, 5)
+  for (const fish of [...beginnerFish, notForBeginners]) {
+    assert.ok(fileExists(fish.image), `missing image ${fish.image}`)
+    assert.ok(fish.alt.length > 10)
+  }
+  const careGuide = getPostBySlug('top-5-beginner-fish-care-guide').content
+  assert.match(careGuide, /Tank size:\*\* 5 gallons minimum, 10 gallons preferred/) // betta
+  assert.equal(beginnerFish.find((f) => f.id === 'betta').minTank.startsWith('5 gallons'), true)
+  assert.ok(careGuide.includes('64-75°F') && beginnerFish.find((f) => f.id === 'zebra-danio').temperature.f === '64–75°F')
+})
+
+test('evidence section is honest: sourced study, flagged claims, no invented statistics', () => {
+  assert.ok(evidence.checked)
+  assert.ok(evidence.unverifiedClaims.length >= 2)
+  for (const study of evidence.studies) {
+    assert.match(study.url, /^https:\/\//)
+    assert.ok(study.citation.includes('(20') && study.summary && study.takeaway)
+  }
+})
+
+// ---------------------------------------------------------------------------
+// Content helpers
+// ---------------------------------------------------------------------------
+
+test('splitWidgets separates text and widget lines, in order', () => {
+  const content = 'Intro\n\n!widget[quiz]\n\nMiddle\n!widget[chart-1]\nEnd'
+  assert.deepEqual(splitWidgets(content), [
+    { type: 'markdown', text: 'Intro\n' },
+    { type: 'widget', name: 'quiz' },
+    { type: 'markdown', text: '\nMiddle' },
+    { type: 'widget', name: 'chart-1' },
+    { type: 'markdown', text: 'End' },
+  ])
+  assert.deepEqual(widgetNamesIn(content), ['quiz', 'chart-1'])
+})
+
+test('splitWidgets leaves ordinary content alone, so existing posts render as before', () => {
+  assert.deepEqual(splitWidgets('Just text\n\n## Heading'), [{ type: 'markdown', text: 'Just text\n\n## Heading' }])
+  assert.deepEqual(splitWidgets(''), [])
+  assert.deepEqual(splitWidgets(undefined), [])
+  // Lookalikes are text, not widgets
+  assert.equal(splitWidgets('!widget[Bad Name]').every((s) => s.type === 'markdown'), true)
+  assert.equal(splitWidgets('see !widget[quiz] inline').every((s) => s.type === 'markdown'), true)
+  assert.equal(splitWidgets('![image](/x.png)').every((s) => s.type === 'markdown'), true)
+})
+
+test('heading ids are readable, strip markdown, and stay unique within a post', () => {
+  assert.equal(slugifyHeading('Why beginners fail, and how to fix each reason'), 'why-beginners-fail-and-how-to-fix-each-reason')
+  assert.equal(slugifyHeading('Fish & **Feeding** [guide](/x)'), 'fish-and-feeding-guide')
+  assert.equal(slugifyHeading('???'), 'section')
+  const slug = createSlugger()
+  assert.deepEqual([slug('Tips'), slug('Tips'), slug('Tips')], ['tips', 'tips-2', 'tips-3'])
+  const headings = extractHeadings('## One\ntext\n### Sub\n## One\n## Two')
+  assert.deepEqual(headings, [
+    { id: 'one', text: 'One' },
+    { id: 'one-2', text: 'One' },
+    { id: 'two', text: 'Two' },
+  ])
+})
+
+test('every existing post still has unique heading ids', () => {
+  for (const post of posts) {
+    const ids = extractHeadings(post.content).map((h) => h.id)
+    assert.equal(new Set(ids).size, ids.length, post.slug)
+  }
+})
+
+// ---------------------------------------------------------------------------
+// The article
+// ---------------------------------------------------------------------------
+
+const post = getPostBySlug('how-to-succeed-in-fish-keeping')
+
+test('the article exists with the right title and metadata', () => {
+  assert.ok(post)
+  assert.equal(post.title, 'How to Succeed in Fish Keeping')
+  assert.equal(post.author, 'Easy Aquatix Team')
+  assert.equal(post.category, 'Getting Started')
+  assert.match(post.date, /^\d{4}-\d{2}-\d{2}$/)
+  assert.ok(fileExists(post.image), 'hero image exists')
+  assert.ok(post.excerpt.length > 80 && post.excerpt.length < 300)
+  assert.equal(new Set(posts.map((p) => p.id)).size, posts.length, 'post ids are unique')
+  assert.equal(new Set(posts.map((p) => p.slug)).size, posts.length, 'post slugs are unique')
+})
+
+test('the "Is fish keeping for me?" quiz is the very first thing in the article', () => {
+  const [first] = splitWidgets(post.content)
+  assert.deepEqual(first, { type: 'widget', name: 'fishkeeping-quiz' })
+})
+
+test('every widget the article uses is registered, and every registered widget is wired up', () => {
+  const used = widgetNamesIn(post.content)
+  for (const name of used) assert.ok(blogWidgetNames.includes(name), `unknown widget ${name}`)
+  for (const name of ['fishkeeping-quiz', 'beginner-evidence', 'failure-chart', 'success-plan', 'beginner-fish', 'video-links']) {
+    assert.ok(used.includes(name), `article does not use ${name}`)
+  }
+  const registry = readFileSync(`${root}src/components/blog/index.js`, 'utf8')
+  for (const name of blogWidgetNames) {
+    assert.ok(registry.includes(`'${name}':`) || registry.includes(`${name}:`), `${name} is not in the component registry`)
+  }
+})
+
+test('every image in the article exists, with descriptive alt text', () => {
+  const images = [...post.content.matchAll(/^!\[([^\]]*)\]\(([^)\s]+)\)$/gm)]
+  assert.ok(images.length >= 4, 'the article should be visual')
+  for (const [, alt, src] of images) {
+    assert.ok(fileExists(src), `missing ${src}`)
+    assert.ok(alt.length > 15, `alt text too short for ${src}`)
+  }
+})
+
+test('every internal link in the article goes somewhere real', () => {
+  // Links only: the (?<!!) skips images, which are checked separately.
+  const links = [...post.content.matchAll(/(?<!!)\[[^\]]*\]\((\/[^)\s]*|#[^)\s]*)\)/g)].map((m) => m[1])
+  assert.ok(links.length >= 6)
+  const knownPaths = new Set(['/downloads', '/blog', '/tools', '/hardware', '/care-guides'])
+  for (const link of links) {
+    if (link.startsWith('#')) {
+      assert.equal(link, '#is-fish-keeping-for-me', `unexpected anchor ${link}`)
+    } else if (link.startsWith('/blog/')) {
+      assert.ok(getPostBySlug(link.slice('/blog/'.length)), `missing post ${link}`)
+    } else if (link.startsWith('/product/')) {
+      assert.ok(products.some((p) => `/product/${p.slug}` === link), `missing product ${link}`)
+    } else {
+      assert.ok(knownPaths.has(link), `unknown path ${link}`)
+    }
+  }
+})
+
+test('the article does not state unsourced "X% of beginners quit/fail" statistics', () => {
+  // The evidence widget deliberately shows these claims as unverified; the article text must not assert them.
+  assert.ok(!/\d+\s?%\s+(of\s+)?(new|beginners|people|hobbyists|fish\s?keepers|aquarists)/i.test(post.content))
+  assert.ok(!/(quit|fail|die|dead)[^.]{0,40}\d+\s?%/i.test(post.content))
+  assert.ok(!/\bstudies (show|prove)\b/i.test(post.content))
+})
+
+test('the article has a table of contents worth showing', () => {
+  const headings = extractHeadings(post.content)
+  assert.ok(headings.length >= 6 && headings.length <= 14, `headings: ${headings.length}`)
+})
+
+test('quiz advice names sections that really exist in the article', () => {
+  const headings = extractHeadings(post.content).map((h) => h.text)
+  for (const verdict of Object.values(verdicts)) {
+    for (const step of verdict.nextSteps) {
+      for (const [, quoted] of step.matchAll(/"([^"]+)"/g)) {
+        assert.ok(headings.includes(quoted), `"${quoted}" is not a heading in the article`)
+      }
+    }
+  }
+})

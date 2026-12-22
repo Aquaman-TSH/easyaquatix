@@ -46,7 +46,7 @@ The dev server runs at **http://localhost:4105** (port is fixed via `strictPort`
 |---|---|
 | `npm run dev` | Start the Vite dev server on port 4105 |
 | `npm run build` | Production build to `dist/`, then generates `sitemap.xml` and per-page HTML with SEO tags |
-| `npm test` | Run the unit tests (version, aquarium tools, SEO) |
+| `npm test` | Run the unit tests (version, aquarium tools, SEO, downloads, changelog, fishkeeping guide) |
 | `npm run preview` | Preview the production build locally |
 | `npm run deploy` | Build, then deploy `dist/` to Cloudflare Pages |
 
@@ -82,6 +82,8 @@ src/
 ## Blog
 
 The blog is the education engine of the site — 20+ articles written for new fishkeepers, from cycling and water parameters to species care guides and smart-tank setup. Content lives in `src/data/blog.js`.
+
+A post can place an interactive piece (a quiz, chart or gallery) with a `!widget[name]` line on its own in its content. Widget names are listed in `src/data/blogWidgets.js` and the components live in `src/components/blog/`; `npm test` checks that every widget a post uses is registered. Posts without widget lines render exactly as before.
 
 ## SEO
 

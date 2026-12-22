@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 540" width="1200" height="540" role="img" aria-label="Illustrative chart of a fishless cycle over six weeks: ammonia rises then falls to zero, nitrite rises later then falls to zero, and nitrate keeps rising. The tank is ready for a few fish once ammonia and nitrite both read zero.">
+  <rect width="1200" height="540" rx="24" fill="#ffffff"/>
+  <rect x="1" y="1" width="1198" height="538" rx="23" fill="none" stroke="#e2e8f0" stroke-width="2"/>
+  <text x="600" y="52" text-anchor="middle" font-family="Inter, Arial, Helvetica, sans-serif" font-size="28" font-weight="800" fill="#0f172a">What a cycle looks like on your test kit</text>
+
+  <!-- ready zone -->
+  <rect x="935" y="100" width="165" height="320" fill="#d1fae5" opacity="0.75"/>
+  <text x="1017" y="128" text-anchor="middle" font-family="Inter, Arial, Helvetica, sans-serif" font-size="16" font-weight="800" fill="#047857">READY FOR</text>
+  <text x="1017" y="148" text-anchor="middle" font-family="Inter, Arial, Helvetica, sans-serif" font-size="16" font-weight="800" fill="#047857">A FEW FISH</text>
+
+  <!-- grid -->
+  <g stroke="#e2e8f0" stroke-width="1.5">
+    <line x1="110" y1="100" x2="110" y2="420"/>
+    <line x1="275" y1="100" x2="275" y2="420"/>
+    <line x1="440" y1="100" x2="440" y2="420"/>
+    <line x1="605" y1="100" x2="605" y2="420"/>
+    <line x1="770" y1="100" x2="770" y2="420"/>
+    <line x1="935" y1="100" x2="935" y2="420"/>
+    <line x1="1100" y1="100" x2="1100" y2="420"/>
+  </g>
+  <line x1="110" y1="420" x2="1100" y2="420" stroke="#64748b" stroke-width="3"/>
+  <g font-family="Inter, Arial, Helvetica, sans-serif" font-size="16" fill="#475569" text-anchor="middle">
+    <text x="110" y="446">Start</text>
+    <text x="275" y="446">Week 1</text>
+    <text x="440" y="446">Week 2</text>
+    <text x="605" y="446">Week 3</text>
+    <text x="770" y="446">Week 4</text>
+    <text x="935" y="446">Week 5</text>
+    <text x="1100" y="446">Week 6</text>
+  </g>
+  <text x="60" y="260" transform="rotate(-90 60 260)" text-anchor="middle" font-family="Inter, Arial, Helvetica, sans-serif" font-size="15" fill="#475569">Reading on your test kit</text>
+
+  <!-- curves -->
+  <g fill="none" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M110,420 C220,420 285,150 357,150 C440,150 520,420 687,420 L1100,420" stroke="#ef4444"/>
+    <path d="M110,420 L275,420 C400,420 480,175 605,175 C730,175 820,420 935,420 L1100,420" stroke="#f97316"/>
+    <path d="M110,420 L440,420 C560,420 640,305 770,265 C880,232 1000,218 1100,215" stroke="#ca8a04"/>
+  </g>
+
+  <!-- labels -->
+  <g font-family="Inter, Arial, Helvetica, sans-serif" font-size="18" font-weight="800">
+    <text x="372" y="138" fill="#b91c1c" text-anchor="start">Ammonia peaks first</text>
+    <text x="640" y="162" fill="#c2410c" text-anchor="start">Nitrite peaks next</text>
+    <text x="1017" y="285" fill="#a16207" text-anchor="middle">Nitrate keeps</text>
+    <text x="1017" y="308" fill="#a16207" text-anchor="middle">climbing</text>
+  </g>
+
+  <!-- legend + caption -->
+  <g font-family="Inter, Arial, Helvetica, sans-serif" font-size="16" fill="#334155">
+    <rect x="110" y="472" width="22" height="6" rx="3" fill="#ef4444"/><text x="140" y="480">Ammonia (toxic)</text>
+    <rect x="300" y="472" width="22" height="6" rx="3" fill="#f97316"/><text x="330" y="480">Nitrite (toxic)</text>
+    <rect x="470" y="472" width="22" height="6" rx="3" fill="#ca8a04"/><text x="500" y="480">Nitrate (low risk)</text>
+  </g>
+  <text x="110" y="512" font-family="Inter, Arial, Helvetica, sans-serif" font-size="14" fill="#64748b">Illustration only, shown for a fishless cycle. Real cycles vary, so trust your test kit, not the calendar.</text>
+</svg>

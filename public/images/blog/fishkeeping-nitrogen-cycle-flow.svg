@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 460" width="1200" height="460" role="img" aria-label="The nitrogen cycle: fish waste and leftover food become ammonia, then nitrite (both toxic), then nitrate (much less harmful), which water changes and plants remove. Bacteria in the filter do the converting.">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 Z" fill="#475569"/>
+    </marker>
+  </defs>
+  <rect width="1200" height="460" rx="24" fill="#f0fdfa"/>
+  <text x="600" y="56" text-anchor="middle" font-family="Inter, Arial, Helvetica, sans-serif" font-size="28" font-weight="800" fill="#134e4a">Why a new tank is dangerous: the nitrogen cycle</text>
+
+  <g font-family="Inter, Arial, Helvetica, sans-serif" text-anchor="middle">
+    <!-- 1 source -->
+    <rect x="40" y="95" width="180" height="180" rx="20" fill="#ecfdf5" stroke="#14b8a6" stroke-width="3"/>
+    <text x="130" y="127" font-size="14" font-weight="800" letter-spacing="1.5" fill="#0f766e">1  SOURCE</text>
+    <text x="130" y="172" font-size="23" font-weight="800" fill="#134e4a">Waste</text>
+    <text x="130" y="200" font-size="23" font-weight="800" fill="#134e4a">&amp; food</text>
+    <text x="130" y="232" font-size="15" fill="#475569">Fish, leftover food,</text>
+    <text x="130" y="252" font-size="15" fill="#475569">rotting plants</text>
+
+    <!-- 2 ammonia -->
+    <rect x="275" y="95" width="180" height="180" rx="20" fill="#fef2f2" stroke="#ef4444" stroke-width="3"/>
+    <text x="365" y="127" font-size="14" font-weight="800" letter-spacing="1.5" fill="#b91c1c">2  TOXIC</text>
+    <text x="365" y="176" font-size="26" font-weight="800" fill="#7f1d1d">Ammonia</text>
+    <text x="365" y="232" font-size="15" fill="#475569">Burns gills and</text>
+    <text x="365" y="252" font-size="15" fill="#475569">stresses fish</text>
+
+    <!-- 3 nitrite -->
+    <rect x="510" y="95" width="180" height="180" rx="20" fill="#fff7ed" stroke="#f97316" stroke-width="3"/>
+    <text x="600" y="127" font-size="14" font-weight="800" letter-spacing="1.5" fill="#c2410c">3  TOXIC</text>
+    <text x="600" y="176" font-size="26" font-weight="800" fill="#7c2d12">Nitrite</text>
+    <text x="600" y="232" font-size="15" fill="#475569">Stops blood carrying</text>
+    <text x="600" y="252" font-size="15" fill="#475569">oxygen properly</text>
+
+    <!-- 4 nitrate -->
+    <rect x="745" y="95" width="180" height="180" rx="20" fill="#fefce8" stroke="#eab308" stroke-width="3"/>
+    <text x="835" y="127" font-size="14" font-weight="800" letter-spacing="1.5" fill="#a16207">4  LOW RISK</text>
+    <text x="835" y="176" font-size="26" font-weight="800" fill="#713f12">Nitrate</text>
+    <text x="835" y="232" font-size="15" fill="#475569">Much less harmful,</text>
+    <text x="835" y="252" font-size="15" fill="#475569">but it builds up</text>
+
+    <!-- 5 removed -->
+    <rect x="980" y="95" width="180" height="180" rx="20" fill="#ecfdf5" stroke="#10b981" stroke-width="3"/>
+    <text x="1070" y="127" font-size="14" font-weight="800" letter-spacing="1.5" fill="#047857">5  REMOVED</text>
+    <text x="1070" y="165" font-size="23" font-weight="800" fill="#064e3b">Water</text>
+    <text x="1070" y="193" font-size="23" font-weight="800" fill="#064e3b">changes</text>
+    <text x="1070" y="232" font-size="15" fill="#475569">and live plants take</text>
+    <text x="1070" y="252" font-size="15" fill="#475569">nitrate out</text>
+  </g>
+
+  <!-- arrows -->
+  <g stroke="#475569" stroke-width="3.5" stroke-linecap="round" marker-end="url(#arrow)">
+    <line x1="224" y1="185" x2="268" y2="185"/>
+    <line x1="459" y1="185" x2="503" y2="185"/>
+    <line x1="694" y1="185" x2="738" y2="185"/>
+    <line x1="929" y1="185" x2="973" y2="185"/>
+  </g>
+
+  <!-- bacteria bracket under 2-4 -->
+  <g fill="none" stroke="#0d9488" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M275,300 L275,315 L925,315 L925,300"/>
+    <line x1="600" y1="315" x2="600" y2="330"/>
+  </g>
+  <rect x="300" y="332" width="600" height="62" rx="16" fill="#0f766e"/>
+  <g font-family="Inter, Arial, Helvetica, sans-serif" text-anchor="middle" fill="#ffffff">
+    <text x="600" y="358" font-size="19" font-weight="800">Bacteria in your filter do the converting.</text>
+    <text x="600" y="381" font-size="16" fill="#ccfbf1">A brand-new tank has almost none yet. Growing them is called cycling.</text>
+  </g>
+  <text x="600" y="432" text-anchor="middle" font-family="Inter, Arial, Helvetica, sans-serif" font-size="16" font-weight="700" fill="#134e4a">Goal before adding fish: ammonia 0 ppm, nitrite 0 ppm, some nitrate showing.</text>
+</svg>

@@ -5,6 +5,8 @@ import BlogCard from '../components/ui/BlogCard'
 import NewsletterCTA from '../components/ui/NewsletterCTA'
 import { usePageMeta } from '../hooks/usePageMeta'
 import { getBlogPostMeta, postNotFoundMeta } from '../data/pageMeta'
+import { createSlugger, extractHeadings, splitWidgets } from '../lib/blogContent'
+import { blogWidgets } from '../components/blog'
 
 function escapeHtml(str) {
   return str
@@ -51,8 +53,9 @@ function inline(text) {
     )
 }
 
-// Line-based markdown-ish renderer: headers, lists, blockquotes, tables, paragraphs
-function renderContent(content) {
+// Line-based markdown-ish renderer: headers, lists, blockquotes, tables, paragraphs.
+// `slug` turns a "## " heading into a unique id (shared across a post's segments so ids never repeat).
+function renderContent(content, slug = createSlugger()) {
   const lines = content.split('\n')
   const out = []
   let listItems = []
@@ -135,7 +138,13 @@ function renderContent(content) {
       out.push('<h3 class="text-xl font-semibold text-gray-900 mt-8 mb-3">' + inline(line.slice(4)) + '</h3>')
     } else if (line.startsWith('## ')) {
       flushAll()
-      out.push('<h2 class="text-2xl font-bold text-gray-900 mt-10 mb-4 pb-2 border-b border-gray-200">' + inline(line.slice(3)) + '</h2>')
+      out.push(
+        '<h2 id="' +
+          escapeHtml(slug(line.slice(3))) +
+          '" class="scroll-mt-24 text-2xl font-bold text-gray-900 mt-10 mb-4 pb-2 border-b border-gray-200">' +
+          inline(line.slice(3)) +
+          '</h2>'
+      )
     } else if (line.startsWith('# ')) {
       flushAll()
       out.push('<h1 class="text-3xl font-bold text-gray-900 mt-10 mb-4">' + inline(line.slice(2)) + '</h1>')
@@ -203,6 +212,17 @@ export default function BlogPost() {
   const { slug } = useParams()
   const post = getPostBySlug(slug)
   const related = useMemo(() => getRelatedPosts(post, 3), [post])
+  // Text segments become HTML; "!widget[name]" lines become components (quiz, charts, ...).
+  const { segments, headings } = useMemo(() => {
+    if (!post) return { segments: [], headings: [] }
+    const slugger = createSlugger()
+    return {
+      segments: splitWidgets(post.content).map((segment) =>
+        segment.type === 'widget' ? segment : { type: 'html', html: renderContent(segment.text, slugger) }
+      ),
+      headings: extractHeadings(post.content),
+    }
+  }, [post])
   const [copied, setCopied] = useState(false)
   const [lightbox, setLightbox] = useState(null)
 
@@ -333,11 +353,15 @@ export default function BlogPost() {
         )}
 
         {/* Content */}
-        <div
-          className="prose prose-lg max-w-none"
-          onClick={handleContentImageClick}
-          dangerouslySetInnerHTML={{ __html: renderContent(post.content) }}
-        />
+        <div className="prose prose-lg max-w-none" onClick={handleContentImageClick}>
+          {segments.map((segment, index) => {
+            if (segment.type === 'html') {
+              return <div key={index} dangerouslySetInnerHTML={{ __html: segment.html }} />
+            }
+            const Widget = blogWidgets[segment.name]
+            return Widget ? <Widget key={index} headings={headings} /> : null
+          })}
+        </div>
 
         {/* Share */}
         <div className="mt-10 pt-8 border-t border-gray-200 flex flex-wrap items-center justify-between gap-4">

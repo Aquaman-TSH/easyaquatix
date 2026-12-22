@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 520" width="1200" height="520" role="img" aria-label="The same amount of fish waste in three tanks: in a 5 gallon tank the water becomes heavily polluted, in a 20 gallon tank less so, and in a 40 gallon tank only slightly. Bigger tanks are more forgiving.">
+  <rect width="1200" height="520" rx="24" fill="#f8fafc"/>
+  <rect x="1" y="1" width="1198" height="518" rx="23" fill="none" stroke="#e2e8f0" stroke-width="2"/>
+  <text x="600" y="54" text-anchor="middle" font-family="Inter, Arial, Helvetica, sans-serif" font-size="28" font-weight="800" fill="#0f172a">Same fish waste, different amount of water</text>
+  <text x="600" y="84" text-anchor="middle" font-family="Inter, Arial, Helvetica, sans-serif" font-size="17" fill="#475569">Each tank gets the same six specks of waste. The smaller the tank, the more concentrated it gets.</text>
+
+  <!-- small tank -->
+  <g>
+    <rect x="95" y="215" width="250" height="150" rx="10" fill="#92400e" opacity="0.5"/>
+    <rect x="95" y="215" width="250" height="150" rx="10" fill="none" stroke="#475569" stroke-width="5"/>
+    <g fill="#451a03"><circle cx="140" cy="280" r="7"/><circle cx="195" cy="320" r="7"/><circle cx="240" cy="260" r="7"/><circle cx="285" cy="310" r="7"/><circle cx="160" cy="335" r="7"/><circle cx="300" cy="250" r="7"/></g>
+    <rect x="215" y="150" width="34" height="14" rx="4" fill="#64748b" opacity="0"/>
+  </g>
+  <g font-family="Inter, Arial, Helvetica, sans-serif" text-anchor="middle">
+    <text x="220" y="400" font-size="24" font-weight="800" fill="#0f172a">5 gallons</text>
+    <text x="220" y="426" font-size="15" fill="#475569">19 litres</text>
+    <text x="220" y="458" font-size="17" font-weight="700" fill="#b91c1c">Crisis in days</text>
+  </g>
+
+  <!-- medium tank -->
+  <g>
+    <rect x="440" y="170" width="320" height="195" rx="10" fill="#92400e" opacity="0.22"/>
+    <rect x="440" y="170" width="320" height="195" rx="10" fill="none" stroke="#475569" stroke-width="5"/>
+    <g fill="#451a03"><circle cx="500" cy="250" r="7"/><circle cx="580" cy="310" r="7"/><circle cx="650" cy="230" r="7"/><circle cx="700" cy="320" r="7"/><circle cx="530" cy="330" r="7"/><circle cx="710" cy="250" r="7"/></g>
+  </g>
+  <g font-family="Inter, Arial, Helvetica, sans-serif" text-anchor="middle">
+    <text x="600" y="400" font-size="24" font-weight="800" fill="#0f172a">20 gallons</text>
+    <text x="600" y="426" font-size="15" fill="#475569">76 litres</text>
+    <text x="600" y="458" font-size="17" font-weight="700" fill="#b45309">Room to recover</text>
+  </g>
+
+  <!-- large tank -->
+  <g>
+    <rect x="855" y="125" width="260" height="240" rx="10" fill="#92400e" opacity="0.1"/>
+    <rect x="855" y="125" width="260" height="240" rx="10" fill="none" stroke="#475569" stroke-width="5"/>
+    <g fill="#451a03"><circle cx="905" cy="215" r="7"/><circle cx="960" cy="300" r="7"/><circle cx="1010" cy="190" r="7"/><circle cx="1060" cy="310" r="7"/><circle cx="915" cy="320" r="7"/><circle cx="1070" cy="230" r="7"/></g>
+  </g>
+  <g font-family="Inter, Arial, Helvetica, sans-serif" text-anchor="middle">
+    <text x="985" y="400" font-size="24" font-weight="800" fill="#0f172a">40 gallons</text>
+    <text x="985" y="426" font-size="15" fill="#475569">150 litres</text>
+    <text x="985" y="458" font-size="17" font-weight="700" fill="#047857">Most forgiving</text>
+  </g>
+
+  <text x="600" y="499" text-anchor="middle" font-family="Inter, Arial, Helvetica, sans-serif" font-size="14" fill="#64748b">Not to scale. A simple illustration of dilution: more water means mistakes matter less.</text>
+</svg>
