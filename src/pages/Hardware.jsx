@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom'
 import { usePageMeta } from '../hooks/usePageMeta'
+import { pageMeta } from '../data/pageMeta'
 
 const hardwareItems = [
   {
@@ -37,10 +38,7 @@ const hardwareItems = [
 ]
 
 export default function Hardware() {
-  usePageMeta({
-    title: 'Recommended Hardware | Easy Aquatix',
-    description: 'The inexpensive aquarium hardware we actually recommend for beginners — digital thermometer, temperature monitor with alarm, submersible heater, and gravel vacuum.',
-  })
+  usePageMeta(pageMeta['/hardware'])
 
   return (
     <div>

@@ -1,3 +1,5 @@
+import { platformSummary } from './downloads.js'
+
 export const products = [
   {
     id: 1,
@@ -22,7 +24,7 @@ export const products = [
     badge: 'Best Seller',
     rating: 5,
     reviewCount: 124,
-    platform: 'Windows',
+    platform: platformSummary,
     lemonSqueezyVariantId: 'YOUR_VARIANT_ID_HERE',
   },
 ];

@@ -1,10 +1,8 @@
 import { usePageMeta } from '../hooks/usePageMeta'
+import { pageMeta } from '../data/pageMeta'
 
 export default function Terms() {
-  usePageMeta({
-    title: 'Terms of Service | Easy Aquatix',
-    description: 'The terms of service that govern your use of easyaquatix.com and Easy Aquatix products, including Aquatic Sentinel.',
-  })
+  usePageMeta(pageMeta['/terms'])
 
   const sections = [
     {

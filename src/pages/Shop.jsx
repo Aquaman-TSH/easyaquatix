@@ -2,14 +2,12 @@ import { useState } from 'react'
 import { categories, getProductsByCategory } from '../data/products'
 import ProductCard from '../components/ui/ProductCard'
 import { usePageMeta } from '../hooks/usePageMeta'
+import { pageMeta } from '../data/pageMeta'
 
 export default function Shop() {
   const [activeCategory, setActiveCategory] = useState('all')
 
-  usePageMeta({
-    title: 'Shop | Easy Aquatix',
-    description: 'Explore Easy Aquatix software tools and guides to build and maintain the perfect aquarium.',
-  })
+  usePageMeta(pageMeta['/shop'])
   const filteredProducts = getProductsByCategory(activeCategory)
 
   return (
