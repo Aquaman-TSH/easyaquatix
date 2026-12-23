@@ -2150,7 +2150,7 @@ So rather than lean on a number nobody has verified, here is something more usef
 
 ## Why beginners fail, and how to fix each reason
 
-There are twelve reasons, and nearly all of them come from the same place: a beginner's instincts (add the fish now, feed them more, change everything, skip a week) work against how a tank really behaves. The chart shows each reason, which stage of your first six months it is most likely to strike, and the fix. Tap a row to open it.
+There are twelve reasons, and nearly all of them come from the same place: a beginner's instincts (add the fish now, feed them more, change everything, skip a week) work against how a tank really behaves. The chart follows your first six months in order. Each reason sits under the stage where it is most likely to strike, with the fix on the card. Tap More details on any card for the full fix.
 
 !widget[failure-chart]
 

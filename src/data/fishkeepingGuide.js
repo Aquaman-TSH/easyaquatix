@@ -68,6 +68,8 @@ export const reasonGroups = {
   people: { label: 'People', color: 'violet' },
 }
 
+// Each reason has: `quickFix` (the one-line fix shown on its card, condensed from `fixes`), `fixes` (the
+// full list), `windows` (how likely it is in each time window: 2 most likely, 1 possible, 0 less likely).
 export const failureReasons = [
   {
     id: 'uncycled',
@@ -81,6 +83,7 @@ export const failureReasons = [
       'Then add a few hardy fish, not a full set.',
     ],
     success: 'A liquid test kit shows 0 ppm ammonia and 0 ppm nitrite, with some nitrate present.',
+    quickFix: 'Cycle the tank for 4–6 weeks before you add fish.',
     windows: { cycle: 2, early: 1, settle: 0 },
     readMore: { to: '/blog/complete-guide-cycling-aquarium', label: 'The Complete Guide to Cycling' },
   },
@@ -95,6 +98,7 @@ export const failureReasons = [
       'Treat the replacement water in a bucket before it goes into the tank, and match the temperature.',
     ],
     success: 'Fish breathe normally after a water change and your test readings stay steady.',
+    quickFix: 'Treat all new water with a dechlorinator that also handles chloramine.',
     windows: { cycle: 2, early: 1, settle: 1 },
     readMore: { to: '/blog/10-minute-weekly-water-change-routine', label: 'The 10-Minute Water Change Routine' },
   },
@@ -110,6 +114,7 @@ export const failureReasons = [
       'Always use a filter. An unfiltered bowl is very hard to keep healthy.',
     ],
     success: 'Readings stay steady between weekly water changes.',
+    quickFix: 'Start with 20 gallons (76 L) or more, and always use a filter.',
     windows: { cycle: 2, early: 1, settle: 1 },
     readMore: { to: '/blog/nano-pico-tanks-small-space-setups', label: 'Nano and Pico Tanks' },
   },
@@ -125,6 +130,7 @@ export const failureReasons = [
       'Set up alerts for temperature if you can, so a failure reaches you before it reaches the fish.',
     ],
     success: 'Temperature stays within about 2°F (1°C) of your target.',
+    quickFix: 'Use a thermometer, check it daily, and keep a spare heater.',
     windows: { cycle: 1, early: 1, settle: 1 },
     readMore: { to: '/blog/5-parameter-alerts-save-fish-lives', label: '5 Parameter Alerts That Save Fish Lives' },
   },
@@ -140,6 +146,7 @@ export const failureReasons = [
       'Treat "one inch of fish per gallon" as a rough starting point only.',
     ],
     success: 'Ammonia and nitrite stay at 0 ppm after each new batch of fish.',
+    quickFix: 'Add a few fish at a time, and test between batches.',
     windows: { cycle: 1, early: 2, settle: 1 },
     readMore: { to: '/blog/10-common-beginner-fishkeeping-mistakes', label: '10 Common Beginner Mistakes' },
   },
@@ -155,6 +162,7 @@ export const failureReasons = [
       'If you are unsure, skip a feeding. Healthy adult fish cope fine.',
     ],
     success: 'No food reaches the bottom, and the water stays clearer.',
+    quickFix: 'Feed only what they finish in under a minute.',
     windows: { cycle: 1, early: 2, settle: 1 },
     readMore: { to: '/blog/10-common-beginner-fishkeeping-mistakes', label: '10 Common Beginner Mistakes' },
   },
@@ -170,6 +178,7 @@ export const failureReasons = [
       'Check that every species is compatible before you add anything.',
     ],
     success: 'Fish are active, eating well, and not hiding or being chased.',
+    quickFix: 'Research adult size and temperament before you buy.',
     windows: { cycle: 1, early: 2, settle: 2 },
     readMore: { to: '/blog/top-10-freshwater-fish-beginners', label: 'Top 10 Freshwater Fish for Beginners' },
   },
@@ -185,6 +194,7 @@ export const failureReasons = [
       'Write your results down, or let an app log them for you.',
     ],
     success: 'Nitrate stays under about 40 ppm, and you know what "normal" looks like for your tank.',
+    quickFix: 'Test weekly, and change 15–25% of the water every week.',
     windows: { cycle: 0, early: 1, settle: 2 },
     readMore: { to: '/blog/how-often-should-you-test-aquarium-water', label: 'How Often to Test Your Water' },
   },
@@ -200,6 +210,7 @@ export const failureReasons = [
       'Clean in stages, not all in one go.',
     ],
     success: 'Ammonia and nitrite still read 0 ppm after maintenance.',
+    quickFix: 'Swish filter media in old tank water, never under the tap.',
     windows: { cycle: 0, early: 1, settle: 2 },
     readMore: { to: '/blog/deep-clean-your-aquarium-30-minute-refresh', label: 'The 30-Minute Deep Clean' },
   },
@@ -215,6 +226,7 @@ export const failureReasons = [
       'Never pour the shop bag water into your tank.',
     ],
     success: 'After quarantine the new fish eat normally and show no spots, clamped fins or labored breathing.',
+    quickFix: 'Quarantine new fish for 3–4 weeks before they join the tank.',
     windows: { cycle: 1, early: 2, settle: 1 },
     readMore: { to: '/blog/why-every-tank-needs-a-quarantine-tank', label: 'Why Every Tank Needs a Quarantine Tank' },
   },
@@ -230,6 +242,7 @@ export const failureReasons = [
       'Net the fish into the tank, leave the bag water behind, and keep the lights dim.',
     ],
     success: 'Fish settle in and are eating within a day.',
+    quickFix: 'Float the bag, then mix in tank water slowly.',
     windows: { cycle: 2, early: 1, settle: 0 },
     readMore: null,
   },
@@ -246,10 +259,26 @@ export const failureReasons = [
       'Ask for help early. Local aquarium clubs and online communities are full of people who have been there.',
     ],
     success: 'Maintenance has become a habit instead of a chore.',
+    quickFix: 'Pick a tank you can keep up, and set one fixed weekly slot.',
     windows: { cycle: 0, early: 1, settle: 2 },
     readMore: { to: '/blog/aquatic-sentinel-for-beginners', label: 'Aquatic Sentinel for Beginners' },
   },
 ]
+
+// The reasons grouped by the stage of the first six months where each is most likely to strike (its
+// first window rated 2). A reason with no window rated 2 has no single peak and goes under "Any time".
+// `also` lists the other windows rated 2, so a reason that peaks twice says so.
+export function reasonsByPhase(reasons = failureReasons, windows = timeWindows) {
+  const bands = windows.map((w) => ({ id: w.id, label: w.label, hint: w.hint, reasons: [] }))
+  const anyTime = { id: 'any-time', label: 'Any time', hint: 'No single peak. Watch for it throughout.', reasons: [] }
+  for (const reason of reasons) {
+    const peak = windows.find((w) => reason.windows[w.id] === 2)
+    const band = peak ? bands.find((b) => b.id === peak.id) : anyTime
+    const also = peak ? windows.filter((w) => w.id !== peak.id && reason.windows[w.id] === 2) : []
+    band.reasons.push({ ...reason, also })
+  }
+  return [...bands, anyTime].filter((band) => band.reasons.length > 0)
+}
 
 // ---------------------------------------------------------------------------
 // The first six months, step by step

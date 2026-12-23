@@ -24,6 +24,7 @@ import {
   learningVideos,
   notForBeginners,
   reasonGroups,
+  reasonsByPhase,
   successPlan,
   timeWindows,
   videoTopics,
@@ -368,6 +369,47 @@ test('videos: valid 11-character IDs, no duplicates, every topic covered, URLs p
   for (const topic of videoTopics) {
     assert.ok(learningVideos.some((v) => v.topic === topic.id), `no video for ${topic.id}`)
   }
+})
+
+test('chart: every reason has a one-line fix that agrees with its full fix', () => {
+  for (const reason of failureReasons) {
+    assert.equal(typeof reason.quickFix, 'string', `${reason.id} needs a quickFix`)
+    assert.ok(reason.quickFix.length >= 20 && reason.quickFix.length <= 80, `${reason.id} quickFix should be one short line (${reason.quickFix.length})`)
+    assert.match(reason.quickFix, /[.]$/, `${reason.id} quickFix ends with a full stop`)
+  }
+  // Numbers in a one-line fix must also appear in that reason's full fix, so the two cannot disagree.
+  for (const reason of failureReasons) {
+    const full = reason.fixes.join(' ')
+    for (const number of reason.quickFix.match(/\d+(?:[–-]\d+)?%?/g) ?? []) {
+      assert.ok(full.includes(number), `${reason.id}: "${number}" in the one-line fix is not in the full fix`)
+    }
+  }
+  assert.match(failureReasons.find((r) => r.id === 'uncycled').quickFix, /4–6 weeks/)
+  assert.match(failureReasons.find((r) => r.id === 'disease').quickFix, /3–4 weeks/)
+  assert.match(failureReasons.find((r) => r.id === 'no-routine').quickFix, /15–25%/)
+  assert.match(failureReasons.find((r) => r.id === 'tiny-tank').quickFix, /20 gallons \(76 L\)/)
+})
+
+test('chart: reasons are grouped by the stage where each is most likely to strike', () => {
+  const phases = reasonsByPhase()
+  assert.deepEqual(phases.map((p) => p.label), ['Weeks 1–6', 'Months 2–3', 'Months 4–6', 'Any time'])
+  // Every reason appears exactly once.
+  const ids = phases.flatMap((p) => p.reasons.map((r) => r.id))
+  assert.equal(ids.length, failureReasons.length)
+  assert.equal(new Set(ids).size, failureReasons.length)
+  const idsIn = (label) => phases.find((p) => p.label === label).reasons.map((r) => r.id)
+  assert.deepEqual(idsIn('Weeks 1–6'), ['uncycled', 'tap-water', 'tiny-tank', 'acclimation'])
+  assert.deepEqual(idsIn('Months 2–3'), ['overstocking', 'overfeeding', 'wrong-fish', 'disease'])
+  assert.deepEqual(idsIn('Months 4–6'), ['no-routine', 'over-cleaning', 'quitting'])
+  assert.deepEqual(idsIn('Any time'), ['equipment'])
+  // A reason sits under a stage it is rated "most likely" in, and says so when it peaks twice.
+  for (const phase of phases.filter((p) => p.id !== 'any-time')) {
+    for (const reason of phase.reasons) assert.equal(reason.windows[phase.id], 2, `${reason.id} in ${phase.label}`)
+  }
+  const wrongFish = phases.flatMap((p) => p.reasons).find((r) => r.id === 'wrong-fish')
+  assert.deepEqual(wrongFish.also.map((w) => w.label), ['Months 4–6'])
+  // The reason with no "most likely" stage is the only one under "Any time".
+  assert.ok(failureReasons.find((r) => r.id === 'equipment' && Object.values(r.windows).every((l) => l < 2)))
 })
 
 test('beginner fish: photos exist and the numbers match the Top 5 care guide', () => {
