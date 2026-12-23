@@ -69,18 +69,16 @@ export default function Home() {
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M7 17L17 7M7 7h10v10" />
                 </svg>
               </a>
-              <a
-                href="https://as.easyaquatix.com/problems"
-                target="_blank"
-                rel="noopener noreferrer"
+              <Link
+                to="/blog/how-to-succeed-in-fish-keeping"
                 className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-accent-400/20 border border-accent-300/50 text-sm text-white font-medium hover:bg-accent-400/30 transition-colors"
               >
                 <span className="w-2 h-2 rounded-full bg-accent-300" />
-                New: Health Problems and Disease Diagnosis.
+                New: How to Succeed in Fish Keeping
                 <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M7 17L17 7M7 7h10v10" />
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 8l4 4m0 0l-4 4m4-4H3" />
                 </svg>
-              </a>
+              </Link>
             </div>
             <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight leading-tight">
               <span className="shimmer-text">Smart Solutions for</span>{' '}
