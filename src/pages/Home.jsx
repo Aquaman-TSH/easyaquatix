@@ -69,18 +69,16 @@ export default function Home() {
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M7 17L17 7M7 7h10v10" />
                 </svg>
               </a>
-              <a
-                href="https://as.easyaquatix.com/problems"
-                target="_blank"
-                rel="noopener noreferrer"
+              <Link
+                to="/blog/how-to-succeed-in-fish-keeping"
                 className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-accent-400/20 border border-accent-300/50 text-sm text-white font-medium hover:bg-accent-400/30 transition-colors"
               >
                 <span className="w-2 h-2 rounded-full bg-accent-300" />
-                New: Health Problems and Disease Diagnosis.
+                New: How to Succeed in Fish Keeping
                 <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M7 17L17 7M7 7h10v10" />
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 8l4 4m0 0l-4 4m4-4H3" />
                 </svg>
-              </a>
+              </Link>
             </div>
             <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight leading-tight">
               <span className="shimmer-text">Smart Solutions for</span>{' '}
@@ -180,7 +178,8 @@ export default function Home() {
       </section>
 
       {/* ===== Alternating Features ===== */}
-      <section className="py-20 bg-gray-50/50">
+      {/* overflow-x-clip: the right-hand rows start shifted 48px right until they scroll into view, which would otherwise make the whole page scroll sideways. */}
+      <section className="py-20 bg-gray-50/50 overflow-x-clip">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <AnimSection className="text-center mb-16">
             <h2 className="text-3xl sm:text-4xl font-bold text-gray-900">Why Easy Aquatix?</h2>
