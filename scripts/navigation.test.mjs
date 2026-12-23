@@ -31,3 +31,12 @@ test('the home page pill links to the beginner guide and it exists', () => {
   assert.doesNotMatch(pill[0], /target=/, 'an internal link opens in the same tab')
   assert.doesNotMatch(home, /Health Problems and Disease Diagnosis/, 'the old pill text is gone')
 })
+
+test('the home page feature rows that slide in from the right cannot make the page scroll sideways', () => {
+  const home = read('src/pages/Home.jsx')
+  // .anim-hidden-right starts at translateX(48px) until the row scrolls into view.
+  assert.match(read('src/index.css'), /\.anim-hidden-right\s*{[^}]*translateX\(48px\)/)
+  const tag = home.match(/<section className="([^"]*)">\s*<div className="max-w-7xl[^"]*">\s*<AnimSection className="text-center mb-16">\s*<h2[^>]*>Why Easy Aquatix\?/)
+  assert.ok(tag, 'found the Why Easy Aquatix section')
+  assert.match(tag[1], /\boverflow-x-clip\b/, 'the section that holds the right-sliding rows clips sideways overflow')
+})
