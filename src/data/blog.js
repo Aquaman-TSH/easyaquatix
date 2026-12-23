@@ -2140,7 +2140,7 @@ If you have not taken the quiz above yet, do it first. It takes about a minute a
 
 ## The honest truth about beginner failure
 
-You will often hear that most new fish keepers give up within the first year or two. It is something hobbyists say to each other, and it rings true to anyone who has watched a first tank go wrong. But the figures people quote are anecdotal: they are passed around on forums and blogs, and we have not been able to trace any of them to a published study. Treat them as a sign that beginners struggle, not as a measurement.
+You may hear that most new fish keepers give up within the first year or two. Treat these statements as a sign that beginners struggle and fail. This does not have to be you if you educate yourself and practice what you learn.
 
 !widget[beginner-evidence]
 

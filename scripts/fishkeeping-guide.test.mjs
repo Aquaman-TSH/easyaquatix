@@ -510,9 +510,24 @@ test('the study is described the way its abstract describes it, and the figures 
   assert.match(post.content, /12 Spanish aquarium shops/)
   assert.match(study.url, /pubmed\.ncbi\.nlm\.nih\.gov\/30628582/)
   assert.match(study.citation, /132\(2\): 157–162/)
-  // Article text and widget agree that the quoted figures are anecdotal and unverified.
-  assert.match(post.content, /anecdotal/)
+  // The "how many beginners fail?" panel is what labels the quoted figures anecdotal and unverified;
+  // the article text around it must not claim anything stronger or say we searched and found nothing.
+  assert.match(post.content, /!widget\[beginner-evidence\]/)
+  const panel = readFileSync(`${root}src/components/blog/EvidenceCheck.jsx`, 'utf8')
+  assert.match(panel, /anecdotal/i)
   assert.doesNotMatch(post.content, /no reliable number|could not find one|went looking/i)
+})
+
+test('the opening of "The honest truth about beginner failure" is the author-approved wording', () => {
+  const heading = '## The honest truth about beginner failure\n\n'
+  const start = post.content.indexOf(heading) + heading.length
+  const opening = post.content.slice(start, post.content.indexOf('\n', start))
+  assert.equal(
+    opening,
+    'You may hear that most new fish keepers give up within the first year or two. Treat these statements as a sign that beginners struggle and fail. This does not have to be you if you educate yourself and practice what you learn.',
+  )
+  // Hearsay is framed as hearsay: no percentage is stated as fact anywhere in this section.
+  assert.doesNotMatch(opening, /\d+\s*%/)
 })
 
 test('five habits: numbers match the rest of the guide', () => {
