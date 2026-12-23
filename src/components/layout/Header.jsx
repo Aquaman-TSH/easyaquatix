@@ -20,7 +20,7 @@ export default function Header() {
   const { totalItems } = useCart()
 
   const linkClass = ({ isActive }) =>
-    `transition-colors duration-200 ${
+    `whitespace-nowrap transition-colors duration-200 ${
       isActive ? 'text-teal-600 font-semibold' : 'text-gray-600 hover:text-teal-600'
     }`
 
@@ -29,7 +29,7 @@ export default function Header() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-21">
           {/* Logo */}
-          <Link to="/" className="flex items-center gap-2 group">
+          <Link to="/" className="flex shrink-0 items-center gap-2 group">
             <img
               src="/images/logo/easyaquatix-logo.png"
               alt="Easy Aquatix"
@@ -38,7 +38,7 @@ export default function Header() {
           </Link>
 
           {/* Desktop Nav */}
-          <nav className="hidden md:flex items-center gap-8">
+          <nav className="hidden lg:flex items-center gap-4 xl:gap-8">
             {navLinks.map((link) => (
               <NavLink key={link.to} to={link.to} end={link.to === '/'} className={linkClass}>
                 {link.label}
@@ -70,7 +70,7 @@ export default function Header() {
 
             {/* Hamburger */}
             <button
-              className="md:hidden p-2 text-gray-600 hover:text-teal-600 transition-colors"
+              className="lg:hidden p-2 text-gray-600 hover:text-teal-600 transition-colors"
               onClick={() => setMenuOpen(!menuOpen)}
               aria-label="Toggle menu"
               aria-expanded={menuOpen}
@@ -91,7 +91,7 @@ export default function Header() {
 
       {/* Mobile menu */}
       {menuOpen && (
-        <nav className="md:hidden border-t border-gray-100 bg-white">
+        <nav className="lg:hidden border-t border-gray-100 bg-white">
           <div className="px-4 py-3 space-y-1">
             {navLinks.map((link) => (
               <NavLink

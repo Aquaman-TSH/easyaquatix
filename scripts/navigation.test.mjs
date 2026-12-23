@@ -40,3 +40,17 @@ test('the home page feature rows that slide in from the right cannot make the pa
   assert.ok(tag, 'found the Why Easy Aquatix section')
   assert.match(tag[1], /\boverflow-x-clip\b/, 'the section that holds the right-sliding rows clips sideways overflow')
 })
+
+test('the header switches to the menu button before the ten desktop links stop fitting', () => {
+  const header = read('src/components/layout/Header.jsx')
+  // The ten links need about 774px at the tighter spacing, so with the logo, cart and page padding
+  // they fit from 1024px (lg). Below that the menu button is used. Showing them from md (768px)
+  // squeezed the logo to nothing and pushed Contact and the cart off screen.
+  assert.match(header, /<nav className="hidden lg:flex[^"]*"/, 'desktop links start at lg')
+  assert.match(header, /className="lg:hidden p-2/, 'the menu button is hidden from lg')
+  assert.match(header, /<nav className="lg:hidden border-t/, 'the open menu is hidden from lg')
+  assert.doesNotMatch(header, /\bmd:(hidden|flex)\b/, 'no md switch is left that disagrees with the lg one')
+  assert.match(header, /gap-4 xl:gap-8/, 'tighter spacing between lg and xl, the roomy spacing from xl')
+  assert.match(header, /<Link to="\/" className="flex shrink-0/, 'the logo cannot be squeezed by the links')
+  assert.match(header, /whitespace-nowrap/, 'links do not wrap onto two lines')
+})
