@@ -371,6 +371,12 @@ test('videos: valid 11-character IDs, no duplicates, every topic covered, URLs p
   }
 })
 
+test('the People reason uses the author-approved wording', () => {
+  const people = failureReasons.find((r) => r.group === 'people')
+  assert.equal(people.title, 'Losing interest, lack of time or money, neglect')
+  assert.equal(people.problem, 'Expecting an effortless tank, then running out of time, money or patience, being lazy or neglectful.')
+})
+
 test('chart: every reason has a one-line fix that agrees with its full fix', () => {
   for (const reason of failureReasons) {
     assert.equal(typeof reason.quickFix, 'string', `${reason.id} needs a quickFix`)

@@ -249,8 +249,8 @@ export const failureReasons = [
   {
     id: 'quitting',
     group: 'people',
-    title: 'Losing interest, time or money',
-    problem: 'Expecting an effortless tank, then running out of time, money or patience.',
+    title: 'Losing interest, lack of time or money, neglect',
+    problem: 'Expecting an effortless tank, then running out of time, money or patience, being lazy or neglectful.',
     effect: 'Maintenance slips, problems pile up and the tank is abandoned.',
     fixes: [
       'Pick a tank size and a stocking level you can keep up for years.',
