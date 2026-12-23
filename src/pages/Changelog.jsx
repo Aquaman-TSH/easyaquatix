@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { Fragment, useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { usePageMeta } from '../hooks/usePageMeta'
 import { pageMeta } from '../data/pageMeta'
@@ -11,7 +11,36 @@ function Inline({ tokens }) {
   return tokens.map((token, index) => {
     switch (token.type) {
       case 'bold':
-        return <strong key={index} className="font-semibold text-gray-900">{token.text}</strong>
+        return (
+          <strong key={index} className="font-semibold text-gray-900">
+            {token.children ? <Inline tokens={token.children} /> : token.text}
+          </strong>
+        )
+      case 'em':
+        return <em key={index}>{token.text}</em>
+      case 'image': {
+        // The parser only produces image tokens for files in our own releases repository.
+        const image = (
+          <img
+            src={token.src}
+            alt={token.alt}
+            width={token.width}
+            height={token.height}
+            loading="lazy"
+            decoding="async"
+            referrerPolicy="no-referrer"
+            onError={(event) => {
+              event.currentTarget.style.display = 'none'
+            }}
+            className="my-1 mr-2 inline-block h-auto max-w-full rounded-lg border border-gray-200 align-top shadow-sm"
+          />
+        )
+        return token.href ? (
+          <a key={index} href={token.href} target="_blank" rel="noopener noreferrer">{image}</a>
+        ) : (
+          <Fragment key={index}>{image}</Fragment>
+        )
+      }
       case 'code':
         return <code key={index} className="px-1 py-0.5 rounded bg-gray-100 text-[0.85em] text-gray-800">{token.text}</code>
       case 'link':
@@ -48,6 +77,36 @@ function Notes({ blocks }) {
                 <li key={itemIndex}><Inline tokens={item} /></li>
               ))}
             </List>
+          )
+        }
+        if (block.type === 'table') {
+          return (
+            <div key={index} className="overflow-x-auto">
+              <table className="w-full border-collapse text-left">
+                {block.header && (
+                  <thead>
+                    <tr>
+                      {block.header.map((cell, cellIndex) => (
+                        <th key={cellIndex} className="border-b border-gray-200 px-3 py-2 font-semibold text-gray-900">
+                          <Inline tokens={cell} />
+                        </th>
+                      ))}
+                    </tr>
+                  </thead>
+                )}
+                <tbody>
+                  {block.rows.map((row, rowIndex) => (
+                    <tr key={rowIndex} className="border-b border-gray-100 last:border-0">
+                      {row.map((cell, cellIndex) => (
+                        <td key={cellIndex} className={`px-3 py-2 align-top ${cellIndex === 0 ? 'whitespace-nowrap font-medium text-gray-900' : ''}`}>
+                          <Inline tokens={cell} />
+                        </td>
+                      ))}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           )
         }
         if (block.type === 'code') {
