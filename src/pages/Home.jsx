@@ -9,6 +9,7 @@ import AnimatedCounter from '../components/ui/AnimatedCounter'
 import { Bubbles, BubbleStream } from '../components/ui/AquaticAnimations'
 import { useInView } from '../hooks/useInView'
 import { usePageMeta } from '../hooks/usePageMeta'
+import { appFacts } from '../data/downloads'
 import { pageMeta } from '../data/pageMeta'
 import { FALLBACK_PILL_LABEL, getLatestReleasePillLabel, RELEASES_PAGE_URL } from '../services/versionService'
 
@@ -134,15 +135,15 @@ export default function Home() {
             </AnimSection>
             <AnimSection delay="anim-delay-3">
               <div className="text-3xl sm:text-4xl font-bold text-primary-600">
-                <AnimatedCounter end={15} suffix="+" />
+                <AnimatedCounter end={appFacts.parameters} />
               </div>
               <p className="mt-1 text-sm text-gray-500">Parameters Tracked</p>
             </AnimSection>
             <AnimSection delay="anim-delay-4">
               <div className="text-3xl sm:text-4xl font-bold text-primary-600">
-                <AnimatedCounter end={500} suffix="+" />
+                <AnimatedCounter end={appFacts.species} />
               </div>
-              <p className="mt-1 text-sm text-gray-500">Aquatic Lives Saved</p>
+              <p className="mt-1 text-sm text-gray-500">Species in the Encyclopedia</p>
             </AnimSection>
           </div>
         </div>
@@ -154,7 +155,7 @@ export default function Home() {
           <AnimSection className="text-center mb-12">
             <h2 className="text-3xl sm:text-4xl font-bold text-gray-900">Featured Products</h2>
             <p className="mt-3 text-lg text-gray-500 max-w-2xl mx-auto">
-              Our most popular tools trusted by aquarists worldwide
+              Aquarium software designed by fishkeepers, free during the beta
             </p>
           </AnimSection>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">

@@ -41,6 +41,10 @@ export const pageMeta = {
     title: 'Download Aquatic Sentinel for Windows, Linux & Android | Easy Aquatix',
     description: 'Download the latest Easy Aquatix software and resources, including Aquatic Sentinel for Windows 10/11, Linux, and Android, plus the free NetDiagnose network diagnostic tool for Windows 10/11.',
   },
+  '/changelog': {
+    title: 'Aquatic Sentinel Changelog and Release Notes | Easy Aquatix',
+    description: 'What changed in each Aquatic Sentinel release: new features, fixes and improvements, taken straight from the published release notes.',
+  },
   '/support': {
     title: 'Support Center | Easy Aquatix',
     description: 'Find answers, get help, and learn how to make the most of Easy Aquatix products. Contact support within 24 hours.',

@@ -8,6 +8,7 @@ import About from './pages/About.jsx'
 import Contact from './pages/Contact.jsx'
 import Cart from './pages/Cart.jsx'
 import Downloads from './pages/Downloads.jsx'
+import Changelog from './pages/Changelog.jsx'
 import CareGuides from './pages/CareGuides.jsx'
 import Hardware from './pages/Hardware.jsx'
 import Support from './pages/Support.jsx'
@@ -30,6 +31,7 @@ export default function AppRoutes() {
       <Route path="/contact" element={<Contact />} />
       <Route path="/cart" element={<Cart />} />
       <Route path="/downloads" element={<Downloads />} />
+      <Route path="/changelog" element={<Changelog />} />
       <Route path="/care-guides" element={<CareGuides />} />
       <Route path="/hardware" element={<Hardware />} />
       <Route path="/tools" element={<Tools />} />
