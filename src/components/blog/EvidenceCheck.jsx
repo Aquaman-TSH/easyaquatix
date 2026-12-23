@@ -18,10 +18,8 @@ export default function EvidenceCheck() {
           How many beginners fail? The figures you hear are anecdotal.
         </h3>
         <p className="mt-2 text-gray-700">
-          People in the hobby often say that most newcomers give up within a year or two. Those figures are anecdotal:
-          they are repeated on forums and blogs, and we cannot trace them to a study we can verify. Treat them as a sign
-          that beginners struggle, not as a measurement. We will update this section if a study with real numbers is
-          published.
+          The figures below are repeated on forums and blogs, and we cannot trace any of them to a study we can verify.
+          We will update this section if a study with real numbers is published.
         </p>
         <p className="mt-2 text-xs text-gray-500">Last reviewed {evidence.checked}.</p>
       </div>

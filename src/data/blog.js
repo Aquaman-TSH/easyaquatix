@@ -2146,7 +2146,7 @@ You may hear that most new fish keepers give up within the first year or two. Tr
 
 Beginners do struggle, and in the same predictable ways. Hobbyist guides and retailer advice point to the same pattern: the most dangerous time is the first weeks of a new tank, before the filter has grown the bacteria that make fish waste safe. After that, trouble tends to come from adding fish too fast, overfeeding, and a maintenance routine that slowly slips.
 
-So rather than lean on a number nobody has verified, here is something more useful: a map of what goes wrong, and when. We will add real figures here if a study measures them.
+So rather than lean on a number nobody has verified, here is something more useful: a map of what goes wrong, and when.
 
 ## Why beginners fail, and how to fix each reason
 

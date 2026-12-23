@@ -530,6 +530,17 @@ test('the opening of "The honest truth about beginner failure" is the author-app
   assert.doesNotMatch(opening, /\d+\s*%/)
 })
 
+test('the honest-truth section says each thing once: the opening makes the point, the panel labels and promises', () => {
+  const panel = readFileSync(`${root}src/components/blog/EvidenceCheck.jsx`, 'utf8').replace(/\s+/g, ' ')
+  // The promise to update lives in the panel only, not again in the article text around it.
+  assert.match(panel, /We will update this section if a study with real numbers is published/)
+  assert.doesNotMatch(post.content, /We will add real figures|if a study measures them/i)
+  // The panel does not repeat the opening's claim or its "treat it as a sign" advice.
+  assert.doesNotMatch(panel, /give up within/i)
+  assert.doesNotMatch(panel, /sign that beginners struggle/i)
+  assert.match(panel, /anecdotal/i)
+})
+
 test('five habits: numbers match the rest of the guide', () => {
   assert.equal(keyRules.length, 5)
   assert.equal(new Set(keyRules.map((r) => r.id)).size, 5)
