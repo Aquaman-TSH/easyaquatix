@@ -11,7 +11,8 @@
     "test:seo": "node --test scripts/seo.test.mjs",
     "test:downloads": "node --test scripts/downloads.test.mjs",
     "test:changelog": "node --test scripts/changelog.test.mjs",
-    "test": "node --test scripts/version.test.mjs scripts/aquariumTools.test.mjs scripts/seo.test.mjs scripts/downloads.test.mjs scripts/changelog.test.mjs",
+    "test:fishkeeping": "node --test scripts/fishkeeping-guide.test.mjs",
+    "test": "node --test scripts/version.test.mjs scripts/aquariumTools.test.mjs scripts/seo.test.mjs scripts/downloads.test.mjs scripts/changelog.test.mjs scripts/fishkeeping-guide.test.mjs",
     "preview": "vite preview",
     "deploy": "npm run build && wrangler pages deploy dist --project-name easyaquatix --branch main"
   },

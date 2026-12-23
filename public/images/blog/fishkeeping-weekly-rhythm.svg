@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 560" width="1200" height="560" role="img" aria-label="A healthy tank routine. Every day, about 2 minutes: look at every fish, feed a small pinch, check the temperature, check the filter is running. Every week, about 30 minutes: test ammonia, nitrite and nitrate, change 15 to 25 percent of the water, add conditioner to new water, vacuum part of the gravel, wipe algae off the glass. Every month, about 20 minutes: swish filter media in old tank water, check heater, hoses and lights, test pH and hardness, check for crowding or bullying.">
+  <rect width="1200" height="560" rx="24" fill="#f0fdfa"/>
+  <text x="600" y="56" text-anchor="middle" font-family="Inter, Arial, Helvetica, sans-serif" font-size="28" font-weight="800" fill="#134e4a">The routine that keeps a tank healthy</text>
+
+  <g font-family="Inter, Arial, Helvetica, sans-serif">
+    <!-- daily -->
+    <rect x="40" y="96" width="352" height="410" rx="20" fill="#ffffff" stroke="#14b8a6" stroke-width="3"/>
+    <rect x="40" y="96" width="352" height="84" rx="20" fill="#14b8a6"/>
+    <rect x="40" y="150" width="352" height="30" fill="#14b8a6"/>
+    <text x="64" y="134" font-size="26" font-weight="800" fill="#ffffff">Every day</text>
+    <text x="64" y="162" font-size="16" fill="#ccfbf1">About 2 minutes</text>
+    <g font-size="19" fill="#1e293b">
+      <text x="88" y="225">Look at every fish</text>
+      <text x="88" y="275">Feed a small pinch</text>
+      <text x="88" y="325">Check the temperature</text>
+      <text x="88" y="375">Check the filter is running</text>
+    </g>
+    <g fill="#14b8a6"><circle cx="68" cy="219" r="7"/><circle cx="68" cy="269" r="7"/><circle cx="68" cy="319" r="7"/><circle cx="68" cy="369" r="7"/></g>
+    <text x="64" y="470" font-size="15" fill="#475569">While cycling: test ammonia</text>
+    <text x="64" y="490" font-size="15" fill="#475569">and nitrite daily too.</text>
+
+    <!-- weekly -->
+    <rect x="424" y="96" width="352" height="410" rx="20" fill="#ffffff" stroke="#0ea5e9" stroke-width="3"/>
+    <rect x="424" y="96" width="352" height="84" rx="20" fill="#0ea5e9"/>
+    <rect x="424" y="150" width="352" height="30" fill="#0ea5e9"/>
+    <text x="448" y="134" font-size="26" font-weight="800" fill="#ffffff">Every week</text>
+    <text x="448" y="162" font-size="16" fill="#e0f2fe">About 30 minutes</text>
+    <g font-size="19" fill="#1e293b">
+      <text x="472" y="225">Test ammonia, nitrite, nitrate</text>
+      <text x="472" y="275">Change 15–25% of the water</text>
+      <text x="472" y="325">Add conditioner to new water</text>
+      <text x="472" y="375">Vacuum part of the gravel</text>
+      <text x="472" y="425">Wipe algae off the glass</text>
+    </g>
+    <g fill="#0ea5e9"><circle cx="452" cy="219" r="7"/><circle cx="452" cy="269" r="7"/><circle cx="452" cy="319" r="7"/><circle cx="452" cy="369" r="7"/><circle cx="452" cy="419" r="7"/></g>
+
+    <!-- monthly -->
+    <rect x="808" y="96" width="352" height="410" rx="20" fill="#ffffff" stroke="#8b5cf6" stroke-width="3"/>
+    <rect x="808" y="96" width="352" height="84" rx="20" fill="#8b5cf6"/>
+    <rect x="808" y="150" width="352" height="30" fill="#8b5cf6"/>
+    <text x="832" y="134" font-size="26" font-weight="800" fill="#ffffff">Every month</text>
+    <text x="832" y="162" font-size="16" fill="#ede9fe">About 20 minutes</text>
+    <g font-size="19" fill="#1e293b">
+      <text x="856" y="225">Swish filter media in old</text>
+      <text x="856" y="249">tank water, never the tap</text>
+      <text x="856" y="299">Check heater, hoses, lights</text>
+      <text x="856" y="349">Test pH and hardness</text>
+      <text x="856" y="399">Anyone crowded or bullied?</text>
+    </g>
+    <g fill="#8b5cf6"><circle cx="836" cy="219" r="7"/><circle cx="836" cy="293" r="7"/><circle cx="836" cy="343" r="7"/><circle cx="836" cy="393" r="7"/></g>
+  </g>
+  <text x="600" y="536" text-anchor="middle" font-family="Inter, Arial, Helvetica, sans-serif" font-size="15" fill="#475569">About 30 minutes a week is the real price of a healthy tank.</text>
+</svg>

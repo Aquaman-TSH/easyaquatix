@@ -27,4 +27,5 @@ export const ogCardSlugs = new Set([
   'top-5-beginner-fish-care-guide',
   'inexpensive-aquarium-hardware-beginners',
   'reading-orp-ammonia-trends',
+  'how-to-succeed-in-fish-keeping',
 ])
