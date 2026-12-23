@@ -377,6 +377,16 @@ test('the People reason uses the author-approved wording', () => {
   assert.equal(people.problem, 'Expecting an effortless tank, then running out of time, money or patience, being lazy or neglectful.')
 })
 
+test('the People reason deals with neglect in its fix and its details', () => {
+  const people = failureReasons.find((r) => r.group === 'people')
+  assert.match(people.effect, /neglect/i)
+  assert.match(people.quickFix, /daily/i)
+  assert.ok(people.fixes.some((fix) => /every day/i.test(fix) && /cover/i.test(fix)), 'a full fix covers the daily check and a backup person')
+  assert.match(people.success, /every day/i)
+  // The daily check agrees with the quiz, which describes the routine as a daily glance plus a weekly water change.
+  assert.ok(questions.find((q) => q.id === 'time').options.some((o) => /daily glance/i.test(o.label)))
+})
+
 test('chart: every reason has a one-line fix that agrees with its full fix', () => {
   for (const reason of failureReasons) {
     assert.equal(typeof reason.quickFix, 'string', `${reason.id} needs a quickFix`)
