@@ -291,12 +291,12 @@ export default function Downloads() {
           <div className="mt-10 grid grid-cols-1 md:grid-cols-3 gap-6">
             {[
               {
-                title: 'At home',
-                body: "On the same Wi-Fi, open http://<that computer's address>:3480 in a browser. You can find the address in your router's device list.",
+                title: 'Turn on Remote Access',
+                body: 'On the device running Aquatic Sentinel, go to Settings, System, Remote Access. It gives you a secure web address, with no port forwarding or router changes.',
               },
               {
-                title: 'Away from home',
-                body: 'Turn on Remote Access in Settings. It publishes a secure address for your computer, with no port forwarding or router changes.',
+                title: 'Open it at home or away',
+                body: 'Open that address in any web browser. It works the same on your home Wi-Fi and everywhere else. For security, we recommend turning on "Require pairing for remote devices".',
               },
               {
                 title: 'On your phone',

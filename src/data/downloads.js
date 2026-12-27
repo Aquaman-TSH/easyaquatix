@@ -131,6 +131,6 @@ export const firstTenMinutes = [
   },
   {
     title: 'Optional: add an AI key and open it on your phone',
-    body: 'The AI features use your own key; a free Google Gemini key covers all of them. To check your tank from your phone, turn on remote access or use your home Wi-Fi address.',
+    body: 'The AI features use your own key; a free Google Gemini key covers all of them. To check your tank from your phone, at home or away, turn on Remote Access.',
   },
 ]
