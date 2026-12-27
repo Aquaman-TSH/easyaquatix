@@ -37,18 +37,19 @@ export function formatSize(bytes) {
  * Match a release's files against the platform list.
  * Returns { version, tag, publishedAt, files } where files[platformId] is
  * { name, url, size } or null when the release has no installer for that platform.
+ * A platform with several installers gets one entry per installer id instead.
  */
 export function resolveRelease(release, platforms) {
   const assets = Array.isArray(release?.assets) ? release.assets : []
   const files = {}
-  for (const platform of platforms) {
+  for (const installer of platforms.flatMap((platform) => platform.installers ?? [platform])) {
     const asset = assets.find(
       (candidate) =>
-        platform.assetPattern.test(candidate?.name ?? '') &&
+        installer.assetPattern.test(candidate?.name ?? '') &&
         typeof candidate.browser_download_url === 'string' &&
         candidate.browser_download_url.startsWith(TRUSTED_DOWNLOAD_PREFIX)
     )
-    files[platform.id] = asset
+    files[installer.id] = asset
       ? { name: asset.name, url: asset.browser_download_url, size: asset.size }
       : null
   }

@@ -269,7 +269,7 @@ export default function Home() {
             <div>
               <h3 className="text-2xl font-bold text-gray-900 mb-4">Easy Setup</h3>
               <p className="text-gray-600 leading-relaxed mb-4">
-                Get started in minutes. Our software is intuitive, lightweight, and runs on Windows, Linux and Android. No complicated configuration — download it, run the setup wizard, and start monitoring.
+                Get started in minutes. Our software is intuitive, lightweight, and runs on Windows, Macintosh, Linux and Android. No complicated configuration — download it, run the setup wizard, and start monitoring.
               </p>
               <ul className="space-y-3">
                 {['No complex configuration', 'Your data stays on your own computer'].map((item) => (

@@ -121,7 +121,7 @@ export default function Support() {
                 </svg>
               </summary>
               <div className="px-6 pb-5 text-gray-600 text-sm leading-relaxed">
-                Aquatic Sentinel runs on {platformSummary}. Macs, iPhones and iPads can use it through a web browser while a Windows, Linux or Android copy is running. See the <Link to="/downloads" className="text-primary-600 font-medium">Downloads page</Link> for installers and steps.
+                Aquatic Sentinel runs on {platformSummary}. iPhones and iPads can use it through a web browser while a Windows, Macintosh, Linux or Android copy is running. See the <Link to="/downloads" className="text-primary-600 font-medium">Downloads page</Link> for installers and steps.
               </div>
             </details>
 
