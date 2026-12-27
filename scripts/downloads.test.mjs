@@ -46,6 +46,10 @@ const release = {
     asset('AquaSentinel-Setup-3.84.5.exe.blockmap', 90000),
     asset('latest.yml', 400),
     asset('AquaSentinel-3.84.5-x86_64.AppImage', 110 * 1024 * 1024),
+    asset('AquaSentinel-3.84.5-arm64.dmg', 230 * 1024 * 1024),
+    asset('AquaSentinel-3.84.5-arm64.zip', 220 * 1024 * 1024),
+    asset('AquaSentinel-3.84.5-x64.dmg', 235 * 1024 * 1024),
+    asset('AquaSentinel-3.84.5-x64.dmg.blockmap', 90000),
     asset('AquaSentinel-android-3.84.5.apk', 130 * 1024 * 1024),
     asset('aquasentinel-server_3.84.5_amd64.deb'),
     asset('aquasentinel-server_3.84.5_amd64.deb.sha256', 100),
@@ -59,6 +63,8 @@ test('resolveRelease picks each platform installer and ignores look-alike files'
   assert.equal(files.windows.name, 'AquaSentinel-Setup-3.84.5.exe')
   assert.equal(files.linux.name, 'AquaSentinel-3.84.5-x86_64.AppImage')
   assert.equal(files.android.name, 'AquaSentinel-android-3.84.5.apk')
+  assert.equal(files['mac-x64'].name, 'AquaSentinel-3.84.5-x64.dmg')
+  assert.equal(files['mac-arm64'].name, 'AquaSentinel-3.84.5-arm64.dmg')
   assert.equal(files.windows.url, `${BASE}/AquaSentinel-Setup-3.84.5.exe`)
 })
 
@@ -81,7 +87,7 @@ test('resolveRelease tolerates empty or malformed releases', () => {
   for (const bad of [undefined, null, {}, { assets: 'nope' }, { assets: [null, {}] }]) {
     const { files, version } = resolveRelease(bad, platforms)
     assert.equal(version, '')
-    assert.deepEqual(Object.values(files), [null, null, null])
+    assert.deepEqual(files, { windows: null, 'mac-x64': null, 'mac-arm64': null, linux: null, android: null })
   }
 })
 
@@ -93,12 +99,15 @@ test('formatSize', () => {
 })
 
 test('platform data is complete and consistent', () => {
-  assert.equal(platformSummary, 'Windows, Linux and Android')
-  assert.deepEqual(platforms.map((p) => p.id), ['windows', 'linux', 'android'])
+  assert.equal(platformSummary, 'Windows, Macintosh, Linux and Android')
+  assert.deepEqual(platforms.map((p) => p.id), ['windows', 'mac', 'linux', 'android'])
   for (const platform of platforms) {
     assert.ok(platform.steps.length >= 3, `${platform.id} has install steps`)
     assert.ok(platform.requirements.length >= 1, `${platform.id} has requirements`)
-    assert.ok(platform.assetPattern.test(platform.fileHint.replace('<version>', '1.2.3')), `${platform.id} fileHint matches its own pattern`)
+    for (const installer of platform.installers ?? [platform]) {
+      assert.ok(installer.assetPattern.test(installer.fileHint.replace('<version>', '1.2.3')), `${installer.id} fileHint matches its own pattern`)
+    }
+    if (platform.installers) assert.ok(platform.chooseFile, `${platform.id} says which file to choose`)
   }
   assert.ok(firstTenMinutes.length >= 5 && firstTenMinutes.every((step) => step.title && step.body))
 })

@@ -20,6 +20,7 @@ export { RELEASES_PAGE_URL }
 
 // Platforms that can run the app itself (the "server" that does the work).
 // assetPattern matches the file name of that platform's installer in a GitHub release.
+// A platform with more than one installer lists them under `installers` instead.
 export const platforms = [
   {
     id: 'windows',
@@ -34,6 +35,37 @@ export const platforms = [
       'Choose an install folder (the default is fine). The installer adds a desktop shortcut and a Start Menu entry.',
       'Start Aquatic Sentinel. After this first install, updates install themselves and your data is kept.',
     ],
+  },
+  {
+    id: 'mac',
+    label: 'Macintosh',
+    detail: 'macOS 13 or newer, Intel or Apple Silicon',
+    // A browser can't reliably tell which chip a Mac has, so the page offers both files.
+    installers: [
+      {
+        id: 'mac-x64',
+        label: 'Intel',
+        fileHint: 'AquaSentinel-<version>-x64.dmg',
+        assetPattern: /^AquaSentinel-.+-x64\.dmg$/i,
+      },
+      {
+        id: 'mac-arm64',
+        label: 'Apple Silicon',
+        fileHint: 'AquaSentinel-<version>-arm64.dmg',
+        assetPattern: /^AquaSentinel-.+-arm64\.dmg$/i,
+      },
+    ],
+    chooseFile:
+      'Open the Apple menu and choose About This Mac. If it lists an Apple chip, such as M1 or M2, download Apple Silicon. If it lists an Intel processor, download Intel.',
+    requirements: ['macOS 13 or newer', 'Intel or Apple Silicon'],
+    steps: [
+      'Open the .dmg file and drag AquaticSentinel to Applications.',
+      'In Applications, right-click AquaticSentinel and choose Open, then Open again. The app is not signed with Apple yet, so macOS asks you to allow it. You only need to do this once.',
+      'If macOS still blocks it, open System Settings, Privacy & Security, scroll down and choose Open Anyway.',
+      'If macOS says the app is damaged, it is only reacting to the missing signature. Open Terminal, run xattr -cr /Applications/AquaticSentinel.app and open the app again.',
+      'To update later, download the newer .dmg and install it.',
+    ],
+    note: 'This is our first Macintosh version, and we would love your feedback, especially on Apple Silicon, which we have not tested yet.',
   },
   {
     id: 'linux',
@@ -70,16 +102,16 @@ export const appFacts = { parameters: 13, species: 217 }
 
 // Devices that cannot run the app but can open it in a browser while one of the
 // platforms above is running.
-export const browserOnlyDevices = ['mac', 'ios']
+export const browserOnlyDevices = ['ios']
 
 export const platformLabels = platforms.map((platform) => platform.label)
-// "Windows, Linux and Android"
+// "Windows, Macintosh, Linux and Android"
 export const platformSummary = `${platformLabels.slice(0, -1).join(', ')} and ${platformLabels.at(-1)}`
 
 export const firstTenMinutes = [
   {
     title: 'Install and open it',
-    body: 'Pick your platform above. On Windows, Linux and Android the app runs on that device; everything else can use it from a browser.',
+    body: 'Pick your platform above. On Windows, Macintosh, Linux and Android the app runs on that device; everything else can use it from a browser.',
   },
   {
     title: 'Run the setup wizard',

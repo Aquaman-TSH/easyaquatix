@@ -19,7 +19,7 @@ const faqGroups = [
         question: 'What platforms does Aquatic Sentinel support?',
         answer: (
           <>
-            Aquatic Sentinel runs on {platformSummary}. Macs, iPhones and iPads can use it through a web browser while a Windows, Linux or Android copy is running. Installers and steps are on the <Link to="/downloads" className="text-primary-600 font-medium">Downloads page</Link>.
+            Aquatic Sentinel runs on {platformSummary}. iPhones and iPads can use it through a web browser while a Windows, Macintosh, Linux or Android copy is running. Installers and steps are on the <Link to="/downloads" className="text-primary-600 font-medium">Downloads page</Link>.
           </>
         ),
       },

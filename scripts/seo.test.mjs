@@ -160,7 +160,7 @@ test('downloads page carries SoftwareApplication data driven by the platform lis
   const match = html.match(/<script type="application\/ld\+json" data-seo-ld="[^"]+">(.+?)<\/script>/)
   const data = JSON.parse(match[1])
   assert.equal(data['@type'], 'SoftwareApplication')
-  assert.equal(data.operatingSystem, 'Windows, Linux, Android')
+  assert.equal(data.operatingSystem, 'Windows, Macintosh, Linux, Android')
   assert.equal(data.offers.price, '0')
   assert.equal(data.aggregateRating, undefined)
 })

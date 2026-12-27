@@ -52,7 +52,7 @@ export default function Contact() {
   const faqs = [
     {
       question: 'What platforms does Aquatic Sentinel support?',
-      answer: 'Aquatic Sentinel runs on Windows™, Linux and Android™ (9 or newer). iPhone®/iOS® and macOS® devices can use it through a standard web browser while a Windows, Linux or Android copy is running. Installers and steps are on the Downloads page.',
+      answer: 'Aquatic Sentinel runs on Windows™, Macintosh® (macOS® 13 or newer), Linux and Android™ (9 or newer). iPhone®/iOS® devices can use it through a standard web browser while a Windows, Macintosh, Linux or Android copy is running. Installers and steps are on the Downloads page.',
     },
     {
       question: 'Do you offer refunds?',

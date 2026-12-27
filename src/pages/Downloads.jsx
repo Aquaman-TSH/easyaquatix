@@ -19,7 +19,6 @@ import { appScreenshots } from '../data/screenshots'
 const previewShots = appScreenshots.slice(0, 4)
 
 const BROWSER_ONLY_DEVICES = {
-  mac: { name: 'Mac', withArticle: 'a Mac' },
   ios: { name: 'iPhone or iPad', withArticle: 'an iPhone or iPad' },
 }
 
@@ -63,6 +62,25 @@ function DownloadButton({ platform, file, children }) {
   )
 }
 
+// Side by side buttons for a platform with more than one installer (Macintosh).
+function InstallerChoice({ platform, files }) {
+  return (
+    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      {platform.installers.map((installer) => {
+        const file = files[installer.id]
+        return (
+          <div key={installer.id} className="flex flex-col">
+            <DownloadButton platform={installer} file={file}>
+              {installer.label}{file?.size ? ` (${formatSize(file.size)})` : ''}
+            </DownloadButton>
+            <p className="mt-2 text-xs text-gray-400 break-all">{file ? file.name : installer.fileHint}</p>
+          </div>
+        )
+      })}
+    </div>
+  )
+}
+
 function formatDate(iso) {
   const date = new Date(iso)
   return Number.isNaN(date.getTime())
@@ -93,7 +111,7 @@ export default function Downloads() {
   }, [])
 
   const detected = platforms.find((platform) => platform.id === device)
-  const browserOnly = device === 'mac' || device === 'ios'
+  const browserOnly = device === 'ios'
   const publishedOn = release.status === 'ready' ? formatDate(release.publishedAt) : ''
 
   return (
@@ -138,10 +156,20 @@ export default function Downloads() {
                     </p>
                   </div>
                 </div>
-                <DownloadButton platform={detected} file={release.files[detected.id]}>
-                  Download for {detected.label}
-                </DownloadButton>
+                {!detected.installers && (
+                  <DownloadButton platform={detected} file={release.files[detected.id]}>
+                    Download for {detected.label}
+                  </DownloadButton>
+                )}
               </div>
+              {detected.installers && (
+                <div className="mt-6">
+                  <InstallerChoice platform={detected} files={release.files} />
+                  <p className="mt-5 text-sm text-gray-600 bg-amber-50 border border-amber-100 rounded-lg px-4 py-3">
+                    <strong className="font-semibold">Which one do I need?</strong> {detected.chooseFile}
+                  </p>
+                </div>
+              )}
               {detected.id === 'windows' && (
                 <p className="mt-5 text-sm text-gray-600 bg-amber-50 border border-amber-100 rounded-lg px-4 py-3">
                   <strong className="font-semibold">Seeing a Windows warning?</strong> Beta installers are not code-signed yet, so
@@ -159,7 +187,7 @@ export default function Downloads() {
               <p className="text-sm font-semibold text-primary-600 uppercase tracking-wide mb-3">You&apos;re using {BROWSER_ONLY_DEVICES[device].withArticle}</p>
               <h2 className="text-2xl font-bold text-gray-900">You can use it from your {BROWSER_ONLY_DEVICES[device].name} in a browser</h2>
               <p className="mt-3 text-gray-600">
-                Aquatic Sentinel itself runs on a Windows PC, a Linux PC or an Android phone or tablet. Once it is running there,
+                Aquatic Sentinel itself runs on a Windows PC, a Macintosh, a Linux PC or an Android phone or tablet. Once it is running there,
                 your {BROWSER_ONLY_DEVICES[device].name} can open it in any web browser, at home or away.
               </p>
               <div className="mt-5 flex flex-wrap gap-3">
@@ -186,7 +214,7 @@ export default function Downloads() {
           <p className="mt-3 text-gray-500 text-center max-w-2xl mx-auto">
             Choose the device you want to leave running, since that is the one that does the work: schedules, alarms and device control.
           </p>
-          <div className="mt-10 grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <div className="mt-10 grid grid-cols-1 lg:grid-cols-2 gap-6">
             {platforms.map((platform) => {
               const file = release.files[platform.id]
               return (
@@ -213,10 +241,21 @@ export default function Downloads() {
                     ))}
                   </ul>
 
-                  <DownloadButton platform={platform} file={file}>
-                    Download{file?.size ? ` (${formatSize(file.size)})` : ''}
-                  </DownloadButton>
-                  <p className="mt-2 text-xs text-gray-400 break-all">{file ? file.name : platform.fileHint}</p>
+                  {platform.installers ? (
+                    <>
+                      <InstallerChoice platform={platform} files={release.files} />
+                      <p className="mt-4 text-sm text-gray-600">
+                        <strong className="font-semibold">Which one do I need?</strong> {platform.chooseFile}
+                      </p>
+                    </>
+                  ) : (
+                    <>
+                      <DownloadButton platform={platform} file={file}>
+                        Download{file?.size ? ` (${formatSize(file.size)})` : ''}
+                      </DownloadButton>
+                      <p className="mt-2 text-xs text-gray-400 break-all">{file ? file.name : platform.fileHint}</p>
+                    </>
+                  )}
 
                   <details className="mt-5 group">
                     <summary className="cursor-pointer text-sm font-semibold text-primary-600 hover:text-primary-700 select-none">
@@ -242,12 +281,12 @@ export default function Downloads() {
         </div>
       </section>
 
-      {/* Mac / iPhone / browser access */}
+      {/* iPhone / iPad / browser access */}
       <section id="browser-access" className="py-16 bg-gray-50/50 scroll-mt-24">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-          <h2 className="text-3xl font-bold text-gray-900 text-center">Use it from a Mac, iPhone or any browser</h2>
+          <h2 className="text-3xl font-bold text-gray-900 text-center">Use it from an iPhone, iPad or any browser</h2>
           <p className="mt-3 text-gray-500 text-center">
-            Macs, iPhones and iPads can&apos;t run Aquatic Sentinel yet, but they can open it while a Windows, Linux or Android copy is running.
+            iPhones and iPads can&apos;t run Aquatic Sentinel yet, but they can open it while a Windows, Macintosh, Linux or Android copy is running.
           </p>
           <div className="mt-10 grid grid-cols-1 md:grid-cols-3 gap-6">
             {[
@@ -275,7 +314,7 @@ export default function Downloads() {
               Read the remote access guide
             </a>
             {' · '}
-            Want a native iPhone or Mac app?{' '}
+            Want a native iPhone app?{' '}
             <Link to="/contact" className="text-primary-600 font-medium hover:text-primary-700">Let us know</Link>
           </p>
         </div>
