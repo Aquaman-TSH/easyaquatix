@@ -1,3 +1,5 @@
+import { log } from './log.js'
+
 const MANUAL = 'https://github.com/Aquaman-TSH/aquasentinel-releases/blob/main/manual'
 
 export const aquaticSentinel = {
@@ -17,8 +19,17 @@ export const aquaticSentinel = {
     { id: 'browser', label: 'Web browser (phone, iPad or remote access)' },
     { id: 'controller', label: 'Aquatic Sentinel Controller' },
   ],
+  // Common reasons to write, offered as a first sentence.
+  starters: [
+    'My devices show offline.',
+    'A schedule or automation did not run.',
+    'Remote access from my phone does not work.',
+    'Please check my computer and network with me.',
+  ],
   versionHint: 'At the bottom of the left menu, for example 3.85.2',
   manualUrl: `${MANUAL}/README.md`,
+  // How to read a diagnostic log that a visitor hands over.
+  log,
   troubleshootingUrl: `${MANUAL}/20-troubleshooting.md`,
   // Where scripts/support-guide.mjs reads the manual from. Public repositories only.
   manual: {

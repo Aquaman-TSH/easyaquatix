@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { problemFor, sendMessage, startChat } from '../../services/supportChat'
+import { loadChat, problemFor, saveChat, sendMessage, startChat, writingFrom } from '../../services/supportChat'
+import { explainNames, restoreNames } from '../../services/supportLog'
+import AddFile from './AddFile'
 import AnswerText from './AnswerText'
 import BotCheck from './BotCheck'
 import CaseForm from './CaseForm'
@@ -10,16 +12,25 @@ const MAX_QUESTION = 4000
 
 /** One product's assistant: the first question, the chat, and the way out to a person. */
 export default function SupportChat({ product, siteKey, initial }) {
-  const [details, setDetails] = useState({ version: initial.version, platform: initial.platform })
+  // This component is only shown in the browser, so it may look for an earlier chat right away.
+  const [earlier] = useState(() => {
+    const saved = loadChat()
+    return saved?.product === product.id ? saved : null
+  })
+  const [resumed, setResumed] = useState(Boolean(earlier))
+  const [startedAt, setStartedAt] = useState(earlier?.startedAt ?? 0)
+  const [details, setDetails] = useState(earlier?.details ?? { version: initial.version, platform: initial.platform })
   const [text, setText] = useState('')
-  const [messages, setMessages] = useState([]) // { from: 'visitor' | 'assistant', text, links, urls }
-  const [chat, setChat] = useState(null)
-  const [left, setLeft] = useState(null)
+  const [messages, setMessages] = useState(earlier?.messages ?? []) // { from: 'visitor' | 'assistant', text, file, links, urls, choices }
+  const [chat, setChat] = useState(earlier?.chat ?? null)
+  const [left, setLeft] = useState(earlier?.left ?? null)
+  // What labels such as device-1 stand for. It never leaves the browser.
+  const [memory, setMemory] = useState(earlier?.memory)
+  const [added, setAdded] = useState(null)
   const [working, setWorking] = useState(false)
   const [reading, setReading] = useState([])
   const [problem, setProblem] = useState(null)
   const [draft, setDraft] = useState(null) // the case form is open while this is set
-  const [solved, setSolved] = useState(false)
   const [check, setCheck] = useState({ token: null, round: 0, failed: false })
   const input = useRef(null)
   const latest = useRef(null)
@@ -29,31 +40,41 @@ export default function SupportChat({ product, siteKey, initial }) {
     if (messages.length > 0) latest.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' })
   }, [messages.length, working])
 
+  useEffect(() => {
+    if (chat && messages.at(-1)?.from === 'assistant') saveChat({ product: product.id, startedAt, details, chat, left, messages, memory })
+  }, [product.id, startedAt, details, chat, left, messages, memory])
+
+  const names = memory?.names
   const platformLabel = product.platforms.find((p) => p.id === details.platform)?.label ?? ''
   const started = messages.length > 0
-  const answered = messages.at(-1)?.from === 'assistant'
+  const latestMessage = messages.at(-1)
+  const answered = latestMessage?.from === 'assistant'
+  const choices = (answered && latestMessage.choices) || []
 
-  const openCase = (filled) =>
+  const openCase = (filled, known = names) => {
+    const own = Object.fromEntries(Object.entries(filled ?? {}).map(([field, value]) => [field, restoreNames(value, known)]))
     setDraft({
       title: '',
       problem: messages.find((m) => m.from === 'visitor')?.text ?? text,
       tried: '',
-      ...filled,
+      ...own,
       byAssistant: Boolean(filled),
-      version: filled?.version || details.version,
-      platform: filled?.platform || platformLabel,
+      version: own.version || details.version,
+      platform: own.platform || platformLabel,
     })
+  }
 
-  const ask = async (event) => {
-    event.preventDefault()
-    const question = text.trim()
+  const send = async (words) => {
+    const question = words.trim() || (added ? 'Here is my file.' : '')
     if (!question || working || (!chat && !check.token)) return
+    const file = added && { kind: added.kind, text: added.extract }
+    const known = added?.memory ?? memory
     setWorking(true)
     setReading([])
     setProblem(null)
-    setSolved(false)
     setDraft(null)
-    setMessages((all) => [...all, { from: 'visitor', text: question }])
+    setResumed(false)
+    setMessages((all) => [...all, { from: 'visitor', text: question, file }])
     setText('')
     try {
       let current = chat
@@ -61,18 +82,21 @@ export default function SupportChat({ product, siteKey, initial }) {
         // A check token works once, so ask for a new one in case this has to be tried again.
         const { token } = check
         setCheck((c) => ({ ...c, token: null, round: c.round + 1 }))
-        current = await startChat({ product: product.id, ...details, check: token })
+        current = await startChat({ product: product.id, ...details, writingFrom: writingFrom(), check: token })
         setChat(current)
+        setStartedAt(Date.now())
       }
-      const result = await sendMessage({ chat: current, text: question, onReading: setReading })
+      const result = await sendMessage({ chat: current, text: explainNames(question, known?.names), file, onReading: setReading })
+      setMemory(known)
+      setAdded(null)
       setChat(result.chat)
       setLeft(result.left)
       setMessages((all) => [...all, { from: 'assistant', ...result.reply }])
-      if (result.reply.case) openCase(result.reply.case)
+      if (result.reply.case) openCase(result.reply.case, known?.names)
     } catch (error) {
       // Nothing was answered, so give the question back to be sent again.
       setMessages((all) => all.slice(0, -1))
-      setText(question)
+      setText(words)
       if (['chat_full', 'chat_ended'].includes(error.code)) setLeft(0)
       setProblem(problemFor(error.code))
     } finally {
@@ -80,13 +104,21 @@ export default function SupportChat({ product, siteKey, initial }) {
     }
   }
 
+  const ask = (event) => {
+    event.preventDefault()
+    send(text)
+  }
+
   const startOver = () => {
+    saveChat(null)
+    setResumed(false)
     setMessages([])
     setChat(null)
     setLeft(null)
+    setMemory(undefined)
+    setAdded(null)
     setProblem(null)
     setDraft(null)
-    setSolved(false)
     setText('')
   }
 
@@ -103,24 +135,31 @@ export default function SupportChat({ product, siteKey, initial }) {
   return (
     <div className="space-y-6">
       {started && (
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-gray-600">
+          <span>{resumed ? 'Here is your chat from before. You can go on where you left off.' : 'This chat stays in this browser for a day, so you can restart your computer or come back later.'}</span>
+          <button type="button" className={`${textLink} text-sm`} onClick={startOver} disabled={working}>Start over</button>
+        </div>
+      )}
+      {started && (
         <div role="log" aria-label="Chat with the assistant" className="space-y-5">
           {messages.map((message, i) => (
             <div key={i} ref={i === messages.length - 1 ? latest : undefined} className="scroll-mt-28 scroll-mb-8">
               {message.from === 'visitor' ? (
                 <div className="ml-auto max-w-[85%] w-fit rounded-2xl rounded-br-sm bg-primary-700 text-white px-4 py-3 text-sm whitespace-pre-wrap break-words">
-                  <span className="sr-only">You: </span>{message.text}
+                  <span className="sr-only">You: </span>{restoreNames(message.text, names)}
+                  {message.file && <span className="block mt-1 text-xs text-primary-100">With an extract of your {message.file.kind === 'report' ? 'support report' : message.file.kind === 'log' ? 'diagnostic log' : 'file'}</span>}
                 </div>
               ) : (
                 <div className="max-w-[95%] rounded-2xl rounded-bl-sm bg-gray-50 border border-gray-200 px-4 py-3 text-sm text-gray-700 break-words">
                   <span className="sr-only">Assistant: </span>
-                  <AnswerText message={message} />
+                  <AnswerText message={message} names={names} />
                 </div>
               )}
             </div>
           ))}
           {working && (
             <p className="text-sm text-gray-500 motion-safe:animate-pulse">
-              {reading.length > 0 ? `Reading the guide: ${reading.join(', ')}…` : 'Looking into it…'}
+              {reading.length > 0 ? `Looking up: ${reading.join(', ')}…` : added ? 'Going through your file…' : 'Looking into it…'}
             </p>
           )}
         </div>
@@ -132,25 +171,20 @@ export default function SupportChat({ product, siteKey, initial }) {
         </div>
       )}
 
-      {solved && (
-        <p role="status" className="rounded-lg border border-primary-200 bg-primary-50 px-4 py-3 text-sm text-gray-800">
-          Glad it's working again. You can close this page, or ask about something else below.
-        </p>
-      )}
-
       {draft ? (
-        <CaseForm key={messages.length} product={product} draft={draft} messages={messages} onCancel={() => setDraft(null)} />
+        <CaseForm key={messages.length} product={product} draft={draft} messages={messages} file={messages.findLast((m) => m.file)?.file} names={names} onCancel={() => setDraft(null)} />
       ) : (
         <>
-          {answered && !working && !solved && (
-            <div className="flex flex-wrap gap-3">
-              <button type="button" className={quietButton} onClick={() => setSolved(true)}>That fixed it</button>
+          {answered && !working && (
+            <div className="space-y-3">
               {!full && (
-                <button type="button" className={quietButton} onClick={() => { setText('I tried that, and '); input.current?.focus() }}>
-                  Still not working
-                </button>
+                <div className="flex flex-wrap gap-3">
+                  {(choices.length > 0 ? choices : ['That fixed it', 'Still not working']).map((choice) => (
+                    <button key={choice} type="button" className={quietButton} onClick={() => send(choice)}>{restoreNames(choice, names)}</button>
+                  ))}
+                </div>
               )}
-              <button type="button" className={quietButton} onClick={() => openCase()}>Send it to a person</button>
+              <button type="button" className={`${textLink} text-sm`} onClick={() => openCase()}>Send it to a person</button>
             </div>
           )}
 
@@ -158,7 +192,6 @@ export default function SupportChat({ product, siteKey, initial }) {
             <div className="flex flex-wrap items-center gap-3 text-sm text-gray-600">
               This chat is full.
               <button type="button" className={quietButton} onClick={startOver}>Start a new chat</button>
-              <button type="button" className={quietButton} onClick={() => openCase()}>Send it to a person</button>
             </div>
           ) : (
             <form onSubmit={ask} className="space-y-5">
@@ -170,13 +203,21 @@ export default function SupportChat({ product, siteKey, initial }) {
                   value={text}
                   onChange={(e) => setText(e.target.value)}
                   onKeyDown={started ? sendOnEnter : undefined}
-                  required
+                  required={!added}
                   maxLength={MAX_QUESTION}
                   rows={started ? 2 : 4}
                   aria-describedby="support-note"
                   className={fieldClass}
                 />
               </div>
+
+              {!started && !text && product.starters && (
+                <div className="flex flex-wrap gap-2" role="group" aria-label="Common problems">
+                  {product.starters.map((starter) => (
+                    <button key={starter} type="button" className={quietButton} onClick={() => { setText(starter); input.current?.focus() }}>{starter}</button>
+                  ))}
+                </div>
+              )}
 
               {!started && (
                 <div className="grid sm:grid-cols-2 gap-5">
@@ -195,6 +236,8 @@ export default function SupportChat({ product, siteKey, initial }) {
                 </div>
               )}
 
+              {product.log && <AddFile product={product} added={added} memory={memory} onChange={setAdded} disabled={working} />}
+
               {!chat && (
                 <BotCheck
                   key={check.round}
@@ -210,8 +253,8 @@ export default function SupportChat({ product, siteKey, initial }) {
               )}
 
               <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
-                <button type="submit" disabled={working || !text.trim() || (!chat && !check.token)} className={primaryButton}>
-                  {started ? 'Send' : waitingForCheck && text.trim() ? 'One moment…' : 'Get help'}
+                <button type="submit" disabled={working || !(text.trim() || added) || (!chat && !check.token)} className={primaryButton}>
+                  {started ? 'Send' : waitingForCheck && (text.trim() || added) ? 'One moment…' : 'Get help'}
                 </button>
                 {!answered && !working && (
                   <button type="button" className={`${textLink} text-sm`} onClick={() => openCase()}>Send it to a person instead</button>
@@ -221,7 +264,7 @@ export default function SupportChat({ product, siteKey, initial }) {
                 )}
               </div>
               <p id="support-note" className="text-xs text-gray-500">
-                You are chatting with an AI assistant that answers from the {product.name} guide. It can be wrong. Leave out passwords, keys and pairing codes.{' '}
+                You are chatting with an AI assistant, not a person. It cannot see or change anything on your computer, and it can be wrong. Leave out passwords, keys and pairing codes.{' '}
                 <Link to="/privacy" className="underline hover:text-gray-700">How your messages are handled</Link>
               </p>
             </form>

@@ -5,7 +5,7 @@
 const TABLE = 'CREATE TABLE IF NOT EXISTS support_counters (key TEXT PRIMARY KEY, value INTEGER NOT NULL, expires INTEGER NOT NULL)'
 const DAY_MS = 24 * 60 * 60 * 1000
 
-export const VISITOR_LIMITS = { chatsPerDay: 6, messagesPerDay: 50 }
+export const VISITOR_LIMITS = { chatsPerDay: 6, messagesPerDay: 80 }
 
 const dayOf = (now) => new Date(now).toISOString().slice(0, 10)
 

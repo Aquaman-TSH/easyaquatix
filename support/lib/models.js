@@ -1,16 +1,18 @@
 // Prices in dollars per million tokens, which is also millionths of a dollar per token.
+// `cacheWrite` is the price of keeping text for an hour, which is what lib/agent.js asks for:
+// someone who tries a step in between often takes longer than the usual five minutes.
 // Source: Anthropic's price list, December 2026. Check it before changing SUPPORT_MODEL.
 export const models = {
-  'claude-opus-5-6': { input: 4, output: 20, cacheRead: 0.2, cacheWrite: 5, fallbacks: true },
-  'claude-sonnet-5-6': { input: 2, output: 10, cacheRead: 0.1, cacheWrite: 2.5, fallbacks: true },
+  'claude-opus-5-6': { input: 4, output: 20, cacheRead: 0.2, cacheWrite: 8, fallbacks: true },
+  'claude-sonnet-5-6': { input: 2, output: 10, cacheRead: 0.1, cacheWrite: 4, fallbacks: true },
   // This price is for prompts of up to 100,000 tokens. Ours stay far below that.
-  'claude-haiku-5-5': { input: 0.1, output: 0.5, cacheRead: 0.01, cacheWrite: 0.125, fallbacks: false },
+  'claude-haiku-5-5': { input: 0.1, output: 0.5, cacheRead: 0.01, cacheWrite: 0.2, fallbacks: false },
 }
 
 export const DEFAULT_MODEL = 'claude-opus-5-6'
 
 // A declined request can be answered by an older model. Count it at the dearest one.
-const FALLBACK_PRICE = { input: 5, output: 25, cacheRead: 0.5, cacheWrite: 6.25 }
+const FALLBACK_PRICE = { input: 5, output: 25, cacheRead: 0.5, cacheWrite: 10 }
 
 const priceOf = (model) => models[model] ?? FALLBACK_PRICE
 

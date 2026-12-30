@@ -2,6 +2,9 @@ import { fail, json, openLimits, readJson, readSettings, visitorAddress } from '
 import { signChat, visitorCode } from '../../../support/lib/signing.js'
 import { getSupportProduct } from '../../../support/products/index.js'
 
+// What the page may say about the device someone writes from.
+const WRITING_FROM = ['Windows', 'Macintosh', 'Linux', 'Android', 'iPhone or iPad']
+
 const shortText = (value, max) => (typeof value === 'string' ? value.replace(/\s+/g, ' ').trim().slice(0, max) : '')
 
 async function passedCheck(token, request, settings) {
@@ -33,7 +36,11 @@ export async function onRequestPost({ request, env }) {
     const chat = {
       product: product.id,
       started: Date.now(),
-      details: { version: shortText(body.version, 40), platform },
+      details: {
+        version: shortText(body.version, 40),
+        platform,
+        writingFrom: WRITING_FROM.includes(body.writingFrom) ? body.writingFrom : '',
+      },
       turns: [],
     }
     return json({ ok: true, chat: await signChat(chat, settings.turnstileSecret) })

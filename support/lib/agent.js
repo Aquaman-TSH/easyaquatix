@@ -1,20 +1,24 @@
-// One answer: calls the AI, lets it read the guide sections it asks for, and returns the
-// reply. It can do two things only, read the public guide and fill in a form that the
-// visitor sends themselves, so nothing a visitor writes can make it change anything.
+// One answer: calls the AI, lets it read the guide sections and checks it asks for, and returns
+// the reply. It can do two things only, read public material and fill in a form that the
+// visitor sends themselves, so nothing a visitor writes or adds can make it change anything.
 
 import { costOf, models, worstCaseCost } from './models.js'
 import { buildSystemPrompt } from './prompt.js'
 
-const MAX_CALLS = 4
+const MAX_CALLS = 5
 const MAX_OUTPUT_TOKENS = 6000
 const MAX_SECTIONS_PER_CALL = 5
 // Sections from earlier answers are sent again, newest first, up to this many characters.
-const MAX_REMEMBERED_CHARS = 16000
+const MAX_REMEMBERED_CHARS = 12000
+const MAX_CHOICES = 4
+const MAX_CHOICE_CHARS = 48
+// Kept for an hour, because people try a step before they answer. See the prices in models.js.
+const KEEP = { type: 'ephemeral', ttl: '1h' }
 // Said with every tool result. Without it, an urgent first step written before the guide was
 // opened gets lost, because only the last message reaches the visitor.
 const LAST_MESSAGE_ONLY =
   'The visitor has seen nothing you wrote before this. If something is urgent, such as unplugging a heater, put it first in your reply.'
-const CASE_FIELDS = { title: 120, problem: 2500, tried: 2500, version: 60, platform: 80 }
+const CASE_FIELDS = { title: 120, problem: 2500, tried: 2500, findings: 2500, version: 60, platform: 80 }
 
 export class SupportError extends Error {
   constructor(code) {
@@ -27,7 +31,7 @@ const tools = [
   {
     name: 'open_guide_sections',
     description:
-      'Read sections of the public product guide. Give the ids exactly as they are in the contents list, for example "09-devices#lights". Ask for everything you expect to need in one call.',
+      'Read sections of the public product guide, or checks. Give the ids exactly as they are in the lists, for example "09-devices#lights" or "check:router". Ask for everything you expect to need in one call.',
     input_schema: {
       type: 'object',
       properties: {
@@ -47,10 +51,14 @@ const tools = [
         title: { type: 'string', description: 'The problem in a few words.' },
         problem: { type: 'string', description: 'What happens, what they expected, and when it started.' },
         tried: { type: 'string', description: 'Each thing that was tried and what came of it. Empty if nothing was.' },
+        findings: {
+          type: 'string',
+          description: 'For the person who takes over: what the evidence shows, what has been ruled out and how, and your most likely explanation with how sure you are. Empty if you found nothing.',
+        },
         version: { type: 'string', description: 'Product version, if they gave it. Otherwise empty.' },
         platform: { type: 'string', description: 'What it runs on, if they said. Otherwise empty.' },
       },
-      required: ['title', 'problem', 'tried', 'version', 'platform'],
+      required: ['title', 'problem', 'tried', 'findings', 'version', 'platform'],
       additionalProperties: false,
     },
   },
@@ -84,7 +92,7 @@ export function checkLinks(text, pack) {
   const links = {}
   const cited = text.replace(/\s*\[\[([^\]\n]+)\]\]/g, (whole, id) => {
     const section = pack.sections.get(id.trim())
-    if (!section) return ''
+    if (!section?.url) return ''
     links[section.id] = { title: section.title, url: section.url }
     return ` [[${section.id}]]`
   })
@@ -97,15 +105,43 @@ export function checkLinks(text, pack) {
   return { text: cited.trim(), links, urls }
 }
 
-/** Earlier questions and answers as plain text, then the sections already read, then the new question. */
-function buildMessages({ pack, details, turns, question }) {
-  const about = [details?.version && `version ${details.version}`, details?.platform && `running on ${details.platform}`].filter(Boolean)
-  const intro = about.length ? `(From the form on the page: ${about.join(', ')}.)\n\n` : ''
+/** Takes the answer buttons off the end of a reply: [[choices: Yes | No | Not sure]] */
+export function takeChoices(text) {
+  const choices = []
+  const rest = text.replace(/\s*\[\[\s*choices:([^\]]*)\]\]/gi, (whole, list) => {
+    choices.push(...list.split('|').map((choice) => choice.replace(/[*`]/g, '').trim()))
+    return ''
+  })
+  const usable = [...new Set(choices)].filter((choice) => choice && choice.length <= MAX_CHOICE_CHARS).slice(0, MAX_CHOICES)
+  return { text: rest.trim(), choices: usable.length > 1 ? usable : [] }
+}
+
+const FILE_NAMES = { log: 'diagnostic log', report: 'support report', text: 'text file' }
+
+/** A file that the visitor added, marked as evidence. It cannot close its own mark. */
+const fileText = (file) =>
+  `The visitor added an extract of a ${FILE_NAMES[file.kind]}, cleaned in their browser:\n\n<visitor_file kind="${file.kind}">\n${file.text.replace(/<(\/?)visitor_file/gi, '($1visitor_file')}\n</visitor_file>`
+
+const ask = (question, file, intro) => [
+  ...(file ? [{ type: 'text', text: fileText(file) }] : []),
+  { type: 'text', text: intro + question },
+]
+
+/** The chat so far, then the sections that were read in it, then the new question. */
+function buildMessages({ pack, details, turns, question, file }) {
+  const about = [
+    details?.version && `version ${details.version}`,
+    details?.platform && `running on ${details.platform}`,
+    details?.writingFrom && `writing to you from a device with ${details.writingFrom}`,
+  ].filter(Boolean)
+  const intro = about.length ? `(From the page: ${about.join(', ')}.)\n\n` : ''
   const messages = []
   turns.forEach((turn, i) => {
-    messages.push({ role: 'user', content: (i === 0 ? intro : '') + turn.question })
-    messages.push({ role: 'assistant', content: turn.answer })
+    messages.push({ role: 'user', content: ask(turn.question, turn.file, i === 0 ? intro : '') })
+    messages.push({ role: 'assistant', content: [{ type: 'text', text: turn.answer }] })
   })
+  // Everything up to here is the same next time, so it is kept.
+  if (turns.length) messages.at(-1).content[0].cache_control = KEEP
 
   const remembered = []
   let size = 0
@@ -117,19 +153,21 @@ function buildMessages({ pack, details, turns, question }) {
   }
   const content = []
   if (remembered.length) {
-    content.push({ type: 'text', text: `Guide sections you already opened in this chat:\n\n${remembered.join('\n\n')}` })
+    content.push({ type: 'text', text: `Sections you already opened in this chat:\n\n${remembered.join('\n\n')}` })
   }
-  content.push({ type: 'text', text: (turns.length ? '' : intro) + question })
+  content.push(...ask(question, file, turns.length ? '' : intro))
   messages.push({ role: 'user', content })
   return messages
 }
 
-export function requestFor({ model, pack, messages, lastCall }) {
+export function requestFor({ model, pack, messages, lastCall, withEvidence = false }) {
+  const system = [{ type: 'text', text: buildSystemPrompt(pack), cache_control: KEEP }]
+  if (withEvidence && pack.evidence) system.push({ type: 'text', text: `# The file they added\n${pack.evidence}` })
   const request = {
     model,
     max_tokens: MAX_OUTPUT_TOKENS,
     output_config: { effort: 'medium' },
-    system: [{ type: 'text', text: buildSystemPrompt(pack), cache_control: { type: 'ephemeral' } }],
+    system,
     tools,
     // On the last allowed call it has to answer with what it has.
     tool_choice: { type: lastCall ? 'none' : 'auto' },
@@ -152,15 +190,17 @@ export const worstCallCost = (request) =>
 /**
  * @param client   an Anthropic client
  * @param limits   sets money aside before each call (see limits.js)
+ * @param file     the extract of a file added to this message, as { kind, text }
  * @param onStep   told what is happening, for the "Reading…" line on the page
  */
-export async function answerQuestion({ client, limits, model, pack, details, turns, question, onStep = () => {} }) {
-  const messages = buildMessages({ pack, details, turns, question })
+export async function answerQuestion({ client, limits, model, pack, details, turns, question, file = null, onStep = () => {} }) {
+  const messages = buildMessages({ pack, details, turns, question, file })
+  const withEvidence = Boolean(file) || turns.some((turn) => turn.file)
   const opened = []
   let draft = null
 
   for (let call = 1; call <= MAX_CALLS; call += 1) {
-    const request = requestFor({ model, pack, messages, lastCall: call === MAX_CALLS })
+    const request = requestFor({ model, pack, messages, lastCall: call === MAX_CALLS, withEvidence })
     const reserved = worstCallCost(request)
     if (!(await limits.reserve(reserved))) throw new SupportError('resting')
     let response
@@ -203,8 +243,9 @@ export async function answerQuestion({ client, limits, model, pack, details, tur
       .map((block) => block.text)
       .join('')
       .trim()
-    if (!text) throw new SupportError('failed')
-    return { ...checkLinks(text, pack), sections: [...new Set(opened)], case: draft }
+    const answer = takeChoices(text)
+    if (!answer.text) throw new SupportError('failed')
+    return { ...checkLinks(answer.text, pack), choices: answer.choices, sections: [...new Set(opened)], case: draft }
   }
   throw new SupportError('failed')
 }
