@@ -11,6 +11,7 @@ function formatDate(dateStr) {
     year: 'numeric',
     month: 'long',
     day: 'numeric',
+    timeZone: 'UTC', // post dates have no time; local time shows the day before in the US
   })
 }
 
@@ -55,9 +56,9 @@ export default function Blog() {
           <div className="absolute bottom-10 right-10 w-96 h-96 bg-accent-400 rounded-full blur-3xl" />
         </div>
         <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 text-center">
-          <h1 className="text-4xl sm:text-5xl font-bold tracking-tight">Blog & Resources</h1>
+          <h1 className="text-4xl sm:text-5xl font-bold tracking-tight">Aquarium Blog & Resources</h1>
           <p className="mt-4 text-lg text-primary-100 max-w-2xl mx-auto">
-            Tips, guides, and insights to help you become a better aquarist
+            Fishkeeping tips, water quality guides and smart aquarium ideas for every level
           </p>
           {/* Search */}
           <div className="mt-10 max-w-xl mx-auto">

@@ -16,6 +16,7 @@ import FAQ from './pages/FAQ.jsx'
 import Privacy from './pages/Privacy.jsx'
 import Terms from './pages/Terms.jsx'
 import Tools from './pages/Tools.jsx'
+import SmartAquarium from './pages/SmartAquarium.jsx'
 import Humor from './pages/Humor.jsx'
 import NotFound from './pages/NotFound.jsx'
 
@@ -34,6 +35,7 @@ export default function AppRoutes() {
       <Route path="/changelog" element={<Changelog />} />
       <Route path="/care-guides" element={<CareGuides />} />
       <Route path="/hardware" element={<Hardware />} />
+      <Route path="/smart-aquarium" element={<SmartAquarium />} />
       <Route path="/tools" element={<Tools />} />
       <Route path="/humor" element={<Humor />} />
       <Route path="/support" element={<Support />} />

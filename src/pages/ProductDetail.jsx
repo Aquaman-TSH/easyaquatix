@@ -5,6 +5,8 @@ import { useCart } from '../context/CartContext'
 import { usePageMeta } from '../hooks/usePageMeta'
 import { getProductMeta, productNotFoundMeta } from '../data/pageMeta'
 import { appScreenshots } from '../data/screenshots'
+import { productLd } from '../lib/structuredData'
+import { APP_SITE_URL } from '../data/downloads'
 
 const screenshots = appScreenshots
 
@@ -16,22 +18,7 @@ export default function ProductDetail() {
 
   usePageMeta(product ? getProductMeta(product) : productNotFoundMeta)
 
-  const jsonLd = product
-    ? {
-        '@context': 'https://schema.org',
-        '@type': 'Product',
-        name: product.name,
-        image: (typeof window !== 'undefined' ? window.location.origin : '') + product.image,
-        description: product.description,
-        brand: { '@type': 'Brand', name: 'Easy Aquatix' },
-        offers: {
-          '@type': 'Offer',
-          price: product.price,
-          priceCurrency: 'USD',
-          availability: 'https://schema.org/InStock',
-        },
-      }
-    : null
+  const jsonLd = product ? productLd(product) : null
 
   const openLightbox = (index) => setLightbox(index)
   const closeLightbox = () => setLightbox(null)
@@ -91,7 +78,7 @@ export default function ProductDetail() {
             )}
             <img
               src={product.image}
-              alt={product.name}
+              alt={product.imageAlt ?? product.name}
               className="w-full h-auto object-contain max-h-[400px]"
             />
           </div>
@@ -135,7 +122,7 @@ export default function ProductDetail() {
               className="w-full sm:w-auto px-10 py-4 rounded-xl bg-primary-600 text-white font-semibold text-base hover:bg-primary-700 active:bg-primary-800 transition-colors shadow-lg shadow-primary-600/25 flex items-center justify-center gap-2"
             >
               <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 10y-2v4l3 3m0 0l-3-3m3 3v2a2 2 0 01-2 2H7a2 2 0 01-2-2V7a2 2 0 012-2h4a2 2 0 012 2v2m-2 0h2a2 2 0 012 2v2m-4 0h2m2-4h-2" />
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
               </svg>
               Download Beta Now
             </Link>
@@ -159,6 +146,17 @@ export default function ProductDetail() {
             <h2 className="text-2xl font-bold text-gray-900 mb-6">Description</h2>
             <p className="text-gray-600 leading-relaxed text-lg">
               {product.description}
+            </p>
+            <p className="mt-4 text-gray-600 leading-relaxed">
+              New to connected tanks? Read{' '}
+              <Link to="/smart-aquarium" className="text-primary-600 font-medium underline underline-offset-2 hover:text-primary-700">
+                what a smart aquarium is
+              </Link>
+              , or see{' '}
+              <a href={`${APP_SITE_URL}/features`} className="text-primary-600 font-medium underline underline-offset-2 hover:text-primary-700">
+                every Aquatic Sentinel feature
+              </a>
+              .
             </p>
           </div>
 

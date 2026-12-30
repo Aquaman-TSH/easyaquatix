@@ -12,9 +12,12 @@ import { RELEASES_PAGE_URL } from '../services/versionService.js'
 const MANUAL_BASE = 'https://github.com/Aquaman-TSH/aquasentinel-releases/blob/main'
 
 export const APP_NAME = 'Aquatic Sentinel'
+// The app's own site: features, integrations, live demo, fish disease guide.
+export const APP_SITE_URL = 'https://as.easyaquatix.com'
 export const MANUAL_URL = `${MANUAL_BASE}/manual/README.md`
 export const REMOTE_ACCESS_GUIDE_URL = `${MANUAL_BASE}/manual/16-remote-access.md`
 export const LINUX_SERVER_GUIDE_URL = `${MANUAL_BASE}/linux-server.md`
+export const CONTROLLER_GUIDE_URL = `${MANUAL_BASE}/controller.md`
 export const DISCORD_URL = 'https://discord.gg/AhDD86t4m2'
 export { RELEASES_PAGE_URL }
 
@@ -97,8 +100,9 @@ export const platforms = [
   },
 ]
 
-// Counts stated in the releases README; update them when a release changes them.
-export const appFacts = { parameters: 13, species: 217 }
+// Counts stated in the user manual (releases repository, manual/); update them when a release
+// changes them.
+export const appFacts = { parameters: 13, species: 424 }
 
 // Devices that cannot run the app but can open it in a browser while one of the
 // platforms above is running.

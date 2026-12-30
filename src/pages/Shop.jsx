@@ -17,7 +17,7 @@ export default function Shop() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
           <h1 className="text-4xl sm:text-5xl font-bold tracking-tight">Our Products</h1>
           <p className="mt-4 text-lg text-primary-100 max-w-2xl mx-auto">
-            Software tools and guides to help you build and maintain the perfect aquarium
+            Smart aquarium software and tools to help you monitor, automate and care for your fish tank
           </p>
         </div>
       </section>

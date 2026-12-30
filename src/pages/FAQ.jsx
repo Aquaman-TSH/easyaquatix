@@ -51,6 +51,31 @@ const faqGroups = [
     ],
   },
   {
+    title: 'Smart Aquarium & IoT Devices',
+    items: [
+      {
+        question: 'What is a smart aquarium?',
+        answer: (
+          <>
+            A smart aquarium is a fish tank whose plugs, lights and sensors are connected, so software can monitor the water, run routine jobs and warn you about problems. Our <Link to="/smart-aquarium" className="text-primary-600 font-medium">smart aquarium guide</Link> explains how to set one up.
+          </>
+        ),
+      },
+      {
+        question: 'Can I use Aquatic Sentinel with smart home devices?',
+        answer: 'Yes. Aquatic Sentinel connects to smart plugs, sensors, and switches over your home network — including Tuya / Smart Life devices, Kasa/TP-Link plugs, Magic Home lights, Zigbee and Bluetooth probes, and ESPHome devices. This enables live device monitoring, automation rules, and alerts.',
+      },
+      {
+        question: 'Can I monitor my aquarium when I am away from home?',
+        answer: 'Yes. Remote access opens the same dashboard in any web browser over a secure tunnel. On your phone, save the URL to your home screen and it runs as a standalone app with the interface cached for fast loading.',
+      },
+      {
+        question: 'Does Aquatic Sentinel work with Home Assistant?',
+        answer: 'Yes. It connects to Home Assistant over MQTT on your own network, so your tanks, water readings and alerts appear beside the rest of your smart home. You choose which plugs, lights and scenes Home Assistant may control.',
+      },
+    ],
+  },
+  {
     title: 'Support',
     items: [
       {
@@ -60,14 +85,6 @@ const faqGroups = [
             Contact us through our <Link to="/contact" className="text-primary-600 font-medium">contact form</Link> or open an issue on our GitHub repository. We appreciate all bug reports and feature requests.
           </>
         ),
-      },
-      {
-        question: 'Can I use Aquatic Sentinel with smart home devices?',
-        answer: 'Yes. Aquatic Sentinel connects to smart plugs, sensors, and switches over your home network — including Tuya smart devices, Kasa/TP-Link plugs, ESPHome devices, and BLE probes. This enables live device monitoring, automation rules, and alerts.',
-      },
-      {
-        question: 'Can I monitor my aquarium when I am away from home?',
-        answer: 'Yes. Remote access opens the same dashboard in any web browser over a secure tunnel. On your phone, save the URL to your home screen and it runs as a standalone app with the interface cached for fast loading.',
       },
     ],
   },

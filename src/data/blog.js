@@ -213,7 +213,7 @@ Choose **reef** if you:
 
 ## Get the Groundwork Right
 
-Before either, nail the fundamentals. The [Freshwater Aquarium Guide](/product/freshwater-aquarium-guide) covers 200+ species profiles and full aquascaping technique chapters — a fraction of the cost of one beginner mistake in a reef tank.
+Before either, nail the fundamentals. Our free [care guides](/care-guides) cover cycling, water parameters, beginner fish and aquascaping, and reading them costs far less than one beginner mistake in a reef tank.
 
 > Advanced setups don't fail from lack of effort. They fail from lack of data.`,
     author: 'Easy Aquatix Team',
@@ -224,13 +224,13 @@ Before either, nail the fundamentals. The [Freshwater Aquarium Guide](/product/f
   },
   {
     id: 8,
-    title: 'Why Cloud Sync and API Telemetry Matter for Serious Hobbyists',
+    title: 'How to Protect Your Aquarium Data (and Reach It Anywhere)',
     slug: 'why-cloud-sync-api-telemetry-matter',
     image: '/images/blog/why-cloud-sync-api-telemetry-matter.svg',
-    excerpt: 'When you\'re managing delicate systems — reefs, breeding racks, or show tanks — local-only logs are a disaster waiting to happen. Here\'s why professionals sync to the cloud.',
+    excerpt: 'One copy of your aquarium log is one crash away from gone. Here\'s how to back it up, check your tank from your phone, and let your equipment keep the records.',
     content: `Every serious aquarist eventually hits the same wall: you've built something fragile and beautiful, and you're protecting it with a spreadsheet and good intentions.
 
-For delicate systems — a SPS reef, a breeding rack, a show tank — local-only data is a single hard drive crash away from becoming ancient history. Here's why cloud sync and API telemetry aren't just buzzwords.
+For delicate systems — an SPS reef, a breeding rack, a show tank — a single copy of your records is one hard drive crash away from becoming ancient history. The good news is that you don't have to hand your data to somebody else's cloud to fix that. You need a second copy, a way to reach your tank when you're out, and equipment that keeps its own log.
 
 ## The Data Loss Problem Nobody Talks About
 
@@ -240,43 +240,64 @@ Think about what you know about your tank that you can't prove:
 - The precise dosing amount that fixed that calcium swing last month
 - Which maintenance routine preceded your healthiest growth streak
 
-A notebook captures the first. Software on one computer captures the second. But if the tank crashes and your notes are on the machine that also crashed — or you're at a conference across the country — the data might as well not exist.
+Good software remembers all of it, but only for as long as the computer it lives on does. If that machine dies, or you're at a conference across the country with no way to look, the data might as well not exist.
 
-## What Cloud Sync Actually Buys You
+## Step One: Keep a Second Copy
 
-**1. Continuity across devices.** Log from your laptop at home, review the trend on your phone at work, and show the history to your LFS during a Sunday visit.
+[Aquatic Sentinel](/product/aquatic-sentinel) is local-first. Your tanks, tests and photos live on your own computer, with no account to create and no cloud sync. Nothing is uploaded unless you switch on a feature that needs the internet. That keeps your data yours, and it means the second copy is your job. The app makes it a small one:
 
-**2. A real audit trail.** When something goes wrong, you can walk back through every reading and every maintenance event to find the variable that changed.
+- **Automatic daily backups.** It copies the whole database once a day and keeps the newest seven.
+- **A backup folder you choose.** On a computer, point it at another drive, a USB stick, or a folder your cloud drive already syncs.
+- **A copy on demand.** Press Back up Now before a big change, or Share a copy to send one wherever you like.
+- **A safe way back.** Restoring an old backup saves your current data first, so you can undo it.
 
-**3. Disaster recovery.** Cloud-stored histories survive drive failures, OS reinstalls, and the laptop you spilled a bucket on. (It happens.)
+> A backup that lives only on the computer it protects isn't much of a backup. Keep at least one copy somewhere else.
 
-## API Telemetry: Your Tank Meets Your Stack
+## Step Two: Reach Your Tank From Anywhere
 
-If you run automated gear — dosing pumps, ATO sensors, a controller like Apex or Hydros — the API is what lets your software talk to your hardware.
+Remote access opens the same app in any web browser through a secure address, with no port forwarding and no router changes. Your phone talks to the computer at home, so there is only one set of records and nothing to keep in step. That computer does need to stay on, with the app running.
 
-- Push parameter logs into your own dashboards (Grafana, Home Assistant, custom scripts)
-- Cross-reference lighting schedules with growth or coral polyp extension notes
-- Set up your own alerting rules beyond the defaults
+- Review a trend from work, or show your tank's history to your local fish store
+- Log a water test from the sofa
+- Switch a plug or run a scene while you're away
+- Get a notification on your phone when a leak sensor goes off
+
+Before you rely on it, turn on pairing. Then only the phones and browsers you've approved can connect, even if someone else gets the address.
+
+## Step Three: Let Your Equipment Keep the Log
+
+Telemetry sounds technical, but it only means readings that arrive without you typing them. [Supported water-quality monitors and probes](https://as.easyaquatix.com/integrations) log straight into the tank you pick. The journal also records the plugs that switched, the automations that ran and the alerts that fired, so when something goes wrong you can scroll back and see what changed.
+
+Once the readings are flowing, you can:
+
+- Compare the same parameter across several tanks on one chart
+- Let Trend Watch flag slow drifts in ORP, pH and EC
+- Set your own alert rules, and automations that react to a reading
+
+## Taking Your Data Further
+
+- **Home Assistant.** Aquatic Sentinel can share your tanks, readings and alerts with Home Assistant over MQTT, on your own network. It stays off until you turn it on.
+- **Spreadsheets.** Export a tank's records as CSV or JSON, for the last 7 days, the last 30 days or all time.
 
 ## Is This Overkill for a Hobbyist?
 
-Honestly? For a single community tank, cloud sync is nice-to-have. But if you answer yes to any of these, it's worth the upgrade:
+Honestly? For a single community tank, the daily backup plus an occasional copy on a USB stick is plenty. But if you answer yes to any of these, it's worth doing all three steps:
 
 - You run more than one tank
 - You dose anything beyond the basics
 - You keep corals or sensitive livestock
 - You've ever wanted to know "what did I do differently in my best month?"
 
-## The Pro Path
+## Where to Start
 
-[Aquatic Sentinel](/product/aquatic-sentinel) includes cloud sync, API integration for smart devices, and an advanced analytics dashboard on top of the full feature set. The goal isn't more complexity — it's making your data work for you instead of sitting in a folder.
+Start with the backup, because it protects everything you've already logged. In [Aquatic Sentinel](/downloads), open Settings → System → Database and Backup and move the backup folder off your main drive. Add remote access when you next plan a trip, and a probe when you're tired of typing. Every feature is unlocked free during the beta.
 
 > Your tank is a system. Treat its data like one.`,
     author: 'Easy Aquatix Team',
     date: '2026-09-23',
-    readTime: '7 min read',
+    readTime: '4 min read',
     category: 'Software & Tools',
-    tags: ['cloud sync', 'api', 'telemetry', 'advanced', 'pro features'],
+    tags: ['aquarium data', 'backup', 'remote access', 'telemetry', 'home assistant'],
   },
   {
     id: 9,
@@ -331,7 +352,7 @@ Fall is when many of us start traveling. Set up your maintenance schedule before
 
 ## Make It Stick
 
-A seasonal checklist is only useful if you actually remember to run it. [Aquatic Sentinel](/product/aquatic-sentinel) lets you log every reading, schedule maintenance reminders, and spot a drift while it's still a small fix — so fall never becomes a crisis. New to the hobby? The [Freshwater Aquarium Guide](/product/freshwater-aquarium-guide) has a full troubleshooting section for seasonal changes.`,
+A seasonal checklist is only useful if you actually remember to run it. [Aquatic Sentinel](/product/aquatic-sentinel) lets you log every reading, schedule maintenance reminders, and spot a drift while it's still a small fix — so fall never becomes a crisis. New to the hobby? Our free [care guides](/care-guides) cover the basics.`,
     author: 'Easy Aquatix Team',
     date: '2026-10-07',
     readTime: '6 min read',
@@ -1034,10 +1055,10 @@ The perfect schedule is the one you'll actually follow. A weekly routine you kee
     title: 'Turn Your Aquarium Into a Smart Tank: A Beginner\'s Automation Setup',
     slug: 'turn-your-aquarium-into-a-smart-tank',
     image: '/images/blog/smart-tank-setup.svg',
-    excerpt: 'Smart tanks aren\'t just gimmicks — they\'re how busy hobbyists keep delicate systems stable. Here\'s how to start automating without over-engineering.',
+    excerpt: 'A smart aquarium isn\'t a gimmick — it\'s how busy hobbyists keep delicate systems stable. Here\'s how to start with IoT sensors and automation without over-engineering.',
     content: `"Smart tank" sounds intimidating, but it really just means two things: sensing the important stuff, and automating the boring stuff. Done right, it removes the two biggest failure modes in the hobby — forgotten maintenance and unnoticed parameter drift.
 
-You don't need to build a spaceship. Here's the staged approach that makes sense for real hobbyists.
+You don't need to build a spaceship. Here's the staged approach that makes sense for real hobbyists. (New to the idea? Start with [what a smart aquarium is and which IoT devices you can connect](/smart-aquarium).)
 
 ## Stage 1: Sense (Where You Should Start)
 
@@ -1090,7 +1111,7 @@ Controllers that adjust pH, CO2, or temperature automatically exist, but they're
     date: '2026-09-08',
     readTime: '6 min read',
     category: 'Software & Tools',
-    tags: ['smart tank', 'automation', 'sensors', 'monitoring', 'iot'],
+    tags: ['smart aquarium', 'smart tank', 'automation', 'sensors', 'monitoring', 'iot'],
   },
   {
     id: 18,

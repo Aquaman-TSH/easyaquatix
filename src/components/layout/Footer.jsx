@@ -1,15 +1,19 @@
 import { Link } from 'react-router-dom'
 import { useState } from 'react'
-import { DISCORD_URL } from '../../data/downloads'
+import { APP_SITE_URL, DISCORD_URL } from '../../data/downloads'
 
 const quickLinks = {
   Products: [
     { to: '/shop', label: 'All Products' },
-    { to: '/shop', label: 'Aquarium Software' },
+    { to: '/product/aquatic-sentinel', label: 'Smart Aquarium Software' },
+    { href: `${APP_SITE_URL}/`, label: 'Aquatic Sentinel Website' },
+    { href: `${APP_SITE_URL}/dashboard`, label: 'Live Demo' },
     { to: '/care-guides', label: 'Care Guides' },
   ],
   Resources: [
     { to: '/blog', label: 'Blog' },
+    { to: '/smart-aquarium', label: 'Smart Aquarium Guide' },
+    { href: `${APP_SITE_URL}/problems`, label: 'Fish Disease Guide' },
     { to: '/hardware', label: 'Recommended Hardware' },
     { to: '/faq', label: 'FAQ' },
     { to: '/support', label: 'Support' },
@@ -75,7 +79,7 @@ export default function Footer() {
               />
             </Link>
             <p className="text-gray-400 mb-6 max-w-sm">
-              Premium digital products for aquarium enthusiasts. Simplify your aquatic hobby with expert guides and software tools.
+              Smart aquarium software, free calculators and expert guides for fishkeepers.
             </p>
 
             {/* Newsletter */}
@@ -85,7 +89,7 @@ export default function Footer() {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="Enter your email"
-                className="flex-1 px-4 py-2.5 rounded-lg bg-gray-800 border border-gray-700 text-white placeholder-gray-500 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-transparent"
+                className="flex-1 min-w-0 px-4 py-2.5 rounded-lg bg-gray-800 border border-gray-700 text-white placeholder-gray-500 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500 focus:border-transparent"
                 required
               />
               <button
@@ -121,13 +125,16 @@ export default function Footer() {
               <h4 className="text-white font-semibold mb-4">{title}</h4>
               <ul className="space-y-2.5">
                 {links.map((link) => (
-                  <li key={link.to}>
-                    <Link
-                      to={link.to}
-                      className="text-gray-400 hover:text-teal-400 text-sm transition-colors"
-                    >
-                      {link.label}
-                    </Link>
+                  <li key={link.label}>
+                    {link.href ? (
+                      <a href={link.href} className="text-gray-400 hover:text-teal-400 text-sm transition-colors">
+                        {link.label}
+                      </a>
+                    ) : (
+                      <Link to={link.to} className="text-gray-400 hover:text-teal-400 text-sm transition-colors">
+                        {link.label}
+                      </Link>
+                    )}
                   </li>
                 ))}
               </ul>

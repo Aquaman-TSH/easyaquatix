@@ -23,7 +23,7 @@ export default function About() {
           <h2 className="text-3xl sm:text-4xl font-bold text-gray-900 mb-8">Our Mission</h2>
           <p className="text-lg text-gray-600 leading-relaxed max-w-3xl mx-auto">
             Every aquarist deserves the right tools to keep their underwater world thriving. Easy Aquatix was founded
-            with a simple goal: combine smart technology with expert knowledge to help you maintain healthy,
+            with a simple goal: combine smart aquarium technology with expert knowledge to help you maintain healthy,
             beautiful aquariums — whether you're just starting out or managing multiple tanks.
           </p>
           <p className="text-lg text-gray-600 leading-relaxed max-w-3xl mx-auto mt-6">

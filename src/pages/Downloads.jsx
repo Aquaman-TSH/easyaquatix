@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useLayoutEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { usePageMeta } from '../hooks/usePageMeta'
 import { pageMeta } from '../data/pageMeta'
@@ -91,10 +91,14 @@ function formatDate(iso) {
 export default function Downloads() {
   usePageMeta(pageMeta['/downloads'])
 
-  const [device] = useState(() =>
-    detectPlatform({ userAgent: navigator.userAgent, maxTouchPoints: navigator.maxTouchPoints })
-  )
+  // Found out in the browser, not during the first render: the prerendered HTML is the same
+  // for every visitor. A layout effect fills it in before the page is painted.
+  const [device, setDevice] = useState(null)
   const [release, setRelease] = useState({ status: 'loading', files: {} })
+
+  useLayoutEffect(() => {
+    setDevice(detectPlatform({ userAgent: navigator.userAgent, maxTouchPoints: navigator.maxTouchPoints }))
+  }, [])
 
   useEffect(() => {
     let active = true
@@ -121,7 +125,7 @@ export default function Downloads() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
           <h1 className="text-4xl sm:text-5xl font-bold tracking-tight">Download Aquatic Sentinel</h1>
           <p className="mt-4 text-lg text-primary-100 max-w-2xl mx-auto">
-            Free during the beta. No subscription, and your data stays on your own computer.
+            Smart aquarium software, free during the beta. No subscription, and your data stays on your own computer.
           </p>
           <p className="mt-3 text-sm text-primary-200 min-h-5" aria-live="polite">
             {release.status === 'ready' && release.version && (

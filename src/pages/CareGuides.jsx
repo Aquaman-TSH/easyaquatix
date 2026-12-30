@@ -10,7 +10,7 @@ export default function CareGuides() {
       {/* Header */}
       <section className="bg-gradient-to-br from-[#0a1628] via-[#0e2a4a] to-[#0f3a5a] text-white py-16">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          <h1 className="text-4xl sm:text-5xl font-bold tracking-tight">Care Guides</h1>
+          <h1 className="text-4xl sm:text-5xl font-bold tracking-tight">Aquarium Care Guides</h1>
           <p className="mt-4 text-lg text-primary-100 max-w-2xl mx-auto">
             Comprehensive guides for every level of aquarium enthusiast
           </p>
@@ -176,8 +176,8 @@ export default function CareGuides() {
                   to="/blog/why-cloud-sync-api-telemetry-matter"
                   className="block bg-white rounded-xl border border-gray-100 shadow-sm p-6 hover:shadow-md hover:border-teal-200 transition-all"
                 >
-                  <h3 className="font-semibold text-gray-900 mb-2 hover:text-teal-600">Why Cloud Sync and API Telemetry Matter</h3>
-                  <p className="text-sm text-gray-500">When you're managing delicate systems, local-only logs are a disaster waiting to happen.</p>
+                  <h3 className="font-semibold text-gray-900 mb-2 hover:text-teal-600">How to Protect Your Aquarium Data</h3>
+                  <p className="text-sm text-gray-500">Back up your aquarium log, check your tank from your phone, and let your equipment keep the records.</p>
                 </Link>
                 <Link
                   to="/blog/turn-your-aquarium-into-a-smart-tank"

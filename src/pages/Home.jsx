@@ -9,7 +9,7 @@ import AnimatedCounter from '../components/ui/AnimatedCounter'
 import { Bubbles, BubbleStream } from '../components/ui/AquaticAnimations'
 import { useInView } from '../hooks/useInView'
 import { usePageMeta } from '../hooks/usePageMeta'
-import { appFacts } from '../data/downloads'
+import { APP_SITE_URL, appFacts } from '../data/downloads'
 import { pageMeta } from '../data/pageMeta'
 import { FALLBACK_PILL_LABEL, getLatestReleasePillLabel, RELEASES_PAGE_URL } from '../services/versionService'
 
@@ -21,6 +21,26 @@ function AnimSection({ children, className = '', animClass = 'anim-hidden', dela
     </div>
   )
 }
+
+// Device claims come from the user manual (manual/09-devices.md, 12-automations.md, 16-remote-access.md).
+const smartHighlights = [
+  {
+    title: 'Water Quality Monitoring',
+    text: `Track ${appFacts.parameters} water parameters by hand or from connected probes, with charts and safe ranges for each tank.`,
+  },
+  {
+    title: 'Aquarium Automation',
+    text: 'Schedule lights and pumps, and set rules that react when a temperature, pH or power reading changes.',
+  },
+  {
+    title: 'Alerts Anywhere',
+    text: 'Hear about leaks, temperature swings and failed equipment at home or on your phone, wherever you are.',
+  },
+  {
+    title: 'Works With Your Smart Home',
+    text: 'Tuya / Smart Life, Kasa, Magic Home, Zigbee, Bluetooth and ESPHome devices, plus Home Assistant.',
+  },
+]
 
 export default function Home() {
   const featuredProducts = getFeaturedProducts()
@@ -81,11 +101,11 @@ export default function Home() {
               </Link>
             </div>
             <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight leading-tight">
-              <span className="shimmer-text">Smart Solutions for</span>{' '}
-              <span className="shimmer-text">Your Aquarium</span>
+              <span className="shimmer-text">Smart Aquarium Software</span>{' '}
+              <span className="shimmer-text">for Healthier Fish</span>
             </h1>
             <p className="mt-6 text-lg sm:text-xl text-primary-100 max-w-2xl leading-relaxed">
-              Monitor water parameters, track maintenance, and keep your aquatic environment thriving with our intelligent software and expert guides.
+              Monitor your water, connect the smart plugs, lights and sensors around your tank, and stay on top of maintenance, with free software and expert guides.
             </p>
             <div className="mt-10 flex flex-col sm:flex-row gap-4">
               <Link
@@ -177,6 +197,37 @@ export default function Home() {
         </div>
       </section>
 
+      {/* ===== Smart Aquarium / IoT ===== */}
+      <section className="pb-20">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <AnimSection className="text-center mb-12">
+            <h2 className="text-3xl sm:text-4xl font-bold text-gray-900">Turn Any Fish Tank Into a Smart Aquarium</h2>
+            <p className="mt-3 text-lg text-gray-500 max-w-3xl mx-auto">
+              Aquatic Sentinel brings the Internet of Things (IoT) to fishkeeping. It connects the smart home devices you
+              already own and puts every tank on one screen.
+            </p>
+          </AnimSection>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            {smartHighlights.map((item, i) => (
+              <AnimSection key={item.title} delay={`anim-delay-${i + 1}`} className="h-full">
+                <div className="h-full bg-white rounded-2xl border border-gray-100 shadow-sm p-6">
+                  <h3 className="text-lg font-semibold text-gray-900 mb-2">{item.title}</h3>
+                  <p className="text-gray-500 text-sm leading-relaxed">{item.text}</p>
+                </div>
+              </AnimSection>
+            ))}
+          </div>
+          <AnimSection className="mt-10 flex flex-wrap items-center justify-center gap-x-8 gap-y-3 text-center">
+            <Link to="/smart-aquarium" className="text-primary-600 font-semibold hover:text-primary-700 transition-colors">
+              What is a smart aquarium?
+            </Link>
+            <a href={`${APP_SITE_URL}/integrations`} className="text-primary-600 font-semibold hover:text-primary-700 transition-colors">
+              See supported devices
+            </a>
+          </AnimSection>
+        </div>
+      </section>
+
       {/* ===== Alternating Features ===== */}
       {/* overflow-x-clip: the right-hand rows start shifted 48px right until they scroll into view, which would otherwise make the whole page scroll sideways. */}
       <section className="py-20 bg-gray-50/50 overflow-x-clip">
@@ -184,7 +235,7 @@ export default function Home() {
           <AnimSection className="text-center mb-16">
             <h2 className="text-3xl sm:text-4xl font-bold text-gray-900">Why Easy Aquatix?</h2>
             <p className="mt-3 text-lg text-gray-500 max-w-2xl mx-auto">
-              We are dedicated to making products that make aquarium keeping easier and more intelligent with the goal of making you more successful and happier as a aquarist
+              We are dedicated to making products that make aquarium keeping easier and more intelligent with the goal of making you more successful and happier as an aquarist
             </p>
           </AnimSection>
 
