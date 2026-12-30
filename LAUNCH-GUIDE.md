@@ -61,6 +61,7 @@ npm run dev
 Starts Vite on 4105. Open **http://localhost:4105** in the browser.
 
 ### Deploying to production (unaffected by dev ports)
+Merging a pull request into `master` publishes the site by itself (see the **Actions** tab on GitHub). To publish by hand instead:
 ```powershell
 npm run deploy
 ```
