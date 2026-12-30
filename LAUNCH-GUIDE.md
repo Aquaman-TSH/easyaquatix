@@ -146,6 +146,69 @@ The EasyAquatix website is frontend-only — no API server and no proxy.
 
 ---
 
+## Support assistant (`/support`)
+
+Visitors pick a product, describe the problem and get steps from that product's public guide. When it can't solve it, it fills in a form that the visitor checks and sends; that reaches you through the same Formspree form as the Contact page, with a reference such as `AS-7KQ2M`. **It is off until every setting below exists.** While it is off, the page shows the manual, the troubleshooting guide and the same form.
+
+### Switching it on (once)
+
+Everything is set in the Cloudflare dashboard, not in this public repository. Don't add a `wrangler.toml`: it would take over the project's dashboard settings.
+
+1. **Database for the counters.** *Storage & Databases → D1 → Create*, name it `easyaquatix-support`. Then *Workers & Pages → easyaquatix → Settings → Bindings → Add → D1 database*, variable name `SUPPORT_DB`. The table is made by itself.
+2. **Bot check.** *Turnstile → Add widget*, hostname `easyaquatix.com`, mode *Managed*. It gives you a site key and a secret key.
+3. **AI key.** In the [Claude Console](https://platform.claude.com/), make a separate workspace for this site, give it a monthly **spend limit**, and create a key in it. That limit is the one to rely on; the cap below is a second one. The default model needs the standard 30-day data retention.
+4. **Settings → Variables and Secrets** (Production):
+
+   | Name | Type | Value |
+   |---|---|---|
+   | `ANTHROPIC_API_KEY` | Secret | the key from step 3 |
+   | `TURNSTILE_SECRET_KEY` | Secret | from step 2 |
+   | `TURNSTILE_SITE_KEY` | Text | from step 2 |
+   | `SUPPORT_MONTHLY_CAP_USD` | Text | optional, `20` if left out. A single day can use a quarter of it |
+   | `SUPPORT_AGENT` | Text | `on` |
+
+5. Deploy, open `/support`, and ask it something. Send yourself one case and check that the email arrives.
+
+**Off switch:** change `SUPPORT_AGENT` to `off` and redeploy. When the monthly or daily cap is reached it goes off by itself until the next month or day (UTC).
+
+**What a visitor can use:** 6 chats and 50 messages a day, 15 messages in one chat (`support/lib/limits.js`, `support/lib/http.js`).
+
+### After each app release
+
+The assistant answers from a saved copy of the public manual. `npm run deploy` warns when that copy is behind. To update it:
+
+```bash
+npm run support:refresh
+```
+
+Then run `npm test`, commit `guide.json` and deploy.
+
+### Adding a product
+
+It needs a real public guide first: the assistant is only as good as that guide.
+
+1. Copy `support/products/aquatic-sentinel/` to a folder named after the new product. Edit `product.js` (name, icon, platforms, where its manual is), `rules.js` (its safety rules) and `questions.js` (what people really ask).
+2. Add it to `support/products/index.js` and `support/products/packs.js`.
+3. Run `npm run support:refresh` and `npm test`.
+
+### Linking from an app
+
+`/support?product=aquatic-sentinel&version=3.85.2&platform=windows` opens the right product with the details filled in. The platform ids are in the product's `product.js`. Never put a key, a name or an address in that link.
+
+### Trying it on your computer
+
+`npm run dev` shows the page with the assistant off. For the real thing, put the variables above in `.dev.vars` (ignored by git), using Cloudflare's [test keys for Turnstile](https://developers.cloudflare.com/turnstile/troubleshooting/testing/), then:
+
+```bash
+npm run build
+```
+
+```bash
+npx wrangler pages dev dist --d1 SUPPORT_DB
+```
+
+---
+
 ## Newsletter provider decision (PENDING — pick ONE)
 
 The site currently has **two newsletter paths that do not talk to each other**:

@@ -13,9 +13,12 @@
     "test:changelog": "node --test scripts/changelog.test.mjs",
     "test:fishkeeping": "node --test scripts/fishkeeping-guide.test.mjs",
     "test:navigation": "node --test scripts/navigation.test.mjs",
-    "test": "node --test scripts/version.test.mjs scripts/aquariumTools.test.mjs scripts/seo.test.mjs scripts/downloads.test.mjs scripts/changelog.test.mjs scripts/fishkeeping-guide.test.mjs scripts/navigation.test.mjs",
+    "test:support": "node --test scripts/support.test.mjs",
+    "test": "node --test scripts/version.test.mjs scripts/aquariumTools.test.mjs scripts/seo.test.mjs scripts/downloads.test.mjs scripts/changelog.test.mjs scripts/fishkeeping-guide.test.mjs scripts/navigation.test.mjs scripts/support.test.mjs",
+    "support:refresh": "node scripts/support-guide.mjs",
+    "support:check": "node scripts/support-guide.mjs --check",
     "preview": "vite preview",
-    "deploy": "npm run build && wrangler pages deploy dist --project-name easyaquatix --branch main"
+    "deploy": "npm run support:check && npm run build && wrangler pages deploy dist --project-name easyaquatix --branch main"
   },
   "keywords": [
     "aquarium",
@@ -26,6 +29,7 @@
   "author": "EasyAquatix",
   "license": "ISC",
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.25.0",
     "@vitejs/plugin-react": "^6.0.3",
     "node": "^26.7.0",
     "npm": "^11.19.0",
