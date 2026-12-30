@@ -213,7 +213,7 @@ Choose **reef** if you:
 
 ## Get the Groundwork Right
 
-Before either, nail the fundamentals. The [Freshwater Aquarium Guide](/product/freshwater-aquarium-guide) covers 200+ species profiles and full aquascaping technique chapters — a fraction of the cost of one beginner mistake in a reef tank.
+Before either, nail the fundamentals. Our free [care guides](/care-guides) cover cycling, water parameters, beginner fish and aquascaping, and reading them costs far less than one beginner mistake in a reef tank.
 
 > Advanced setups don't fail from lack of effort. They fail from lack of data.`,
     author: 'Easy Aquatix Team',
@@ -331,7 +331,7 @@ Fall is when many of us start traveling. Set up your maintenance schedule before
 
 ## Make It Stick
 
-A seasonal checklist is only useful if you actually remember to run it. [Aquatic Sentinel](/product/aquatic-sentinel) lets you log every reading, schedule maintenance reminders, and spot a drift while it's still a small fix — so fall never becomes a crisis. New to the hobby? The [Freshwater Aquarium Guide](/product/freshwater-aquarium-guide) has a full troubleshooting section for seasonal changes.`,
+A seasonal checklist is only useful if you actually remember to run it. [Aquatic Sentinel](/product/aquatic-sentinel) lets you log every reading, schedule maintenance reminders, and spot a drift while it's still a small fix — so fall never becomes a crisis. New to the hobby? Our free [care guides](/care-guides) cover the basics.`,
     author: 'Easy Aquatix Team',
     date: '2026-10-07',
     readTime: '6 min read',
@@ -1034,10 +1034,10 @@ The perfect schedule is the one you'll actually follow. A weekly routine you kee
     title: 'Turn Your Aquarium Into a Smart Tank: A Beginner\'s Automation Setup',
     slug: 'turn-your-aquarium-into-a-smart-tank',
     image: '/images/blog/smart-tank-setup.svg',
-    excerpt: 'Smart tanks aren\'t just gimmicks — they\'re how busy hobbyists keep delicate systems stable. Here\'s how to start automating without over-engineering.',
+    excerpt: 'A smart aquarium isn\'t a gimmick — it\'s how busy hobbyists keep delicate systems stable. Here\'s how to start with IoT sensors and automation without over-engineering.',
     content: `"Smart tank" sounds intimidating, but it really just means two things: sensing the important stuff, and automating the boring stuff. Done right, it removes the two biggest failure modes in the hobby — forgotten maintenance and unnoticed parameter drift.
 
-You don't need to build a spaceship. Here's the staged approach that makes sense for real hobbyists.
+You don't need to build a spaceship. Here's the staged approach that makes sense for real hobbyists. (New to the idea? Start with [what a smart aquarium is and which IoT devices you can connect](/smart-aquarium).)
 
 ## Stage 1: Sense (Where You Should Start)
 
@@ -1090,7 +1090,7 @@ Controllers that adjust pH, CO2, or temperature automatically exist, but they're
     date: '2026-09-08',
     readTime: '6 min read',
     category: 'Software & Tools',
-    tags: ['smart tank', 'automation', 'sensors', 'monitoring', 'iot'],
+    tags: ['smart aquarium', 'smart tank', 'automation', 'sensors', 'monitoring', 'iot'],
   },
   {
     id: 18,

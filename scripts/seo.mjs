@@ -1,16 +1,16 @@
 // Build-time SEO generation: sitemap.xml and per-route HTML for crawlers.
 //
-// The app is a client-rendered SPA, so every URL would otherwise serve the same
-// index.html (same <title>, no Open Graph tags). Social crawlers and many bots do not
-// run JavaScript. After `vite build`, scripts/postbuild-seo.mjs uses these helpers to
-// write dist/<route>/index.html for every route with that page's real tags injected,
-// plus a sitemap generated from the same data the app renders.
+// The app is an SPA, so every URL would otherwise serve the same empty index.html (same
+// <title>, no text). Social crawlers and many bots do not run JavaScript. After
+// `vite build`, scripts/postbuild-seo.mjs uses these helpers to write one HTML file per
+// route with that page's real tags and rendered content, plus a sitemap generated from
+// the same data the app renders.
 //
 // Pure functions only (no file I/O) so they can be unit tested.
 
 import { posts } from '../src/data/blog.js'
 import { products } from '../src/data/products.js'
-import { pageMeta, getBlogPostMeta, getProductMeta } from '../src/data/pageMeta.js'
+import { pageMeta, notFoundMeta, getBlogPostMeta, getProductMeta } from '../src/data/pageMeta.js'
 import { buildHeadTags, canonicalUrl } from '../src/lib/seo.js'
 import { organizationLd, websiteLd, breadcrumbLd, softwareApplicationLd } from '../src/lib/structuredData.js'
 
@@ -91,10 +91,16 @@ export function buildSitemap(entries) {
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.join('\n')}\n</urlset>\n`
 }
 
-// Where a route's HTML lives inside dist/ ('/blog/foo' -> 'blog/foo/index.html').
+// Where a route's HTML lives inside dist/ ('/blog/foo' -> 'blog/foo.html').
+// Not 'blog/foo/index.html': Cloudflare Pages serves that at /blog/foo/ and answers
+// /blog/foo, the address in our canonical tags and sitemap, with a redirect.
 export function outputFileFor(path) {
-  return path === '/' ? 'index.html' : `${path.replace(/^\/+|\/+$/g, '')}/index.html`
+  return path === '/' ? 'index.html' : `${path.replace(/^\/+|\/+$/g, '')}.html`
 }
+
+// dist/404.html. When it exists, Cloudflare Pages sends it with a real 404 status for any
+// URL that has no file. Without it, every mistyped URL is a "200 OK" copy of the home page.
+export const NOT_FOUND_ENTRY = { path: '/404', meta: notFoundMeta, jsonLd: [] }
 
 function serializeTag({ tag, attrs }) {
   const attributes = Object.entries(attrs)
@@ -118,8 +124,20 @@ function replaceRequired(html, pattern, replacement, what) {
   return html.replace(pattern, () => replacement)
 }
 
+// Matches the app's mount point, empty or already filled by an earlier run.
+const ROOT = /(?:<!--email_off-->)?<div id="root"[^>]*>(?:<\/div>|[\s\S]*<\/div><!--\/email_off-->)/
+
+// Put a page's rendered content into the mount point. `data-prerendered` tells main.jsx
+// which URL the content belongs to. The email_off comments stop Cloudflare from rewriting
+// email addresses inside it, which would no longer match what React expects to find.
+export function insertBody(html, path, body) {
+  const filled = `<!--email_off--><div id="root" data-prerendered="${escapeHtml(path)}">${body}</div><!--/email_off-->`
+  return replaceRequired(html, ROOT, filled, 'the #root element')
+}
+
 // Take the built index.html and return the HTML for one route. Safe to run repeatedly.
-export function renderPage(template, entry) {
+// `body` is the page's content as HTML (src/entry-server.jsx); leave it out for tags only.
+export function renderPage(template, entry, body) {
   const { title, tags } = buildHeadTags({ ...entry.meta, path: entry.path })
   const description = tags.find((tag) => tag.attrs.name === 'description')
   const rest = tags.filter((tag) => tag !== description)
@@ -140,5 +158,6 @@ export function renderPage(template, entry) {
     .map((line) => `    ${line}`)
     .join('\n')
 
-  return replaceRequired(html, /[ \t]*<\/head>/, `${injected}\n  </head>`, '</head>')
+  html = replaceRequired(html, /[ \t]*<\/head>/, `${injected}\n  </head>`, '</head>')
+  return body === undefined ? html : insertBody(html, entry.path, body)
 }

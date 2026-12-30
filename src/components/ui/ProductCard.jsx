@@ -17,6 +17,7 @@ export default function ProductCard({ product }) {
     price,
     originalPrice,
     image,
+    imageAlt,
     badge,
   } = product
 
@@ -27,7 +28,7 @@ export default function ProductCard({ product }) {
         {image ? (
           <img
             src={image}
-            alt={name}
+            alt={imageAlt ?? name}
             className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
           />
         ) : (

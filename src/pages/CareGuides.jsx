@@ -10,7 +10,7 @@ export default function CareGuides() {
       {/* Header */}
       <section className="bg-gradient-to-br from-[#0a1628] via-[#0e2a4a] to-[#0f3a5a] text-white py-16">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          <h1 className="text-4xl sm:text-5xl font-bold tracking-tight">Care Guides</h1>
+          <h1 className="text-4xl sm:text-5xl font-bold tracking-tight">Aquarium Care Guides</h1>
           <p className="mt-4 text-lg text-primary-100 max-w-2xl mx-auto">
             Comprehensive guides for every level of aquarium enthusiast
           </p>

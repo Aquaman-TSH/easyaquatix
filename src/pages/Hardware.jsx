@@ -45,7 +45,7 @@ export default function Hardware() {
       {/* Header */}
       <section className="bg-gradient-to-br from-[#0a1628] via-[#0e2a4a] to-[#0f3a5a] text-white py-16">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          <h1 className="text-4xl sm:text-5xl font-bold tracking-tight">Recommended Hardware</h1>
+          <h1 className="text-4xl sm:text-5xl font-bold tracking-tight">Recommended Aquarium Hardware</h1>
           <p className="mt-4 text-lg text-primary-100 max-w-2xl mx-auto">
             The inexpensive gear we actually recommend for beginners — everything here costs less than you think
           </p>
@@ -64,6 +64,10 @@ export default function Hardware() {
             Want the reasoning behind each one? Read{' '}
             <Link to="/blog/inexpensive-aquarium-hardware-beginners" className="text-primary-600 font-medium underline underline-offset-2 hover:text-primary-700">
               Inexpensive Aquarium Hardware Every Beginner Should Own
+            </Link>
+            . Ready for smart plugs and sensors? See{' '}
+            <Link to="/smart-aquarium" className="text-primary-600 font-medium underline underline-offset-2 hover:text-primary-700">
+              our smart aquarium guide
             </Link>
             .
           </p>

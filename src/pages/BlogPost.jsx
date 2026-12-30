@@ -5,6 +5,8 @@ import BlogCard from '../components/ui/BlogCard'
 import NewsletterCTA from '../components/ui/NewsletterCTA'
 import { usePageMeta } from '../hooks/usePageMeta'
 import { getBlogPostMeta, postNotFoundMeta } from '../data/pageMeta'
+import { canonicalUrl } from '../lib/seo'
+import { blogPostingLd } from '../lib/structuredData'
 import { createSlugger, extractHeadings, splitWidgets } from '../lib/blogContent'
 import { blogWidgets } from '../components/blog'
 
@@ -231,29 +233,17 @@ export default function BlogPost() {
       year: 'numeric',
       month: 'long',
       day: 'numeric',
+      timeZone: 'UTC', // post dates have no time; local time shows the day before in the US
     })
   }
 
-  const shareUrl = typeof window !== 'undefined' ? window.location.href : ''
+  const shareUrl = canonicalUrl(`/blog/${slug}`)
   const encodedUrl = encodeURIComponent(shareUrl)
   const encodedTitle = encodeURIComponent(post ? post.title : '')
 
   usePageMeta(post ? getBlogPostMeta(post) : postNotFoundMeta)
 
-  const jsonLd = post
-    ? {
-        '@context': 'https://schema.org',
-        '@type': 'BlogPosting',
-        headline: post.title,
-        description: post.excerpt,
-        image: post.image
-          ? (typeof window !== 'undefined' ? window.location.origin : '') + post.image
-          : undefined,
-        datePublished: post.date,
-        author: { '@type': 'Organization', name: 'Easy Aquatix' },
-        publisher: { '@type': 'Organization', name: 'Easy Aquatix' },
-      }
-    : null
+  const jsonLd = post ? blogPostingLd(post) : null
 
   const handleCopyLink = async () => {
     try {

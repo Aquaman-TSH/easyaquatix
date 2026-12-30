@@ -10,36 +10,40 @@ import { ogCardSlugs } from './ogCards.js'
 // (scripts/seo.test.mjs fails if one is missing).
 export const pageMeta = {
   '/': {
-    title: 'Easy Aquatix - Smart Aquarium Solutions',
-    description: 'Easy Aquatix helps aquarists monitor water parameters, track maintenance, and keep aquatic environments thriving with intelligent software and expert guides.',
+    title: 'Smart Aquarium Software & IoT Monitoring | Easy Aquatix',
+    description: 'Free smart aquarium software and fishkeeping guides. Track water quality, connect IoT plugs, lights and sensors, and get alerts before your fish are in trouble.',
   },
   '/shop': {
-    title: 'Shop | Easy Aquatix',
-    description: 'Explore Easy Aquatix software tools and guides to build and maintain the perfect aquarium.',
+    title: 'Aquarium Software & Apps | Easy Aquatix',
+    description: 'Shop aquarium software from Easy Aquatix, including Aquatic Sentinel, the smart aquarium app for monitoring water, equipment and maintenance. Free in beta.',
   },
   '/blog': {
-    title: 'Blog & Resources | Easy Aquatix',
-    description: 'Tips, guides, and insights to help you become a better aquarist — water quality, maintenance, smart automation, and more.',
+    title: 'Aquarium Blog: Fishkeeping & Smart Tank Guides | Easy Aquatix',
+    description: 'Fishkeeping tips and guides for every level: water quality, cycling, maintenance, aquascaping, smart aquarium automation and more.',
   },
   '/care-guides': {
-    title: 'Care Guides | Easy Aquatix',
-    description: 'Comprehensive aquarium care guides for every level — cycling, water quality, maintenance, and advanced topics.',
+    title: 'Aquarium Care Guides for Every Level | Easy Aquatix',
+    description: 'Step-by-step aquarium care guides: cycling a new fish tank, water quality, maintenance, beginner fish, shrimp, reef and planted tanks.',
+  },
+  '/smart-aquarium': {
+    title: 'What Is a Smart Aquarium? IoT Fish Tank Guide | Easy Aquatix',
+    description: 'What a smart aquarium is, how IoT sensors, smart plugs and monitoring software work together on a fish tank, what to connect, and how to start on a budget.',
   },
   '/tools': {
-    title: 'Aquarium Tools | Easy Aquatix',
-    description: 'Free aquarium calculators for water changes, medication dosing, parameter ranges, tank volume, stocking checks, and nitrogen-cycle staging.',
+    title: 'Free Aquarium Calculators & Tools | Easy Aquatix',
+    description: 'Free aquarium calculators for tank volume, water changes, medication dosing, parameter ranges, stocking checks and nitrogen-cycle staging.',
   },
   '/hardware': {
-    title: 'Recommended Hardware | Easy Aquatix',
-    description: 'The inexpensive aquarium hardware we actually recommend for beginners — digital thermometer, temperature monitor with alarm, submersible heater, and gravel vacuum.',
+    title: 'Recommended Aquarium Hardware | Easy Aquatix',
+    description: 'The inexpensive aquarium hardware we recommend for beginners: digital thermometer, temperature monitor with alarm, submersible heater and gravel vacuum.',
   },
   '/humor': {
     title: 'Humor | Easy Aquatix',
     description: 'Fishkeeping with a smile — comics, stories, and lighthearted takes on the aquarium hobby.',
   },
   '/downloads': {
-    title: 'Download Aquatic Sentinel for Windows, Macintosh, Linux & Android | Easy Aquatix',
-    description: 'Download the latest Easy Aquatix software and resources, including Aquatic Sentinel for Windows 10/11, Macintosh (macOS 13+), Linux, and Android, plus the free NetDiagnose network diagnostic tool for Windows 10/11.',
+    title: 'Download Aquatic Sentinel, Free Aquarium Software | Easy Aquatix',
+    description: 'Download free smart aquarium software for Windows 10/11, Macintosh (macOS 13+), Linux and Android. Also here: NetDiagnose, a free network diagnostic tool.',
   },
   '/changelog': {
     title: 'Aquatic Sentinel Changelog and Release Notes | Easy Aquatix',
@@ -50,12 +54,12 @@ export const pageMeta = {
     description: 'Find answers, get help, and learn how to make the most of Easy Aquatix products. Contact support within 24 hours.',
   },
   '/faq': {
-    title: 'FAQ | Easy Aquatix',
-    description: 'Answers to common questions about Easy Aquatix and Aquatic Sentinel — getting started, pricing, platforms, smart device support, and support options.',
+    title: 'Smart Aquarium & App FAQ | Easy Aquatix',
+    description: 'Answers about Aquatic Sentinel and smart aquariums: getting started, pricing, platforms, IoT devices, Home Assistant, remote access and support.',
   },
   '/about': {
-    title: 'About Us | Easy Aquatix',
-    description: 'Easy Aquatix combines smart technology with expert knowledge to help aquarists maintain healthy, beautiful aquariums.',
+    title: 'About Easy Aquatix, Makers of Aquatic Sentinel',
+    description: 'Easy Aquatix makes smart aquarium software and guides that help fishkeepers monitor their water and keep healthy, beautiful tanks.',
   },
   '/contact': {
     title: 'Contact Us | Easy Aquatix',
@@ -110,7 +114,7 @@ export function getBlogPostMeta(post) {
 
 export function getProductMeta(product) {
   return {
-    title: `${product.name} | ${SITE_NAME}`,
+    title: `${product.metaTitle ?? product.name} | ${SITE_NAME}`,
     description: product.shortDescription,
     path: `/product/${product.slug}`,
     image: product.image,

@@ -31,6 +31,7 @@ aquasentinel-web/
 └── src/
     ├── main.jsx                # React entry
     ├── App.jsx                 # CartProvider + BrowserRouter + layout
+    ├── entry-server.jsx        # Build-time rendering of each page (SEO)
     ├── routes.jsx              # All routes (Home, Shop, Blog, About, Contact, Cart)
     ├── index.css               # Tailwind import
     ├── pages/                  # Home, Shop, ProductDetail, Blog, BlogPost, About,
@@ -49,7 +50,7 @@ aquasentinel-web/
 | Command | What it does | URL |
 |---|---|---|
 | `npm run dev` | Vite dev server | http://localhost:4105 |
-| `npm run build` | Production build to `dist/` | — |
+| `npm run build` | Production build to `dist/`, then prerenders every page (see 5) | — |
 | `npm run deploy` | `vite build` + `wrangler pages deploy dist` | production URL |
 
 The frontend port is **fixed**: 4105 (`strictPort: true` in `vite.config.js` — if 4105 is busy, Vite fails loudly rather than jumping to another port). Never change it to 3001/3005 — those belong to the Marketing Manager app.
@@ -59,6 +60,8 @@ The frontend port is **fixed**: 4105 (`strictPort: true` in `vite.config.js` —
 - **Routing**: `App.jsx` wraps everything in `CartProvider` + `BrowserRouter`. `routes.jsx` maps paths to page components.
 - **Products**: `src/data/products.js` is the single source of truth. `ProductDetail` renders `/product/:slug` by looking up `getProductBySlug(slug)`. To add/change products or prices, edit this file.
 - **Blog**: `src/data/blog.js` holds posts with frontmatter-like fields; `Blog` lists them, `BlogPost` renders `/blog/:slug`.
+- **SEO**: `src/data/pageMeta.js` is the source of truth for titles, descriptions and indexing. `npm run build` also bundles `src/entry-server.jsx` and runs `scripts/postbuild-seo.mjs`, which writes one HTML file per route (`dist/blog.html`, not `dist/blog/index.html`, so Cloudflare Pages does not redirect canonical URLs), `404.html` and `sitemap.xml`. Every new route needs a `pageMeta` entry, or it is a 404 in production.
+- **Prerendering**: pages are rendered in Node at build time and hydrated in the browser. Do not read `window`, `navigator`, the clock or `Math.random()` while rendering; use an effect.
 - **Cart**: `CartContext.jsx` provides `useCart()` (add/remove/update/clear). Product cards add items to the cart; `Cart` page shows checkout flow (Lemon Squeezy handles payment).
 
 ## 6. Code conventions

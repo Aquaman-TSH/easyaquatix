@@ -3,8 +3,9 @@ import { useInView } from '../../hooks/useInView'
 
 // Counts up once to `end` and stops there. The number on screen is always the
 // number that was passed in: no random start, no ticking past it, no reset.
+// It starts out showing `end`, so the prerendered HTML carries the real number, not 0.
 export default function AnimatedCounter({ end, suffix = '', prefix = '', duration = 2000, className = '' }) {
-  const [count, setCount] = useState(0)
+  const [count, setCount] = useState(end)
   const [ref, isVisible] = useInView()
 
   useEffect(() => {

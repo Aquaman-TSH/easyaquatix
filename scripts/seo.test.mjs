@@ -8,7 +8,9 @@ import { products } from '../src/data/products.js'
 import { pageMeta } from '../src/data/pageMeta.js'
 import { ogCardSlugs } from '../src/data/ogCards.js'
 import { DEFAULT_OG_IMAGE, SITE_URL, buildHeadTags, canonicalUrl, resolveOgImage } from '../src/lib/seo.js'
-import { buildSitemap, escapeHtml, getRouteEntries, outputFileFor, renderPage } from './seo.mjs'
+import { blogPostingLd, productLd } from '../src/lib/structuredData.js'
+import { smartAquariumFaqs } from '../src/data/smartAquarium.js'
+import { NOT_FOUND_ENTRY, buildSitemap, escapeHtml, getRouteEntries, outputFileFor, renderPage } from './seo.mjs'
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const template = readFileSync(path.join(root, 'index.html'), 'utf8')
@@ -86,8 +88,8 @@ test('sitemap lists every post and product once, and excludes noindex pages', ()
   for (const product of products) assert.ok(locs.includes(`${SITE_URL}/product/${product.slug}`), product.slug)
   assert.ok(!locs.includes(`${SITE_URL}/cart`), 'cart is noindex')
   assert.ok(locs.includes(`${SITE_URL}/tools`) && locs.includes(`${SITE_URL}/downloads`))
-  // 15 indexable static pages + posts + products
-  assert.equal(locs.length, 15 + posts.length + products.length)
+  // 16 indexable static pages + posts + products
+  assert.equal(locs.length, 16 + posts.length + products.length)
   // the product slugs the old hand-written sitemap listed do not exist
   assert.ok(!locs.some((loc) => loc.includes('aquatic-sentinel-pro')))
 })
@@ -109,10 +111,64 @@ test('posts with a generated card use it; others fall back to a raster image or 
   }
 })
 
-test('outputFileFor maps routes to files inside dist', () => {
+test('outputFileFor maps routes to files that Cloudflare Pages serves without a redirect', () => {
+  // blog/index.html would be served at /blog/, so the canonical URL /blog would redirect.
   assert.equal(outputFileFor('/'), 'index.html')
-  assert.equal(outputFileFor('/blog'), 'blog/index.html')
-  assert.equal(outputFileFor('/blog/some-post'), 'blog/some-post/index.html')
+  assert.equal(outputFileFor('/blog'), 'blog.html')
+  assert.equal(outputFileFor('/blog/some-post'), 'blog/some-post.html')
+  assert.equal(outputFileFor(NOT_FOUND_ENTRY.path), '404.html')
+})
+
+test('renderPage puts the page content in #root, marks its URL, and stays idempotent', () => {
+  const entry = getRouteEntries().find((e) => e.path === '/tools')
+  const body = '<div><h1>Tools</h1><p>Costs $1 &amp; $& up</p></div>'
+  const html = renderPage(template, entry, body)
+  assert.ok(html.includes(`<!--email_off--><div id="root" data-prerendered="/tools">${body}</div><!--/email_off-->`))
+  assert.equal(count(html, 'id="root"'), 1)
+  assert.ok(html.includes('src="/src/main.jsx"'), 'the app script after #root survives')
+  assert.equal(renderPage(html, entry, body), html)
+})
+
+test('the 404 page is noindex, has no canonical, and is not in the sitemap', () => {
+  const html = renderPage(template, NOT_FOUND_ENTRY)
+  assert.ok(html.includes('content="noindex, follow"'))
+  assert.equal(count(html, 'rel="canonical"'), 0)
+  assert.ok(!buildSitemap(getRouteEntries()).includes('/404'))
+})
+
+test('static page titles and descriptions fit in a search result', () => {
+  for (const [p, meta] of Object.entries(pageMeta)) {
+    assert.ok(meta.title.length <= 65, `${p}: title is ${meta.title.length} characters`)
+    assert.ok(meta.description.length <= 165, `${p}: description is ${meta.description.length} characters`)
+  }
+})
+
+test('the pages that should rank for smart aquarium and IoT searches say so', () => {
+  const text = (p) => `${pageMeta[p].title} ${pageMeta[p].description}`
+  for (const p of ['/', '/smart-aquarium', '/faq']) {
+    assert.match(text(p), /smart aquarium/i, p)
+    assert.match(text(p), /\bIoT\b/, p)
+  }
+  assert.match(text('/downloads'), /aquarium software/i)
+  assert.ok(smartAquariumFaqs.every((faq) => faq.question.endsWith('?') && faq.answer.length > 40))
+})
+
+test('links between pages inside blog posts lead to a page that exists', () => {
+  const paths = new Set(getRouteEntries().map((entry) => entry.path))
+  for (const post of posts) {
+    for (const [, target] of post.content.matchAll(/\]\((\/[^)\s#?]*)/g)) {
+      if (/\.\w+$/.test(target)) continue // images and downloads
+      assert.ok(paths.has(target), `${post.slug} links to ${target}`)
+    }
+  }
+})
+
+test('post and product structured data use absolute URLs and raster images', () => {
+  for (const data of [...posts.map(blogPostingLd), ...products.map(productLd)]) {
+    assert.ok(data.image.startsWith(`${SITE_URL}/`), data.image)
+    assert.doesNotMatch(data.image, /\.svg$/)
+    assert.ok(data.url.startsWith(`${SITE_URL}/`), data.url)
+  }
 })
 
 test('renderPage escapes text, keeps "$" literal, and cannot be broken out of', () => {
