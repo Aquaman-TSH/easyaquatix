@@ -176,8 +176,8 @@ export default function CareGuides() {
                   to="/blog/why-cloud-sync-api-telemetry-matter"
                   className="block bg-white rounded-xl border border-gray-100 shadow-sm p-6 hover:shadow-md hover:border-teal-200 transition-all"
                 >
-                  <h3 className="font-semibold text-gray-900 mb-2 hover:text-teal-600">Why Cloud Sync and API Telemetry Matter</h3>
-                  <p className="text-sm text-gray-500">When you're managing delicate systems, local-only logs are a disaster waiting to happen.</p>
+                  <h3 className="font-semibold text-gray-900 mb-2 hover:text-teal-600">How to Protect Your Aquarium Data</h3>
+                  <p className="text-sm text-gray-500">Back up your aquarium log, check your tank from your phone, and let your equipment keep the records.</p>
                 </Link>
                 <Link
                   to="/blog/turn-your-aquarium-into-a-smart-tank"
