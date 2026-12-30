@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom'
+import HelpDesk from '../components/support/HelpDesk'
 import NewsletterCTA from '../components/ui/NewsletterCTA'
 import { usePageMeta } from '../hooks/usePageMeta'
 import { pageMeta } from '../data/pageMeta'
@@ -14,15 +15,22 @@ export default function Support() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
           <h1 className="text-4xl sm:text-5xl font-bold tracking-tight">Support Center</h1>
           <p className="mt-4 text-lg text-primary-100 max-w-2xl mx-auto">
-            Find answers, get help, and learn how to make the most of Easy Aquatix products
+            Pick your product, tell us what is going wrong, and get help right here
           </p>
         </div>
       </section>
 
-      {/* Support Options */}
-      <section className="py-20">
+      {/* Product picker and assistant */}
+      <section className="py-16">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <h2 className="text-2xl font-bold text-gray-900 text-center mb-12">How can we help?</h2>
+          <HelpDesk />
+        </div>
+      </section>
+
+      {/* Support Options */}
+      <section className="pb-20">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <h2 className="text-2xl font-bold text-gray-900 text-center mb-12">Other ways to get help</h2>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
             {/* Contact */}
             <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-8 text-center">
@@ -33,7 +41,7 @@ export default function Support() {
               </div>
               <h3 className="text-lg font-semibold text-gray-900 mb-3">Contact Support</h3>
               <p className="text-gray-500 text-sm mb-5">
-                Have a specific question? Reach out to our support team and we'll get back to you fast.
+                Have a question that isn't about a problem with a product? Write to us.
               </p>
               <Link
                 to="/contact"
@@ -141,10 +149,7 @@ export default function Support() {
       </section>
 
       {/* Newsletter */}
-      <NewsletterCTA
-        title="Need More Help?"
-        subtitle="Reach out directly and our support team will get back to you within 24 hours."
-      />
+      <NewsletterCTA />
     </div>
   )
 }

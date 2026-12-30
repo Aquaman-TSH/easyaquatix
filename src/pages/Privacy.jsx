@@ -15,26 +15,30 @@ export default function Privacy() {
     },
     {
       title: '3. Sharing of Information',
-      body: 'We share information only with trusted service providers who help us operate this website and deliver our products. These include Lemon Squeezy (order processing), Formspree (contact form delivery), Buttondown (newsletter delivery), and Cloudflare (website hosting). These providers are permitted to use your information only to provide services on our behalf.',
+      body: 'We share information only with trusted service providers who help us operate this website and deliver our products. These include Lemon Squeezy (order processing), Formspree (contact form delivery), Buttondown (newsletter delivery), Anthropic (the AI model behind our support assistant), and Cloudflare (website hosting and protection against bots). These providers are permitted to use your information only to provide services on our behalf.',
     },
     {
-      title: '4. Cookies and Analytics',
+      title: '4. The AI Support Assistant',
+      body: 'When you chat with the assistant on our Support page, your messages and the version and device details you enter are sent to Anthropic, which runs the AI model that writes the replies. Anthropic keeps them for up to 30 days, or longer where its policies or the law require it, for example to investigate misuse. We do not store your chat on our servers: it stays in your browser until you close the page. If you choose to send your problem to a person, the form shows what will be sent, including the chat unless you untick it, and it reaches us by email through Formspree. To prevent misuse, Cloudflare checks that you are a person, and we keep a daily count of chats and messages under a scrambled code made from your network address. We do not store the address itself, and the code is deleted within a few days. Please do not enter passwords, keys or other sensitive information.',
+    },
+    {
+      title: '5. Cookies and Analytics',
       body: 'Our website may use cookies and similar technologies to understand how visitors use the site and to keep the site functioning properly. We do not use cookies to sell advertising, and we do not track you across other websites.',
     },
     {
-      title: '5. Data Security and Retention',
+      title: '6. Data Security and Retention',
       body: 'We take reasonable measures to protect your information from unauthorized access, alteration, disclosure, or destruction. We retain your information only as long as necessary to provide our services, comply with legal obligations, and resolve disputes.',
     },
     {
-      title: '6. Your Rights and Choices',
+      title: '7. Your Rights and Choices',
       body: 'You may request access to, correction of, or deletion of the personal information we hold about you. You may also unsubscribe from our newsletter at any time by clicking the unsubscribe link in any email we send. To exercise any of these rights, contact us at support@easyaquatix.com.',
     },
     {
-      title: "7. Children's Privacy",
+      title: "8. Children's Privacy",
       body: "Our website and products are not directed to children under the age of 13, and we do not knowingly collect personal information from children. If you believe a child has provided us with personal information, please contact us and we will delete it.",
     },
     {
-      title: '8. Changes to This Policy',
+      title: '9. Changes to This Policy',
       body: 'We may update this Privacy Policy from time to time. We will post any changes on this page with a revised "Last Updated" date. We encourage you to review this page periodically.',
     },
   ]
@@ -44,7 +48,7 @@ export default function Privacy() {
       <section className="bg-gradient-to-br from-[#0a1628] via-[#0e2a4a] to-[#0f3a5a] text-white py-16">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
           <h1 className="text-4xl sm:text-5xl font-bold tracking-tight">Privacy Policy</h1>
-          <p className="mt-4 text-lg text-primary-100">Last Updated: August 12, 2026</p>
+          <p className="mt-4 text-lg text-primary-100">Last Updated: December 30, 2026</p>
         </div>
       </section>
 

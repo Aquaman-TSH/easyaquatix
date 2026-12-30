@@ -51,7 +51,7 @@ export const pageMeta = {
   },
   '/support': {
     title: 'Support Center | Easy Aquatix',
-    description: 'Find answers, get help, and learn how to make the most of Easy Aquatix products. Contact support within 24 hours.',
+    description: 'Get help with Aquatic Sentinel and other Easy Aquatix products. Pick your product, describe the problem, and send it to a person if it needs one.',
   },
   '/faq': {
     title: 'Smart Aquarium & App FAQ | Easy Aquatix',
@@ -63,7 +63,7 @@ export const pageMeta = {
   },
   '/contact': {
     title: 'Contact Us | Easy Aquatix',
-    description: 'Have a question, feedback, or need support? Contact the Easy Aquatix team — we respond within 24 hours.',
+    description: 'Have a question, feedback, or need support? Write to Easy Aquatix.',
   },
   '/privacy': {
     title: 'Privacy Policy | Easy Aquatix',
