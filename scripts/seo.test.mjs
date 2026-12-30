@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { existsSync, readFileSync } from 'node:fs'
+import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import path from 'node:path'
 import { posts } from '../src/data/blog.js'
@@ -98,6 +98,13 @@ test('every share image a page points at exists in public/', () => {
   for (const { path: p, meta } of getRouteEntries()) {
     const image = resolveOgImage(meta.image)
     assert.ok(existsSync(path.join(root, 'public', image)), `${p}: missing public${image}`)
+  }
+})
+
+test('SVG artwork has no bare "&", which would stop browsers from showing it', () => {
+  const dir = path.join(root, 'public/images/blog')
+  for (const file of readdirSync(dir).filter((name) => name.endsWith('.svg'))) {
+    assert.doesNotMatch(readFileSync(path.join(dir, file), 'utf8'), /&(?!(amp|lt|gt|quot|apos|#\d+|#x[\da-f]+);)/i, file)
   }
 })
 
