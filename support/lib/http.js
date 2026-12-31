@@ -5,10 +5,17 @@ import { Limits } from './limits.js'
 import { DEFAULT_MODEL, models } from './models.js'
 
 export const LIMITS = {
-  questionChars: 4000,
-  messagesPerChat: 15,
-  chatHours: 6,
-  bodyBytes: 200_000,
+  // The page allows 4,000 and may add which label stands for which name.
+  questionChars: 5000,
+  // Going through a check one step at a time takes many short messages.
+  messagesPerChat: 30,
+  // Long enough to see whether tonight's schedule works.
+  chatHours: 24,
+  // What the assistant reads again with every message, so this limits what a chat can cost.
+  chatChars: 90_000,
+  filesPerChat: 3,
+  fileChars: 14_000,
+  bodyBytes: 500_000,
 }
 
 const DEFAULT_MONTHLY_CAP_USD = 20

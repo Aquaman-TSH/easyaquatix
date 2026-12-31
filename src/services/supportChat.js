@@ -2,9 +2,11 @@
 // person through the same form service as the Contact page.
 
 import { plainAnswer } from './supportAnswer.js'
+import { restoreNames } from './supportLog.js'
 
 const FORM_URL = 'https://formspree.io/f/mljrngpr'
-const MAX_TRANSCRIPT_CHARS = 8000
+const MAX_TRANSCRIPT_CHARS = 12000
+const MAX_EXTRACT_CHARS = 8000
 
 export class SupportChatError extends Error {
   constructor(code) {
@@ -23,6 +25,7 @@ export const problems = {
   chat_ended: { text: 'This chat has expired. You can send it to us below, or start a new chat.', person: true },
   declined: { text: 'The assistant could not answer that one. Try putting it another way, or send it to us below.', person: true },
   too_long: { text: 'That message is too long. Please shorten it and try again.' },
+  too_many_files: { text: 'This chat already has three files. Please describe the rest, or send it to us below.', person: true },
   busy: { text: 'The assistant is busy. Please try again in a minute.' },
   failed: { text: 'Something went wrong and no answer came back. Please try again.' },
 }
@@ -48,8 +51,8 @@ export async function getSupportStatus() {
 }
 
 /** Starts a chat and returns the signed string that stands for it. */
-export async function startChat({ product, version, platform, check }) {
-  const response = await post('/api/support/start', { product, version, platform, check })
+export async function startChat({ product, version, platform, writingFrom, check }) {
+  const response = await post('/api/support/start', { product, version, platform, writingFrom, check })
   if (!response.ok) throw await readError(response)
   return (await response.json()).chat
 }
@@ -70,9 +73,9 @@ export function createLineReader(onLine) {
   }
 }
 
-/** Sends one message. `onReading` gets the titles of the guide sections being read. */
-export async function sendMessage({ chat, text, onReading }) {
-  const response = await post('/api/support/message', { chat, text })
+/** Sends one message. `file` is the extract of a file: { kind, text }. `onReading` gets the titles of what is being read. */
+export async function sendMessage({ chat, text, file, onReading }) {
+  const response = await post('/api/support/message', { chat, text, file })
   if (!response.ok || !response.body) throw await readError(response)
   let result = null
   const lines = createLineReader((line) => {
@@ -100,27 +103,69 @@ export function newReference(prefix) {
   return `${prefix}-${[...bytes].map((byte) => CODE_LETTERS[byte % CODE_LETTERS.length]).join('')}`
 }
 
-/** The email that a case becomes. */
-export function buildCase({ product, reference, form, messages }) {
+/** The email that a case becomes. `file` is the last extract that was added, `names` what its labels mean. */
+export function buildCase({ product, reference, form, messages, file, names = {} }) {
   const line = (label, value) => (value.trim() ? `${label}: ${value.trim()}\n` : '')
+  const part = (title, value) => (value?.trim() ? `\n${title}:\n${value.trim()}\n` : '')
   let transcript = messages
-    .map((m) => `${m.from === 'visitor' ? 'Visitor' : 'Assistant'}: ${m.from === 'visitor' ? m.text : plainAnswer(m.text)}`)
+    .map((m) => `${m.from === 'visitor' ? 'Visitor' : 'Assistant'}: ${restoreNames(m.from === 'visitor' ? m.text : plainAnswer(m.text), names)}`)
     .join('\n\n')
   if (transcript.length > MAX_TRANSCRIPT_CHARS) {
     transcript = `[earlier messages left out]\n${transcript.slice(-MAX_TRANSCRIPT_CHARS)}`
   }
+  const extract = file ? file.text.slice(0, MAX_EXTRACT_CHARS) : ''
+  const key = Object.entries(names).filter(([made]) => !made.startsWith('net-') && extract.includes(made))
   return {
     email: form.email.trim(),
     subject: `[Support ${reference}] ${product.name}: ${form.title.trim()}`,
     message:
       `Reference: ${reference}\nProduct: ${product.name}\n${line('Version', form.version)}${line('Running on', form.platform)}` +
-      `\nWhat happens:\n${form.problem.trim()}\n` +
-      (form.tried.trim() ? `\nAlready tried:\n${form.tried.trim()}\n` : '') +
-      (transcript ? `\nChat with the assistant:\n\n${transcript}\n` : ''),
+      part('What happens', form.problem) +
+      part('Already tried', form.tried) +
+      part('What the assistant found', form.findings) +
+      part('Chat with the assistant', transcript) +
+      part(`Extract of their ${file?.kind === 'report' ? 'support report' : 'file'}`, extract) +
+      part('Names in the extract', key.map(([made, name]) => `${made} = ${name}`).join('\n')),
   }
 }
 
 export async function sendCase(mail) {
   const response = await post(FORM_URL, mail)
   if (!response.ok) throw new SupportChatError('failed')
+}
+
+// The chat is kept in this browser for a day, because fixing something often means restarting
+// the computer. Nothing here is on our server.
+const SAVED = 'support-chat'
+const KEEP_MS = 24 * 60 * 60 * 1000
+
+/** The chat of the last 24 hours in this browser, or null. */
+export function loadChat(storage = globalThis.localStorage) {
+  try {
+    const saved = JSON.parse(storage.getItem(SAVED))
+    if (saved?.v === 1 && saved.messages?.length && Date.now() - saved.startedAt < KEEP_MS) return saved
+    storage.removeItem(SAVED)
+  } catch {
+    // Storage can be switched off or full. The chat then lasts as long as the page.
+  }
+  return null
+}
+
+export function saveChat(chat, storage = globalThis.localStorage) {
+  try {
+    if (chat) storage.setItem(SAVED, JSON.stringify({ v: 1, ...chat }))
+    else storage.removeItem(SAVED)
+  } catch {
+    // See loadChat.
+  }
+}
+
+/** The kind of device the page is open on, as the server knows it. */
+export function writingFrom(nav = globalThis.navigator) {
+  const agent = nav?.userAgent ?? ''
+  if (/iPhone|iPad|iPod/.test(agent) || (/Macintosh/.test(agent) && nav.maxTouchPoints > 1)) return 'iPhone or iPad'
+  if (/Android/.test(agent)) return 'Android'
+  if (/Windows/.test(agent)) return 'Windows'
+  if (/Macintosh/.test(agent)) return 'Macintosh'
+  return /Linux|X11/.test(agent) ? 'Linux' : ''
 }

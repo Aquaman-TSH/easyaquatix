@@ -2,13 +2,13 @@ import { useEffect, useRef, useState } from 'react'
 import { buildCase, newReference, sendCase } from '../../services/supportChat'
 import { fieldClass, labelClass, primaryButton, quietButton } from './fields'
 
-const FIELDS = ['email', 'title', 'problem', 'tried', 'version', 'platform']
+const FIELDS = ['email', 'title', 'problem', 'tried', 'findings', 'version', 'platform']
 
 /**
  * Sends a problem to a person. The assistant can fill it in (`draft`), but only the visitor
  * can send it, and they see everything that goes with it.
  */
-export default function CaseForm({ product, draft, messages = [], onCancel }) {
+export default function CaseForm({ product, draft, messages = [], file, names, onCancel }) {
   const [form, setForm] = useState(() => Object.fromEntries(FIELDS.map((name) => [name, draft?.[name] ?? ''])))
   const [includeChat, setIncludeChat] = useState(true)
   const [status, setStatus] = useState('idle') // 'idle' | 'sending' | 'sent' | 'error'
@@ -31,7 +31,7 @@ export default function CaseForm({ product, draft, messages = [], onCancel }) {
     const code = reference || newReference(product.casePrefix)
     setReference(code)
     try {
-      await sendCase(buildCase({ product, reference: code, form, messages: includeChat ? messages : [] }))
+      await sendCase(buildCase({ product, reference: code, form, names, ...(includeChat ? { messages, file } : { messages: [] }) }))
       setStatus('sent')
     } catch {
       setStatus('error')
@@ -71,6 +71,12 @@ export default function CaseForm({ product, draft, messages = [], onCancel }) {
         <label htmlFor="case-tried" className={labelClass}>What have you tried? <span className="font-normal text-gray-500">(optional)</span></label>
         <textarea id="case-tried" name="tried" value={form.tried} onChange={change} rows={3} maxLength={5000} className={fieldClass} />
       </div>
+      {draft?.findings && (
+        <div>
+          <label htmlFor="case-findings" className={labelClass}>What the assistant found <span className="font-normal text-gray-500">(helps us start where it stopped)</span></label>
+          <textarea id="case-findings" name="findings" value={form.findings} onChange={change} rows={4} maxLength={5000} className={fieldClass} />
+        </div>
+      )}
       <div className="grid sm:grid-cols-2 gap-5">
         <div>
           <label htmlFor="case-version" className={labelClass}>Version <span className="font-normal text-gray-500">(optional)</span></label>
@@ -92,7 +98,7 @@ export default function CaseForm({ product, draft, messages = [], onCancel }) {
       {messages.length > 0 && (
         <label className="flex items-start gap-3 text-sm text-gray-700">
           <input type="checkbox" checked={includeChat} onChange={(e) => setIncludeChat(e.target.checked)} className="mt-0.5 h-4 w-4 accent-primary-600" />
-          Include this chat, so you don't have to explain it again
+          {file ? 'Include this chat and the extract of your file, with the names of your devices' : "Include this chat, so you don't have to explain it again"}
         </label>
       )}
 

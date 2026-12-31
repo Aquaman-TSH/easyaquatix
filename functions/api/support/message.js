@@ -11,6 +11,20 @@ function errorCode(error) {
   return 'failed'
 }
 
+const FILE_KINDS = ['log', 'report', 'text']
+
+/** The extract of a file that the visitor added, null without one, or a Response if it is not right. */
+function readFile(file, turns) {
+  if (file === undefined || file === null) return null
+  if (!FILE_KINDS.includes(file.kind) || typeof file.text !== 'string' || !file.text.trim()) return fail('bad_request', 400)
+  if (file.text.length > LIMITS.fileChars) return fail('too_long', 413)
+  if (turns.filter((turn) => turn.file).length >= LIMITS.filesPerChat) return fail('too_many_files', 429)
+  return { kind: file.kind, text: file.text }
+}
+
+const sizeOf = (turns) =>
+  turns.reduce((sum, turn) => sum + turn.question.length + turn.answer.length + (turn.file?.text.length ?? 0), 0)
+
 /**
  * Answers one message. The reply is a stream of JSON lines, because reading the guide and
  * thinking takes a while: any number of {"reading": [...]}, then one {"reply": ...} or
@@ -29,7 +43,9 @@ export async function onRequestPost({ request, env, waitUntil }) {
   const pack = chat && getPack(chat.product)
   if (!pack) return fail('bad_request', 400)
   if (Date.now() - chat.started > LIMITS.chatHours * 60 * 60 * 1000) return fail('chat_ended', 410)
-  if (chat.turns.length >= LIMITS.messagesPerChat) return fail('chat_full', 429)
+  if (chat.turns.length >= LIMITS.messagesPerChat || sizeOf(chat.turns) > LIMITS.chatChars) return fail('chat_full', 429)
+  const file = readFile(body.file, chat.turns)
+  if (file instanceof Response) return file
 
   let limits
   try {
@@ -57,11 +73,12 @@ export async function onRequestPost({ request, env, waitUntil }) {
         details: chat.details,
         turns: chat.turns,
         question,
+        file,
         onStep: send,
       })
-      chat.turns.push({ question, answer: answer.text, sections: answer.sections })
+      chat.turns.push({ question, answer: answer.text, sections: answer.sections, ...(file && { file }) })
       await send({
-        reply: { text: answer.text, links: answer.links, urls: answer.urls, case: answer.case },
+        reply: { text: answer.text, links: answer.links, urls: answer.urls, choices: answer.choices, case: answer.case },
         chat: await signChat(chat, settings.turnstileSecret),
         left: LIMITS.messagesPerChat - chat.turns.length,
       })

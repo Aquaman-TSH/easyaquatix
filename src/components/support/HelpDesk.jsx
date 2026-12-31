@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { getSupportProduct, products } from '../../../support/products/index.js'
-import { getSupportStatus } from '../../services/supportChat'
+import { getSupportStatus, loadChat } from '../../services/supportChat'
 import CaseForm from './CaseForm'
 import SupportChat from './SupportChat'
 import { textLink } from './fields'
@@ -18,6 +18,7 @@ export default function HelpDesk() {
   const [picked, setPicked] = useState(null)
   const [initial, setInitial] = useState({ version: '', platform: '' })
   const [status, setStatus] = useState(null) // null until we know whether the assistant is on
+  const [unfinished, setUnfinished] = useState(null) // the product of an earlier chat in this browser
   const title = useRef(null)
 
   // Read after the first render: the page is built without a query string (see AGENTS.md).
@@ -31,6 +32,10 @@ export default function HelpDesk() {
     })
     setPicked(product)
   }, [params])
+
+  useEffect(() => {
+    if (!picked) setUnfinished(getSupportProduct(loadChat()?.product))
+  }, [picked])
 
   useEffect(() => {
     let gone = false
@@ -52,6 +57,12 @@ export default function HelpDesk() {
     return (
       <div className="max-w-4xl mx-auto">
         <h2 className="text-2xl font-bold text-gray-900 text-center">Which product do you need help with?</h2>
+        {unfinished && status?.available && (
+          <p className="mt-4 text-center text-sm text-gray-700">
+            You have an open chat about {unfinished.name}.{' '}
+            <button type="button" className={textLink} onClick={() => pick(unfinished)}>Go on with it</button>
+          </p>
+        )}
         <ul className="mt-8 grid gap-5 sm:grid-cols-2">
           {products.map((product) => (
             <li key={product.id}>

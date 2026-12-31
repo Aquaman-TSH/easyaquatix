@@ -1,4 +1,5 @@
 import { parseAnswer } from '../../services/supportAnswer'
+import { restoreNames } from '../../services/supportLog'
 import { textLink } from './fields'
 
 function Inline({ tokens }) {
@@ -26,11 +27,14 @@ const Lines = ({ lines }) =>
     </span>
   ))
 
-/** The assistant's reply. Built from data, never from HTML (see services/supportAnswer.js). */
-export default function AnswerText({ message }) {
+/**
+ * The assistant's reply. Built from data, never from HTML (see services/supportAnswer.js).
+ * `names` puts the visitor's own names in place of labels such as device-1.
+ */
+export default function AnswerText({ message, names }) {
   return (
     <div className="space-y-3 leading-relaxed">
-      {parseAnswer(message.text, message).map((block, i) => {
+      {parseAnswer(restoreNames(message.text, names), message).map((block, i) => {
         if (block.type === 'p') return <p key={i}><Lines lines={block.lines} /></p>
         const List = block.type
         return (
