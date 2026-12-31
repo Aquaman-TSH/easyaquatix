@@ -1,3 +1,4 @@
+import { guided } from './guided.js'
 import { log } from './log.js'
 
 const MANUAL = 'https://github.com/Aquaman-TSH/aquasentinel-releases/blob/main/manual'
@@ -19,11 +20,15 @@ export const aquaticSentinel = {
     { id: 'browser', label: 'Web browser (phone, iPad or remote access)' },
     { id: 'controller', label: 'Aquatic Sentinel Controller' },
   ],
-  // Common reasons to write, offered as a first sentence.
+  // Common problems that people can solve with buttons, without AI. Optional.
+  guided,
+  // The public page of a guide section such as '20-troubleshooting#devices'.
+  guideUrl: (section) => `${MANUAL}/${section.replace(/#|$/, (mark) => `.md${mark}`)}`,
+  // Reasons to write that the steps above do not cover, offered as a first sentence.
   starters: [
-    'My devices show offline.',
-    'A schedule or automation did not run.',
-    'Remote access from my phone does not work.',
+    'Aquatic Sentinel does not start.',
+    'A reading looks wrong.',
+    'I want to move to a new computer.',
     'Please check my computer and network with me.',
   ],
   versionHint: 'At the bottom of the left menu, for example 3.85.2',

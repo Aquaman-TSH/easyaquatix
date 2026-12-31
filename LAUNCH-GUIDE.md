@@ -151,6 +151,8 @@ The EasyAquatix website is frontend-only — no API server and no proxy.
 
 Visitors pick a product, describe the problem, and the assistant works on it with them like a support technician: it asks what it needs to know, leads them step by step through checks in the app and in other programs (Windows and Macintosh settings, the router, Smart Life), and reads a diagnostic log or support report if they add one. It can't see or change anything on their computer. When it can't solve it, it fills in a form that the visitor checks and sends; that reaches you through the same Formspree form as the Contact page, with a reference such as `AS-7KQ2M`. **It is off until every setting below exists.** While it is off, the page shows the manual, the troubleshooting guide and the same form.
 
+**Step-by-step help comes first.** For the common problems, visitors answer questions with buttons and are led to the fix. That uses no AI, costs nothing and also works while the assistant is off. If it doesn't solve the problem, the assistant (or the form) takes over and gets the list of what they tried. The steps are in `support/products/<id>/guided.js`.
+
 ### Switching it on (once)
 
 Everything is set in the Cloudflare dashboard, not in this public repository. Don't add a `wrangler.toml`: it would take over the project's dashboard settings.
@@ -187,13 +189,13 @@ The assistant answers from a saved copy of the public manual. `npm run deploy` w
 npm run support:refresh
 ```
 
-Then run `npm test`, commit `guide.json` and deploy.
+Then run `npm test`, commit `guide.json` and deploy. If a test says that a name "is not in the guide", a menu in the app has changed: correct that step in `guided.js`.
 
 ### Adding a product
 
 It needs a real public guide first: the assistant is only as good as that guide.
 
-1. Copy `support/products/aquatic-sentinel/` to a folder named after the new product. Edit `product.js` (name, icon, platforms, where its manual is), `rules.js` (its safety rules), `checks.js` (tests to lead people through in that product), `log.js` and `evidence.js` (how to read its log and what the lines mean; leave both out if it has no log) and `questions.js` (what people really ask). Checks for Windows, Macintosh, phones and routers are in `support/checks/` and work for every product.
+1. Copy `support/products/aquatic-sentinel/` to a folder named after the new product. Edit `product.js` (name, icon, platforms, where its manual is), `rules.js` (its safety rules), `checks.js` (tests to lead people through in that product), `guided.js` (step-by-step help with buttons, for its most common problems; leave it out to go straight to the assistant), `log.js` and `evidence.js` (how to read its log and what the lines mean; leave both out if it has no log) and `questions.js` (what people really ask). Checks for Windows, Macintosh, phones and routers are in `support/checks/` and work for every product.
 2. Add it to `support/products/index.js` and `support/products/packs.js`.
 3. Run `npm run support:refresh` and `npm test`.
 

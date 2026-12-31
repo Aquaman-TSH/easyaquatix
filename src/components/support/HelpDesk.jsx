@@ -3,6 +3,7 @@ import { Link, useSearchParams } from 'react-router-dom'
 import { getSupportProduct, products } from '../../../support/products/index.js'
 import { getSupportStatus, loadChat } from '../../services/supportChat'
 import CaseForm from './CaseForm'
+import GuidedHelp from './GuidedHelp'
 import SupportChat from './SupportChat'
 import { textLink } from './fields'
 
@@ -19,6 +20,8 @@ export default function HelpDesk() {
   const [initial, setInitial] = useState({ version: '', platform: '' })
   const [status, setStatus] = useState(null) // null until we know whether the assistant is on
   const [unfinished, setUnfinished] = useState(null) // the product of an earlier chat in this browser
+  // The assistant is open while this is set. It holds what step-by-step help found out.
+  const [handover, setHandover] = useState(null)
   const title = useRef(null)
 
   // Read after the first render: the page is built without a query string (see AGENTS.md).
@@ -47,10 +50,18 @@ export default function HelpDesk() {
     }
   }, [])
 
-  const pick = (product) => {
+  // The button that had the focus is gone, so hand it to the heading.
+  const focusTitle = () => requestAnimationFrame(() => title.current?.focus())
+
+  const pick = (product, toAssistant = false) => {
     setPicked(product)
-    // The card that had the focus is gone, so hand it to the new heading.
-    requestAnimationFrame(() => title.current?.focus())
+    setHandover(toAssistant ? {} : null)
+    focusTitle()
+  }
+
+  const openAssistant = (found) => {
+    setHandover(found)
+    focusTitle()
   }
 
   if (!picked) {
@@ -60,7 +71,7 @@ export default function HelpDesk() {
         {unfinished && status?.available && (
           <p className="mt-4 text-center text-sm text-gray-700">
             You have an open chat about {unfinished.name}.{' '}
-            <button type="button" className={textLink} onClick={() => pick(unfinished)}>Go on with it</button>
+            <button type="button" className={textLink} onClick={() => pick(unfinished, true)}>Go on with it</button>
           </p>
         )}
         <ul className="mt-8 grid gap-5 sm:grid-cols-2">
@@ -93,17 +104,39 @@ export default function HelpDesk() {
     )
   }
 
+  const stepping = Boolean(picked.guided) && !handover
+  const openChat = stepping && status?.available && loadChat()?.product === picked.id
+
   return (
     <div className="max-w-3xl mx-auto bg-white rounded-2xl border border-gray-200 shadow-sm p-5 sm:p-8">
       <div className="flex items-center gap-4 pb-5 mb-6 border-b border-gray-100">
         <img src={picked.icon} alt="" className="w-12 h-12 rounded-xl shrink-0" />
-        <h2 ref={title} tabIndex={-1} className="text-xl font-bold text-gray-900 focus:outline-none">{picked.name} support</h2>
+        <h2 ref={title} tabIndex={-1} className="scroll-mt-28 text-xl font-bold text-gray-900 focus:outline-none">{picked.name} support</h2>
         <button type="button" onClick={() => setPicked(null)} className={`${textLink} ml-auto text-sm whitespace-nowrap`}>Change product</button>
       </div>
 
-      {status === null && <p className="text-sm text-gray-500">Loading…</p>}
-      {status?.available && <SupportChat key={picked.id} product={picked} siteKey={status.siteKey} initial={initial} />}
-      {status && !status.available && (
+      {stepping && (
+        <>
+          {openChat && (
+            <p className="mb-5 text-sm text-gray-700">
+              You have an open chat with the assistant.{' '}
+              <button type="button" className={textLink} onClick={() => openAssistant({})}>Go on with it</button>
+            </p>
+          )}
+          <GuidedHelp key={picked.id} product={picked} assistantOff={status?.available === false} onHandover={openAssistant} />
+        </>
+      )}
+      {!stepping && picked.guided && (
+        <p className="mb-5 text-sm">
+          <button type="button" className={textLink} onClick={() => openAssistant(null)}>Back to step-by-step help</button>
+        </p>
+      )}
+
+      {!stepping && status === null && <p className="text-sm text-gray-500">Loading…</p>}
+      {!stepping && status?.available && (
+        <SupportChat key={picked.id} product={picked} siteKey={status.siteKey} initial={initial} handover={handover ?? undefined} />
+      )}
+      {!stepping && status && !status.available && (
         <div className="space-y-6">
           <p className="text-sm text-gray-700">
             The quickest answers are in the{' '}
@@ -115,7 +148,7 @@ export default function HelpDesk() {
           <CaseForm
             key={picked.id}
             product={picked}
-            draft={{ version: initial.version, platform: picked.platforms.find((p) => p.id === initial.platform)?.label ?? '' }}
+            draft={{ problem: handover?.text, tried: handover?.tried, version: initial.version, platform: picked.platforms.find((p) => p.id === initial.platform)?.label ?? '' }}
           />
         </div>
       )}

@@ -108,7 +108,7 @@ export function buildCase({ product, reference, form, messages, file, names = {}
   const line = (label, value) => (value.trim() ? `${label}: ${value.trim()}\n` : '')
   const part = (title, value) => (value?.trim() ? `\n${title}:\n${value.trim()}\n` : '')
   let transcript = messages
-    .map((m) => `${m.from === 'visitor' ? 'Visitor' : 'Assistant'}: ${restoreNames(m.from === 'visitor' ? m.text : plainAnswer(m.text), names)}`)
+    .map((m) => `${m.from === 'visitor' ? 'Visitor' : 'Assistant'}: ${restoreNames(m.from === 'visitor' ? m.text : plainAnswer(m.text), names)}${m.tried ? `\n${m.tried}` : ''}`)
     .join('\n\n')
   if (transcript.length > MAX_TRANSCRIPT_CHARS) {
     transcript = `[earlier messages left out]\n${transcript.slice(-MAX_TRANSCRIPT_CHARS)}`
