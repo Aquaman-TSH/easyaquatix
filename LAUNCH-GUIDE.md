@@ -157,7 +157,7 @@ Everything is set in the Cloudflare dashboard, not in this public repository. Do
 
 1. **Database for the counters.** *Storage & Databases → D1 → Create*, name it `easyaquatix-support`. Then *Workers & Pages → easyaquatix → Settings → Bindings → Add → D1 database*, variable name `SUPPORT_DB`. The table is made by itself.
 2. **Bot check.** *Turnstile → Add widget*, hostname `easyaquatix.com`, mode *Managed*. It gives you a site key and a secret key.
-3. **AI key.** In the [Claude Console](https://platform.claude.com/), make a separate workspace for this site, give it a monthly **spend limit**, and create a key in it. That limit is the one to rely on; the cap below is a second one. The default model needs the standard 30-day data retention.
+3. **AI key.** In the [Claude Console](https://platform.claude.com/), make a separate workspace for this site, give it a monthly **spend limit**, and create a key in it. That limit is the one to rely on; the cap below is a second one.
 4. **Settings → Variables and Secrets** (Production):
 
    | Name | Type | Value |
@@ -166,11 +166,14 @@ Everything is set in the Cloudflare dashboard, not in this public repository. Do
    | `TURNSTILE_SECRET_KEY` | Secret | from step 2 |
    | `TURNSTILE_SITE_KEY` | Text | from step 2 |
    | `SUPPORT_MONTHLY_CAP_USD` | Text | optional, `20` if left out. A single day can use a quarter of it |
+   | `SUPPORT_MODEL` | Text | optional, `claude-sonnet-5-6` if left out. The choices and their prices are in `support/lib/models.js` |
    | `SUPPORT_AGENT` | Text | `on` |
 
 5. Deploy, open `/support`, and ask it something. Send yourself one case and check that the email arrives.
 
 **Off switch:** change `SUPPORT_AGENT` to `off` and redeploy. When the monthly or daily cap is reached it goes off by itself until the next month or day (UTC).
+
+**What a chat costs:** about 7 to 11 cents with Sonnet, so $20 covers roughly 180 to 280 chats a month. These figures come from made-up chats in December 2026; the Claude Console shows the real spending. `claude-opus-5-6` answered equally well for nearly twice as much, and needs the standard 30-day data retention. `claude-haiku-5-5` costs less than a cent but made serious mistakes too often.
 
 **What a visitor can use:** 6 chats and 80 messages a day; 30 messages and 3 files in one chat, which stays open for a day (`support/lib/limits.js`, `support/lib/http.js`).
 
