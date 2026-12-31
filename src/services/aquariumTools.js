@@ -180,11 +180,13 @@ export function checkParameter(tankTypeId, parameterId, value) {
     typeof parameter.warnAbove === 'number' &&
     reading > parameter.warnAbove
 
+  // 'Ammonia' -> 'ammonia', but 'pH' and '(GH)' keep their capitals.
+  const name = parameter.label.replace(/^[A-Z](?=[a-z])/, (letter) => letter.toLowerCase())
   const messages = {
-    low: `Below the broad reference range for ${parameter.label.toLowerCase()}.`,
-    high: `Above the broad reference range for ${parameter.label.toLowerCase()}.`,
+    low: `Below the broad reference range for ${name}.`,
+    high: `Above the broad reference range for ${name}.`,
     caution: `Within the broad reference range, but this reading is best kept at ${parameter.warnAbove}.`,
-    good: `Within the broad reference range for ${parameter.label.toLowerCase()}.`,
+    good: `Within the broad reference range for ${name}.`,
   }
 
   return {

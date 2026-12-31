@@ -119,7 +119,7 @@ Keep these within arm's reach of the tank and the chore shrinks dramatically:
 - A bucket or Python-style siphon (or any siphon + bucket)
 - Dechlorinator
 - A clean cloth for splashes
-- Your [Aquarium Water Calculator](/tools) for the math
+- Our free [water change calculator](/tools/water-change-calculator) for the math
 
 ## The Routine
 
@@ -143,7 +143,7 @@ Keep these within arm's reach of the tank and the chore shrinks dramatically:
 
 ## The One-Minute Math Cheat
 
-Stop doing long division with tank volumes. The [Aquarium Water Calculator](/tools) handles water change volumes, medication dosing, and unit conversions (US gallons, imperial gallons, liters) — so the question "how much dechlorinator do I add to 6.5 gallons?" takes zero thought.
+Stop doing long division with tank volumes. Our free [aquarium calculators](/tools) handle water change volumes, medication dosing, and unit conversions (US gallons, imperial gallons, liters) — so the question "how much dechlorinator do I add to 6.5 gallons?" takes zero thought.
 
 ## Make It a Habit
 
@@ -189,7 +189,7 @@ Reefs run on stability. SPS corals especially punish light swings, alkalinity sw
 - **Planted:** You chase nutrients — nitrogen, phosphorus, potassium — and watch them disappear as plants consume them. Testing is weekly; dosing is fertilizer.
 - **Reef:** You chase ions — calcium, alkalinity, magnesium — and watch them get consumed by coral skeletons. Testing is frequent; dosing is precise and constant.
 
-The [Aquarium Water Calculator](/tools) earns its keep here: volume conversions and medication/supplement dosages are exactly the math that trips up new reefers and aquascapers alike.
+Our free [aquarium calculators](/tools) earn their keep here: volume conversions and medication/supplement dosages are exactly the math that trips up new reefers and aquascapers alike.
 
 ## The Emotional Curve
 
@@ -402,6 +402,8 @@ The cycle is complete when:
 - Nitrite drops to 0 ppm within 24 hours
 - Nitrates are present
 
+Not sure where you are? Type your readings into the [cycle checker](/tools/aquarium-cycle-checker).
+
 ## Tips for Success
 
 - Keep the temperature warm
@@ -496,6 +498,7 @@ If your established tank has crashed (after a power outage, filter cleaning with
 ## Quick Tips for Success
 
 - Start with just 3-5 fish and let your tank mature
+- Check that your wish list fits with the [fish stocking calculator](/tools/fish-stocking-calculator)
 - Always research specific needs before buying
 - Test your water weekly
 - Use Aquatic Sentinel to track parameters!`,
@@ -535,6 +538,8 @@ If your established tank has crashed (after a power outage, filter cleaning with
 ### General Hardness (GH)
 - **Ideal range:** 4-12 dGH
 - **Why it matters:** Affects osmoregulation and shell health
+
+Planted, reef and brackish tanks need different numbers. See the [water parameters chart](/tools/aquarium-water-parameters), or type in a reading to check it.
 
 ## Testing Schedule
 
@@ -579,7 +584,7 @@ Small tanks look easier. They're not. The less water you have, the faster temper
 
 It's tempting to fill the tank in one trip. Every fish you add is more waste for the filter to process, and more fish means more stress and aggression.
 
-**Fix:** Follow the "one inch of adult fish per gallon" rule as a starting point, then check adult sizes and temperament. Add fish in small groups over weeks, not all at once.
+**Fix:** Follow the "one inch of adult fish per gallon" rule as a starting point (our [fish stocking calculator](/tools/fish-stocking-calculator) does the sums), then check adult sizes and temperament. Add fish in small groups over weeks, not all at once.
 
 ## 4. Overfeeding
 
@@ -1260,6 +1265,8 @@ If symptoms appear in QT, you can treat properly:
 - **Flukes / external parasites:** formalin or praziquantel
 - **Bacterial issues:** appropriate antibiotics, rarely needed with good water
 
+Work out the amount for the QT tank, not the display tank. The [medication calculator](/tools/aquarium-medication-calculator) turns the label dose into milliliters.
+
 The beauty of QT: medication never touches your display tank, your beneficial bacteria, or your other fish.
 
 > The quarantine tank isn't for sick fish. It's for everything you don't know yet.`,
@@ -1287,6 +1294,8 @@ The tanks that thrive are the ones designed around their limits, not against the
 - **Less bioload** — you can't stock a 3-gallon like a 20-gallon
 - **Planted focus** — the best nano tanks are plant-and-shrimp showcases, not fish tanks with extra steps
 - **Tiny maintenance** — a 10% change in a 5-gallon is half a gallon. Ten minutes, done.
+
+Not sure what your tank really holds? The [aquarium volume calculator](/tools/aquarium-volume-calculator) allows for gravel and decor, which matters most in a small tank.
 
 ## Best Inhabitants for Small Tanks
 

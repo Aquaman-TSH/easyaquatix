@@ -45,6 +45,7 @@ aquasentinel-web/
     ├── context/CartContext.jsx # Shopping cart state (useReducer)
     └── data/
         ├── products.js         # SOURCE OF TRUTH for the shop catalog
+        ├── tools.js            # The aquarium calculator pages (/tools/:slug)
         └── blog.js             # Blog post content (getPostBySlug, etc.)
 ```
 
@@ -62,6 +63,7 @@ The frontend port is **fixed**: 4105 (`strictPort: true` in `vite.config.js` —
 
 - **Routing**: `App.jsx` wraps everything in `CartProvider` + `BrowserRouter`. `routes.jsx` maps paths to page components.
 - **Products**: `src/data/products.js` is the single source of truth. `ProductDetail` renders `/product/:slug` by looking up `getProductBySlug(slug)`. To add/change products or prices, edit this file.
+- **Calculators**: `src/data/tools.js` is the source of truth for `/tools` and the page of each calculator at `/tools/:slug` (text, charts, questions, links). The forms are in `src/components/tools/calculators.jsx` and the sums in `src/services/aquariumTools.js`. Charts are worked out from those sums, so change a number there, not in the text.
 - **Blog**: `src/data/blog.js` holds posts with frontmatter-like fields; `Blog` lists them, `BlogPost` renders `/blog/:slug`.
 - **SEO**: `src/data/pageMeta.js` is the source of truth for titles, descriptions and indexing. `npm run build` also bundles `src/entry-server.jsx` and runs `scripts/postbuild-seo.mjs`, which writes one HTML file per route (`dist/blog.html`, not `dist/blog/index.html`, so Cloudflare Pages does not redirect canonical URLs), `404.html` and `sitemap.xml`. Every new route needs a `pageMeta` entry, or it is a 404 in production.
 - **Prerendering**: pages are rendered in Node at build time and hydrated in the browser. Do not read `window`, `navigator`, the clock or `Math.random()` while rendering; use an effect.

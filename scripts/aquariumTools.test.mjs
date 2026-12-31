@@ -81,6 +81,12 @@ test('parameter checker separates ideal-zero readings from broad ranges', () => 
   assert.match(result.message, /best kept at 0/)
 })
 
+test('parameter checker spells the reading the way hobbyists do', () => {
+  assert.equal(checkParameter('freshwater', 'ph', 8.4).message, 'Above the broad reference range for pH.')
+  assert.equal(checkParameter('freshwater', 'gh', 2).message, 'Below the broad reference range for general hardness (GH).')
+  assert.equal(checkParameter('freshwater', 'nitrate', 90).message, 'Above the broad reference range for nitrate.')
+})
+
 test('parameter checker rejects unknown tank types and parameters', () => {
   assert.throws(() => checkParameter('pond', 'ph', 7), /Unknown tank type/)
   assert.throws(() => checkParameter('reef', 'gh', 7), /Unknown parameter/)
