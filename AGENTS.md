@@ -87,7 +87,7 @@ The frontend port is **fixed**: 4105 (`strictPort: true` in `vite.config.js` —
 ## 7. Deployment
 
 - **Merging to `master` publishes the site.** `.github/workflows/publish.yml` installs, builds, runs `npm test` and uploads `dist/` to Cloudflare Pages. If a step fails, nothing is uploaded and the live site stays as it was. A direct push to `master` publishes too.
-- It needs the repository secrets `CLOUDFLARE_API_TOKEN` (Account > Cloudflare Pages > Edit) and `CLOUDFLARE_ACCOUNT_ID`.
+- It needs one repository secret, `AUTOPUBLISHEA`: a Cloudflare token with Account > Cloudflare Pages > Edit. The first step of the workflow tries it and says what is wrong if Cloudflare refuses it.
 - By hand, as a fallback: `npm run deploy` runs `vite build` then `wrangler pages deploy dist`. Requires Wrangler to be authenticated (Cloudflare account).
 - Production builds are independent of the local dev ports.
 

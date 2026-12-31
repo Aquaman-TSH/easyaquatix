@@ -1,8 +1,9 @@
 # Publishes easyaquatix.com to Cloudflare Pages whenever master changes, for example when a pull
 # request is merged. It can also be started by hand: Actions > Publish > Run workflow.
 #
-# Needs two repository secrets (Settings > Secrets and variables > Actions):
-#   CLOUDFLARE_API_TOKEN    a token with one permission: Account > Cloudflare Pages > Edit
+# Needs one repository secret (Settings > Secrets and variables > Actions > Repository secrets):
+#   AUTOPUBLISHEA           a Cloudflare token with one permission: Account > Cloudflare Pages > Edit
+# Optional, only if the token cannot look up its own account:
 #   CLOUDFLARE_ACCOUNT_ID   the Cloudflare account's ID
 #
 # The Pages project calls its live branch "main", although this repository uses master.
@@ -28,15 +29,33 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - name: Check that the Cloudflare secrets are saved
+      # Tries the token before the build, and says what is wrong with it in plain words.
+      - name: Check the Cloudflare token
+        id: cloudflare
         env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          TOKEN: ${{ secrets.AUTOPUBLISHEA }}
+          ACCOUNT: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          PROJECT: easyaquatix
         run: |
-          if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
-            echo "::error::Nothing was published. Save CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID under Settings > Secrets and variables > Actions, then run this again."
-            exit 1
+          stop() { echo "::error::Nothing was published. $1"; exit 1; }
+          ask() { curl -sS --max-time 30 -H "Authorization: Bearer $TOKEN" "https://api.cloudflare.com/client/v4/$1"; }
+
+          [ -n "$TOKEN" ] || stop "GitHub has no repository secret named AUTOPUBLISHEA."
+          case "$TOKEN" in *[[:space:]]*) stop "The saved token has a space or a line break in it. Save the token alone." ;; esac
+          if [[ "$TOKEN" =~ ^[0-9a-f]{32}$ ]]; then stop "AUTOPUBLISHEA holds an account ID. It must hold the token."; fi
+
+          if [ -z "$ACCOUNT" ]; then
+            reply=$(ask accounts)
+            [ "$(jq -r .success <<< "$reply")" = true ] || stop "Cloudflare refused the token: $(jq -c .errors <<< "$reply")"
+            count=$(jq '.result | length' <<< "$reply")
+            [ "$count" = 1 ] || stop "The token can see $count accounts, not one. Save the account ID as CLOUDFLARE_ACCOUNT_ID."
+            ACCOUNT=$(jq -r '.result[0].id' <<< "$reply")
           fi
+          echo "::add-mask::$ACCOUNT"
+
+          reply=$(ask "accounts/$ACCOUNT/pages/projects/$PROJECT")
+          [ "$(jq -r .success <<< "$reply")" = true ] || stop "The token cannot open the Pages project $PROJECT: $(jq -c .errors <<< "$reply")"
+          echo "account=$ACCOUNT" >> "$GITHUB_OUTPUT"
 
       - uses: actions/checkout@v7
         with:
@@ -57,9 +76,9 @@ jobs:
         run: |
           npm test
 
-      # The secrets are given to this step only, never to the build or the tests.
+      # The token is never given to the build or the tests.
       - name: Upload to Cloudflare Pages
         env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.AUTOPUBLISHEA }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ steps.cloudflare.outputs.account }}
         run: npx --no-install wrangler pages deploy dist --project-name easyaquatix --branch main
