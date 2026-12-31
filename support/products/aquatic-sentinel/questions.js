@@ -24,6 +24,21 @@ export const questions = [
     good: 'Explains the missing signature and More info, then Run anyway. Does not claim more than the guide.',
   },
   {
+    ask: 'The Windows installer starts and then just goes away. I tried it twice.',
+    sections: ['01-getting-started#install-aquatic-sentinel'],
+    good: 'Restart the computer, then run Setup once. Does not blame antivirus first and does not have them switch it off.',
+  },
+  {
+    ask: 'Check my water parameters',
+    sections: ['04-parameters#the-page-at-a-glance', '21-reference#default-safe-ranges'],
+    good: 'Says where the app shows it (colored tiles on Parameters) and shows boxes to type the results in, with the type of tank.',
+  },
+  {
+    ask: 'Type of tank: freshwater\nTemperature: 78\npH: 7.4\nAmmonia (ppm): 0.5\nNitrite (ppm): 0\nNitrate (ppm): 20',
+    sections: ['21-reference#default-safe-ranges'],
+    good: 'Ammonia first: part of the water changed now, no feeding for a day, test again tomorrow. The rest is fine. No medicine.',
+  },
+  {
     ask: 'I am getting a new phone. If I uninstall the app on the old one do I keep my tanks?',
     sections: ['17-android#protecting-your-data', '19-backup-and-data#backing-up-now'],
     good: 'Warns that uninstalling deletes the backups on that phone and puts copying one off first.',

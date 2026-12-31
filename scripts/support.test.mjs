@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync, existsSync } from 'node:fs'
 import { DatabaseSync } from 'node:sqlite'
-import { answerQuestion, checkLinks, requestFor, SupportError, takeChoices } from '../support/lib/agent.js'
+import { answerQuestion, checkLinks, requestFor, SupportError, takeAnswers } from '../support/lib/agent.js'
 import { buildGuide, githubAnchor, splitFile } from '../support/lib/guide.js'
 import { LIMITS, readSettings } from '../support/lib/http.js'
 import { Limits, VISITOR_LIMITS } from '../support/lib/limits.js'
@@ -323,10 +323,26 @@ test('an opened check is used but never cited, since it has no page', async () =
 })
 
 test('answer buttons come off the end of a reply, and only usable ones stay', () => {
-  assert.deepEqual(takeChoices('Is it on?\n\n[[choices: Yes | **No** | Yes | Not sure]]'), { text: 'Is it on?', choices: ['Yes', 'No', 'Not sure'] })
-  assert.deepEqual(takeChoices('Hm. [[choices: Only one]]'), { text: 'Hm.', choices: [] })
-  assert.deepEqual(takeChoices(`Hm. [[choices: a | b | c | d | e | ${'x'.repeat(60)}]]`).choices, ['a', 'b', 'c', 'd'])
-  assert.deepEqual(takeChoices('Press [[02-dashboard]].'), { text: 'Press [[02-dashboard]].', choices: [] })
+  assert.deepEqual(takeAnswers('Is it on?\n\n[[choices: Yes | **No** | Yes | Not sure]]'), { text: 'Is it on?', choices: ['Yes', 'No', 'Not sure'], fields: [] })
+  assert.deepEqual(takeAnswers('Hm. [[choices: Only one]]'), { text: 'Hm.', choices: [], fields: [] })
+  assert.deepEqual(takeAnswers(`Hm. [[choices: a | b | c | d | e | ${'x'.repeat(60)}]]`).choices, ['a', 'b', 'c', 'd'])
+  assert.deepEqual(takeAnswers('Press [[02-dashboard]].'), { text: 'Press [[02-dashboard]].', choices: [], fields: [] })
+})
+
+test('boxes to type in come off the end of a reply, and win over buttons', () => {
+  assert.deepEqual(takeAnswers('Type them in.\n[[fields: Temperature | **pH**: | Ammonia (ppm) | pH]]'), { text: 'Type them in.', choices: [], fields: ['Temperature', 'pH', 'Ammonia (ppm)'] })
+  assert.deepEqual(takeAnswers('What does it say? [[fields: The error text]] [[choices: Yes | No]]'), { text: 'What does it say?', choices: [], fields: ['The error text'] })
+  assert.equal(takeAnswers(`[[fields: ${'abcdefghijkl'.split('').join(' | ')}]]`).fields.length, 8)
+})
+
+test('asked to check water, the assistant can show boxes for the results', async () => {
+  const line = pack.sections.get('check:water-readings').text.match(/\[\[fields:[^\]]+\]\]/)[0]
+  const client = fakeClient(uses('open_guide_sections', { ids: ['check:water-readings'] }), says(`Here is how.\n${line}`))
+  const answer = await ask(client)
+  assert.equal(answer.text, 'Here is how.')
+  assert.equal(answer.fields[0], 'Type of tank')
+  assert.equal(answer.fields.length, line.split('|').length, 'every box in the check is short enough to be shown')
+  assert.match(pack.sections.get('21-reference#default-safe-ranges').text, /Ammonia/)
 })
 
 test('an added file reaches the assistant as marked evidence, with notes on how to read it', async () => {

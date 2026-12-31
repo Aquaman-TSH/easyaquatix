@@ -35,6 +35,7 @@ export const platforms = [
     steps: [
       'Download the installer and run it.',
       'If Windows shows "Windows protected your PC", click More info, then Run anyway. It appears because beta installers are not code-signed yet, not because Windows found a problem with the file.',
+      'If Setup opens and goes away again, restart your computer and run it once more. An earlier Setup may still be open where you cannot see it.',
       'Choose an install folder (the default is fine). The installer adds a desktop shortcut and a Start Menu entry.',
       'Start Aquatic Sentinel. After this first install, updates install themselves and your data is kept.',
     ],

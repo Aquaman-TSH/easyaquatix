@@ -65,6 +65,45 @@ What it means:
 Identify flashes a device so they can see which one it is. Do not use it on a plug that runs a heater, filter, pump, CO2 or doser: it may switch the plug off and on.`,
   },
   {
+    id: 'check:water-readings',
+    title: 'Checking water test results',
+    topics: 'check my water parameters, water test, readings in range, ammonia, nitrite, nitrate, pH, temperature, KH, GH, salinity',
+    text: `Goal: say which readings need attention and what to do next. You cannot see the readings in their app.
+
+1. If they have not given any numbers yet, tell them both ways in two sentences, and add the boxes:
+   - In the app, without typing: on the Parameters page they pick the tank, and every tile is green, amber or red. With an AI key set up, they can also open AI Assistant (it is in Advanced View), choose the tank, then AI Ideas, then "Analyze my water params". That one reads their saved readings by itself.
+   - Here: they type the results into the boxes under your message. Use this line: [[fields: Type of tank | Temperature | pH | Ammonia (ppm) | Nitrite (ppm) | Nitrate (ppm) | KH (dKH) | Anything else]]
+2. When you have numbers, open 21-reference#default-safe-ranges and compare each one with the column for their type of tank. The type decides, so ask for it if it is missing. They may have set ranges of their own in Settings, Water, and those win. 25 or so for a temperature is Celsius: convert it.
+3. Answer with what is out of range first, then "the rest is fine". Do not list every reading.
+
+What it means:
+- Ammonia or nitrite above 0: urgent. Change part of the water now, with treated water of the same temperature, hold off feeding for a day, and test again tomorrow. Ask whether the tank is new or something died.
+- Nitrate too high: a water change, and a look at feeding and the time since the last one.
+- pH or KH out of range: test once more before doing anything. No quick corrections, because a sudden change harms animals more than a steady value. A low KH lets the pH drop.
+- Temperature out of range: check it with a separate thermometer first. If a heater or chiller will not switch, that comes first.
+- A value that cannot be right: test again, or check the probe's calibration.
+
+If nothing is out of range but animals look unwell, follow the rule on animal health. Suggest that they log the test with + Manual Log on the Parameters page, so that the app watches it from now on.`,
+  },
+  {
+    id: 'check:windows-setup',
+    title: 'When Setup closes by itself on Windows',
+    topics: 'installer crashes, installer disappears, will not install, Setup goes away, update does not install, Windows',
+    text: `Setup shows for a moment, or not at all, and is gone without a message. The known cause is an earlier Setup that is still open, hidden or stuck: every new one then closes at once. Restarting the computer clears it, and that has fixed it. When Setup closes this early it has changed nothing, and installing over an existing version keeps tanks, devices and settings.
+
+1. Restart the computer: Start, Power, Restart.
+2. If Aquatic Sentinel starts by itself, quit it from its icon near the clock.
+3. Run Setup once and give it a moment, because it is a large file. Look on the taskbar and behind other windows before starting it again.
+4. "Windows protected your PC": More info, then Run anyway.
+5. "Who should this application be installed for?": keep "Only for me". The other choice needs an administrator.
+6. "AquaticSentinel is running": press OK, and Setup closes it.
+
+If it still closes:
+- Download the file again. It is about 200 MB, and an incomplete one does not run.
+- Open Windows Security, then Virus & threat protection, then Protection history. If there is a line about Aquatic Sentinel or its Setup, do not have them allow it or switch anything off: put its exact words in a case for a person.
+- Otherwise ask for the last window they saw and prepare a case.`,
+  },
+  {
     id: 'check:remote-access',
     title: 'Testing remote access step by step',
     topics: 'remote link not working, tunnel, trycloudflare, phone away from home, permanent address, cloudflared',

@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { loadChat, problemFor, saveChat, sendMessage, startChat, writingFrom } from '../../services/supportChat'
 import { explainNames, restoreNames } from '../../services/supportLog'
 import AddFile from './AddFile'
+import AnswerFields from './AnswerFields'
 import AnswerText from './AnswerText'
 import BotCheck from './BotCheck'
 import CaseForm from './CaseForm'
@@ -27,7 +28,7 @@ export default function SupportChat({ product, siteKey, initial, handover = {} }
   const [details, setDetails] = useState(earlier?.details ?? { version: initial.version, platform: initial.platform })
   const [text, setText] = useState(handover.text ?? '')
   const [tried, setTried] = useState(handover.tried ?? '')
-  const [messages, setMessages] = useState(earlier?.messages ?? []) // { from: 'visitor' | 'assistant', text, tried, file, links, urls, choices }
+  const [messages, setMessages] = useState(earlier?.messages ?? []) // { from: 'visitor' | 'assistant', text, tried, file, links, urls, choices, fields }
   const [chat, setChat] = useState(earlier?.chat ?? null)
   const [left, setLeft] = useState(earlier?.left ?? null)
   // What labels such as device-1 stand for. It never leaves the browser.
@@ -56,6 +57,7 @@ export default function SupportChat({ product, siteKey, initial, handover = {} }
   const latestMessage = messages.at(-1)
   const answered = latestMessage?.from === 'assistant'
   const choices = (answered && latestMessage.choices) || []
+  const fields = (answered && latestMessage.fields) || []
 
   const openCase = (filled, known = names) => {
     const own = Object.fromEntries(Object.entries(filled ?? {}).map(([field, value]) => [field, restoreNames(value, known)]))
@@ -186,7 +188,8 @@ export default function SupportChat({ product, siteKey, initial, handover = {} }
         <>
           {answered && !working && (
             <div className="space-y-3">
-              {!full && (
+              {!full && fields.length > 0 && <AnswerFields key={messages.length} labels={fields} onSend={send} />}
+              {!full && fields.length === 0 && (
                 <div className="flex flex-wrap gap-3">
                   {(choices.length > 0 ? choices : ['That fixed it', 'Still not working']).map((choice) => (
                     <button key={choice} type="button" className={quietButton} onClick={() => send(choice)}>{restoreNames(choice, names)}</button>
@@ -205,7 +208,7 @@ export default function SupportChat({ product, siteKey, initial, handover = {} }
           ) : (
             <form onSubmit={ask} className="space-y-5">
               <div>
-                <label htmlFor="support-question" className={labelClass}>{started ? 'Your reply' : "What's going wrong?"}</label>
+                <label htmlFor="support-question" className={labelClass}>{!started ? "What's going wrong?" : fields.length > 0 && !working ? 'Or write a reply' : 'Your reply'}</label>
                 <textarea
                   id="support-question"
                   ref={input}
@@ -215,6 +218,7 @@ export default function SupportChat({ product, siteKey, initial, handover = {} }
                   required={!added}
                   maxLength={MAX_QUESTION - tried.length}
                   rows={started ? 2 : 4}
+                  placeholder={started ? 'Type your answer here' : undefined}
                   aria-describedby="support-note"
                   className={fieldClass}
                 />

@@ -12,6 +12,7 @@ const MAX_SECTIONS_PER_CALL = 5
 const MAX_REMEMBERED_CHARS = 12000
 const MAX_CHOICES = 4
 const MAX_CHOICE_CHARS = 48
+const MAX_FIELDS = 8
 // Kept for an hour, because people try a step before they answer. See the prices in models.js.
 const KEEP = { type: 'ephemeral', ttl: '1h' }
 // Said with every tool result. Without it, an urgent first step written before the guide was
@@ -105,15 +106,20 @@ export function checkLinks(text, pack) {
   return { text: cited.trim(), links, urls }
 }
 
-/** Takes the answer buttons off the end of a reply: [[choices: Yes | No | Not sure]] */
-export function takeChoices(text) {
-  const choices = []
-  const rest = text.replace(/\s*\[\[\s*choices:([^\]]*)\]\]/gi, (whole, list) => {
-    choices.push(...list.split('|').map((choice) => choice.replace(/[*`]/g, '').trim()))
+/**
+ * Takes the ways to answer off the end of a reply: buttons, [[choices: Yes | No | Not sure]],
+ * or boxes to type in, [[fields: Temperature | pH]]. Boxes win if a reply has both.
+ */
+export function takeAnswers(text) {
+  const found = { choices: [], fields: [] }
+  const rest = text.replace(/\s*\[\[\s*(choices|fields):([^\]]*)\]\]/gi, (whole, kind, list) => {
+    found[kind.toLowerCase()].push(...list.split('|').map((label) => label.replace(/[*`]/g, '').replace(/:\s*$/, '').trim()))
     return ''
   })
-  const usable = [...new Set(choices)].filter((choice) => choice && choice.length <= MAX_CHOICE_CHARS).slice(0, MAX_CHOICES)
-  return { text: rest.trim(), choices: usable.length > 1 ? usable : [] }
+  const usable = (labels, most) => [...new Set(labels)].filter((label) => label && label.length <= MAX_CHOICE_CHARS).slice(0, most)
+  const fields = usable(found.fields, MAX_FIELDS)
+  const choices = usable(found.choices, MAX_CHOICES)
+  return { text: rest.trim(), choices: choices.length > 1 && !fields.length ? choices : [], fields }
 }
 
 const FILE_NAMES = { log: 'diagnostic log', report: 'support report', text: 'text file' }
@@ -243,9 +249,9 @@ export async function answerQuestion({ client, limits, model, pack, details, tur
       .map((block) => block.text)
       .join('')
       .trim()
-    const answer = takeChoices(text)
+    const answer = takeAnswers(text)
     if (!answer.text) throw new SupportError('failed')
-    return { ...checkLinks(answer.text, pack), choices: answer.choices, sections: [...new Set(opened)], case: draft }
+    return { ...checkLinks(answer.text, pack), choices: answer.choices, fields: answer.fields, sections: [...new Set(opened)], case: draft }
   }
   throw new SupportError('failed')
 }

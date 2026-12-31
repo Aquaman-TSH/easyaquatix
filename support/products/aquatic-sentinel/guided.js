@@ -576,4 +576,56 @@ const pageMissing = {
   },
 }
 
-export const guided = { urgent, checks: [devicesOffline, scheduleMissed, remoteLink, tuyaSignIn, pageMissing] }
+const willNotInstall = {
+  id: 'will-not-install',
+  title: 'Aquatic Sentinel will not install',
+  steps: {
+    system: {
+      ask: 'What do you want to install it on?',
+      choices: [['Windows', 'windows'], ['Macintosh', 'macintosh'], ['Linux', 'linux'], ['Android, or something else', 'help']],
+    },
+    windows: {
+      ask: 'What happens?',
+      choices: [
+        ['Setup starts and goes away again', 'restart'],
+        ['Windows says that it protected my PC', 'protected'],
+        ['Something else', 'help'],
+      ],
+    },
+    protected: {
+      text: 'Click **More info**, then **Run anyway**. The warning appears because the installer is not code-signed yet, not because of anything Windows found in the file.',
+      did: 'Clicked More info and Run anyway',
+      ask: 'Did it install?',
+      guide: ['01-getting-started#install-aquatic-sentinel', 'Installing Aquatic Sentinel'],
+      choices: [FIXED, ['No, Setup goes away again', 'restart'], ['No, something else happens', 'help']],
+    },
+    restart: {
+      text: 'An earlier Setup can still be open where you cannot see it, and then every new one closes at once.\n1. Restart the computer.\n2. If Aquatic Sentinel starts by itself, quit it from its icon near the clock.\n3. Run Setup once and give it a moment. Look on the taskbar and behind other windows before you start it again.\n\nIf you already use Aquatic Sentinel, your tanks, devices and settings are kept.',
+      did: 'Restarted the computer and ran Setup once',
+      ask: 'Did it install?',
+      choices: [FIXED, ['No', 'download']],
+    },
+    download: {
+      text: 'The file may be incomplete. Download the installer again from the Downloads page of this website. It is about 200 MB, so wait until the download has finished, and then run the new file.',
+      did: 'Downloaded the installer again',
+      ask: 'Did it install?',
+      choices: [FIXED, ['No', 'help']],
+    },
+    macintosh: {
+      text: '1. Open the .dmg file and drag **AquaticSentinel** to **Applications**.\n2. In **Applications**, right-click **AquaticSentinel**, choose **Open**, then **Open** again.\n3. If it is still blocked, open **System Settings → Privacy & Security**, scroll down, and choose **Open Anyway**.\n\nThis is needed once, because the app is not signed with Apple yet.',
+      did: 'Allowed the app in the Macintosh settings',
+      ask: 'Does it open now?',
+      guide: ['20-troubleshooting#starting-the-app', 'Starting the app'],
+      choices: [FIXED, ['No', 'help']],
+    },
+    linux: {
+      text: '1. Right-click the file, choose **Properties**, and turn on **Allow executing file as program**.\n2. Open the file again.\n\nIf nothing happens, your system may be missing a small helper that AppImage files need. The guide below has the command for it.',
+      did: 'Allowed the file to run as a program',
+      ask: 'Does it open now?',
+      guide: ['20-troubleshooting#starting-the-app', 'Starting the app'],
+      choices: [FIXED, ['No', 'help']],
+    },
+  },
+}
+
+export const guided = { urgent, checks: [devicesOffline, scheduleMissed, remoteLink, tuyaSignIn, pageMissing, willNotInstall] }
