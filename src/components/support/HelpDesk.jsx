@@ -13,6 +13,8 @@ const cardClass =
 /**
  * Pick a product, then get help with it. An app or a page can link straight to a product and
  * fill in what it knows: /support?product=aquatic-sentinel&version=3.85.2&platform=windows
+ * An app that just copied or saved a report adds &report=copied or &report=saved. That skips
+ * step-by-step help and goes on with an earlier chat, which may have asked for the report.
  */
 export default function HelpDesk() {
   const [params] = useSearchParams()
@@ -34,6 +36,8 @@ export default function HelpDesk() {
       platform: product.platforms.some((p) => p.id === platform) ? platform : '',
     })
     setPicked(product)
+    const report = params.get('report')
+    if (product.log && ['copied', 'saved'].includes(report)) setHandover({ report })
   }, [params])
 
   useEffect(() => {
@@ -148,6 +152,7 @@ export default function HelpDesk() {
           <CaseForm
             key={picked.id}
             product={picked}
+            report={handover?.report}
             draft={{ problem: handover?.text, tried: handover?.tried, version: initial.version, platform: picked.platforms.find((p) => p.id === initial.platform)?.label ?? '' }}
           />
         </div>

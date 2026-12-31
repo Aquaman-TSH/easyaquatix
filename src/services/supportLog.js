@@ -301,6 +301,9 @@ function fit(lines, room) {
   return kept.join('\n') || '(none)'
 }
 
+/** Whether a text is a report that the product made itself, for example one that was copied. */
+export const isReport = (text, rules) => Boolean(rules?.report.test(text.trimStart()))
+
 /** The report's parts, by title. */
 function splitReport(text) {
   const parts = { '': [] }

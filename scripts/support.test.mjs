@@ -11,9 +11,9 @@ import { openChat, signChat, visitorCode } from '../support/lib/signing.js'
 import { products } from '../support/products/index.js'
 import { getPack } from '../support/products/packs.js'
 import { parseAnswer, parseInline, plainAnswer } from '../src/services/supportAnswer.js'
-import { buildCase, createLineReader, loadChat, newReference, problems, saveChat, writingFrom } from '../src/services/supportChat.js'
+import { buildCase, createLineReader, forPerson, loadChat, newReference, problems, saveChat, writingFrom } from '../src/services/supportChat.js'
 import { describeTrail, ENDS, handoverFrom, loadTrail, nextAfter, saveTrail, startOf, stepAt } from '../src/services/supportGuided.js'
-import { createCleaner, explainNames, FILE_LIMITS, readSupportFile, restoreNames } from '../src/services/supportLog.js'
+import { createCleaner, explainNames, FILE_LIMITS, isReport, readSupportFile, restoreNames } from '../src/services/supportLog.js'
 import { log as logRules } from '../support/products/aquatic-sentinel/log.js'
 import { onRequestGet as getStatus } from '../functions/api/support/status.js'
 import { onRequestPost as postStart } from '../functions/api/support/start.js'
@@ -468,6 +468,27 @@ test('a report from the app keeps its own findings, without the list of names', 
   const again = readSupportFile(report, logRules, { memory: earlier.memory() })
   assert.match(again.extract, /\[warning\] device-2 is on net-B/)
   assert.equal(again.memory.names['device-1'], 'Air Pump')
+})
+
+test('a copied report is recognised, and nothing else that was copied is', () => {
+  const report = ['Aquatic Sentinel support report 1', 'Version 3.86.0 on Windows', '', '== Connection check', '[problem] device-1 does not answer', '', '== Names', 'device-1 = Heater Plug', ''].join('\r\n')
+  assert.ok(isReport(report, logRules), 'as Windows hands it over')
+  assert.ok(isReport(`\uFEFF\n${report}`, logRules), 'with an empty line in front')
+  for (const other of ['', 'hunter22', 'my notes: Aquatic Sentinel support report 1', 'Aquatic Sentinel support']) assert.ok(!isReport(other, logRules), other)
+  assert.ok(!isReport(report, undefined), 'a product without a log')
+  const { kind, extract, memory } = readSupportFile(report, logRules)
+  assert.equal(kind, 'report')
+  assert.match(extract, /\[problem\] device-1 does not answer/)
+  assert.doesNotMatch(extract, /Heater/)
+  assert.equal(memory.names['device-1'], 'Heater Plug')
+})
+
+test('what goes to a person is what the page showed, with only the names that are in it', () => {
+  const names = { 'device-1': 'Heater Plug', 'device-12': 'Air Pump', 'net-A': '192.168.1.x' }
+  assert.deepEqual(forPerson('device-12 is off on net-A.4', names), { extract: 'device-12 is off on net-A.4', names: 'device-12 = Air Pump' })
+  const form = { email: 'a@example.com', title: 't', problem: 'p', tried: '', findings: '', version: '', platform: '' }
+  const { message } = buildCase({ product: products[0], reference: 'AS-1', form, messages: [], file: { kind: 'report', text: 'device-12 is off' }, names })
+  assert.match(message, /Extract of their support report:\ndevice-12 is off\n\nNames in the extract:\ndevice-12 = Air Pump/, 'a report can go without a chat')
 })
 
 test('an extract has a fixed largest size, other text is cleaned too, and other files are refused', () => {

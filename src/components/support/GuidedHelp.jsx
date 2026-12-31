@@ -87,8 +87,8 @@ export default function GuidedHelp({ product, assistantOff, onHandover }) {
         />
         {product.log && !assistantOff && (
           <p className="text-sm text-gray-700">
-            Did you save a report or a log in the app?{' '}
-            <button type="button" className={textLink} onClick={() => handOver([])}>Give it to the assistant</button>
+            Did you copy or save a report or a log in the app?{' '}
+            <button type="button" className={textLink} onClick={() => onHandover({ report: 'any' })}>Give it to the assistant</button>
           </p>
         )}
       </div>
