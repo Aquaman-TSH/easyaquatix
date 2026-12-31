@@ -5,7 +5,9 @@ import { fileURLToPath } from 'node:url'
 import path from 'node:path'
 import { posts } from '../src/data/blog.js'
 import { products } from '../src/data/products.js'
-import { pageMeta } from '../src/data/pageMeta.js'
+import { getBlogPostMeta, pageMeta } from '../src/data/pageMeta.js'
+import { stockingAssessment } from '../src/services/aquariumTools.js'
+import { toolPath, tools } from '../src/data/tools.js'
 import { ogCardSlugs } from '../src/data/ogCards.js'
 import { DEFAULT_OG_IMAGE, SITE_URL, buildHeadTags, canonicalUrl, resolveOgImage } from '../src/lib/seo.js'
 import { blogPostingLd, productLd } from '../src/lib/structuredData.js'
@@ -88,8 +90,9 @@ test('sitemap lists every post and product once, and excludes noindex pages', ()
   for (const product of products) assert.ok(locs.includes(`${SITE_URL}/product/${product.slug}`), product.slug)
   assert.ok(!locs.includes(`${SITE_URL}/cart`), 'cart is noindex')
   assert.ok(locs.includes(`${SITE_URL}/tools`) && locs.includes(`${SITE_URL}/downloads`))
-  // 16 indexable static pages + posts + products
-  assert.equal(locs.length, 16 + posts.length + products.length)
+  for (const tool of tools) assert.ok(locs.includes(`${SITE_URL}${toolPath(tool)}`), tool.slug)
+  // 16 indexable static pages + posts + products + calculators
+  assert.equal(locs.length, 16 + posts.length + products.length + tools.length)
   // the product slugs the old hand-written sitemap listed do not exist
   assert.ok(!locs.some((loc) => loc.includes('aquatic-sentinel-pro')))
 })
@@ -148,6 +151,50 @@ test('static page titles and descriptions fit in a search result', () => {
     assert.ok(meta.title.length <= 65, `${p}: title is ${meta.title.length} characters`)
     assert.ok(meta.description.length <= 165, `${p}: description is ${meta.description.length} characters`)
   }
+})
+
+test('every calculator page has its own form, search text, charts and working links', () => {
+  const paths = new Set(getRouteEntries().map((entry) => entry.path))
+  const forms = readFileSync(path.join(root, 'src/components/tools/calculators.jsx'), 'utf8')
+  const available = forms.slice(forms.indexOf('export const calculators'))
+  assert.equal(new Set(tools.map((tool) => tool.form)).size, tools.length)
+
+  for (const tool of tools) {
+    assert.match(available, new RegExp(`['\\s]${tool.form}'?:`), `${tool.slug}: no form called ${tool.form}`)
+    assert.ok(tool.title.length <= 65, `${tool.slug}: title is ${tool.title.length} characters`)
+    assert.ok(tool.description.length <= 165, `${tool.slug}: description is ${tool.description.length} characters`)
+    assert.ok(tool.faqs.every((faq) => faq.question.endsWith('?') && faq.answer.length > 40), tool.slug)
+
+    const tables = tool.sections.flatMap((section) => [section.table, ...(section.tables ?? [])]).filter(Boolean)
+    assert.ok(tables.length > 0, `${tool.slug} has no chart`)
+    for (const { caption, columns, rows } of tables) {
+      assert.ok(rows.every((row) => row.length === columns.length), `${tool.slug}: ${caption}`)
+      assert.doesNotMatch(rows.flat().join(' '), /NaN|undefined|null/, `${tool.slug}: ${caption}`)
+      assert.equal(new Set(rows.map((row) => row[0])).size, rows.length, `${tool.slug}: a row is listed twice in ${caption}`)
+    }
+    for (const link of tool.links) {
+      if (link.to) assert.ok(paths.has(link.to), `${tool.slug} links to ${link.to}`)
+      else assert.ok(link.href.startsWith('https://as.easyaquatix.com/problems'), link.href)
+    }
+  }
+})
+
+test('the examples in the calculator text match what the calculators say', () => {
+  const answer = (slug, question) =>
+    tools.find((tool) => tool.slug === slug).faqs.find((faq) => faq.question.includes(question)).answer
+
+  const ten = stockingAssessment(10, [{ presetId: 'neon-tetra', count: 6 }])
+  assert.equal(ten.totalInches, ten.conservativeInches)
+  assert.ok(answer('fish-stocking-calculator', '10 gallon').includes(`${ten.conservativeInches} inches`))
+  const twenty = stockingAssessment(20, [{ presetId: 'betta', count: 1 }])
+  assert.ok(answer('fish-stocking-calculator', '20 gallon').includes(`${twenty.conservativeInches} inches`))
+  assert.ok(answer('aquarium-volume-calculator', 'weigh').includes('about 459 pounds'))
+})
+
+test('a long post title goes without the site name, so search results show all of it', () => {
+  const [long, short] = [posts.find((post) => post.title.length > 50), posts.find((post) => post.title.length < 40)]
+  assert.equal(getBlogPostMeta(long).title, long.title)
+  assert.equal(getBlogPostMeta(short).title, `${short.title} | Easy Aquatix`)
 })
 
 test('the pages that should rank for smart aquarium and IoT searches say so', () => {

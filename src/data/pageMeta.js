@@ -31,7 +31,7 @@ export const pageMeta = {
   },
   '/tools': {
     title: 'Free Aquarium Calculators & Tools | Easy Aquatix',
-    description: 'Free aquarium calculators for tank volume, water changes, medication dosing, parameter ranges, stocking checks and nitrogen-cycle staging.',
+    description: 'Six free fish tank calculators: tank volume, water changes, fish stocking, water parameters, nitrogen cycle and medication dose. In gallons or liters.',
   },
   '/hardware': {
     title: 'Recommended Aquarium Hardware | Easy Aquatix',
@@ -98,9 +98,16 @@ export const productNotFoundMeta = {
   noindex: true,
 }
 
+// Search results cut a title off at about 60 characters, so a long one goes without the site name.
+const MAX_TITLE = 60
+const withSiteName = (title) => {
+  const full = `${title} | ${SITE_NAME}`
+  return full.length <= MAX_TITLE ? full : title
+}
+
 export function getBlogPostMeta(post) {
   return {
-    title: `${post.title} | ${SITE_NAME}`,
+    title: withSiteName(post.title),
     description: post.excerpt,
     path: `/blog/${post.slug}`,
     // Generated card if present (scripts/generate-og-images.mjs), else the post's own
@@ -109,6 +116,14 @@ export function getBlogPostMeta(post) {
     type: 'article',
     publishedTime: post.date,
     section: post.category,
+  }
+}
+
+export function getToolMeta(tool) {
+  return {
+    title: tool.title,
+    description: tool.description,
+    path: `/tools/${tool.slug}`,
   }
 }
 

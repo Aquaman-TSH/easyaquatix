@@ -10,9 +10,10 @@
 
 import { posts } from '../src/data/blog.js'
 import { products } from '../src/data/products.js'
-import { pageMeta, notFoundMeta, getBlogPostMeta, getProductMeta } from '../src/data/pageMeta.js'
+import { tools } from '../src/data/tools.js'
+import { pageMeta, notFoundMeta, getBlogPostMeta, getProductMeta, getToolMeta } from '../src/data/pageMeta.js'
 import { buildHeadTags, canonicalUrl } from '../src/lib/seo.js'
-import { organizationLd, websiteLd, breadcrumbLd, softwareApplicationLd } from '../src/lib/structuredData.js'
+import { organizationLd, websiteLd, breadcrumbLd, calculatorLd, softwareApplicationLd } from '../src/lib/structuredData.js'
 
 export const SEO_START = '<!--seo:start-->'
 export const SEO_END = '<!--seo:end-->'
@@ -59,6 +60,22 @@ export function getRouteEntries() {
           { name: 'Blog', path: '/blog' },
           { name: post.title, path: meta.path },
         ]),
+      ],
+    })
+  }
+
+  for (const tool of tools) {
+    const meta = getToolMeta(tool)
+    entries.push({
+      path: meta.path,
+      meta,
+      jsonLd: [
+        breadcrumbLd([
+          { name: 'Home', path: '/' },
+          { name: 'Aquarium Calculators', path: '/tools' },
+          { name: tool.name, path: meta.path },
+        ]),
+        calculatorLd(tool),
       ],
     })
   }

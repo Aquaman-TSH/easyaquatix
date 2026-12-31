@@ -30,7 +30,8 @@ export default function SmartAquarium() {
             A <strong className="text-gray-900">smart aquarium</strong> is a fish tank whose equipment and sensors are
             connected, so software can watch the water, run the routine jobs and warn you when something is wrong. It is
             the <strong className="text-gray-900">Internet of Things (IoT)</strong> applied to fishkeeping: smart plugs,
-            lights, temperature probes and leak sensors that report in and take instructions.
+            lights, temperature probes and leak sensors that report in and take instructions. The part that runs lights and
+            pumps for you is often called aquarium automation.
           </p>
           <p className={bodyClass}>
             You do not need a special tank. Almost any aquarium can become one, a piece at a time, using ordinary smart

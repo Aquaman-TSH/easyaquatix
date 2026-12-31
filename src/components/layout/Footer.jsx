@@ -13,6 +13,7 @@ const quickLinks = {
   Resources: [
     { to: '/blog', label: 'Blog' },
     { to: '/smart-aquarium', label: 'Smart Aquarium Guide' },
+    { to: '/tools', label: 'Aquarium Calculators' },
     { href: `${APP_SITE_URL}/problems`, label: 'Fish Disease Guide' },
     { to: '/hardware', label: 'Recommended Hardware' },
     { to: '/faq', label: 'FAQ' },

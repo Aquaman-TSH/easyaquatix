@@ -61,6 +61,21 @@ export function blogPostingLd(post) {
   }
 }
 
+export function calculatorLd(tool) {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'WebApplication',
+    name: tool.name,
+    description: tool.description,
+    url: canonicalUrl(`/tools/${tool.slug}`),
+    applicationCategory: 'UtilitiesApplication',
+    operatingSystem: 'Any',
+    isAccessibleForFree: true,
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+    publisher: { '@id': `${SITE_URL}/#organization`, '@type': 'Organization', name: SITE_NAME },
+  }
+}
+
 export function productLd(product) {
   return {
     '@context': 'https://schema.org',
