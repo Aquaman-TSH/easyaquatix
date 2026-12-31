@@ -41,7 +41,12 @@ jobs:
           ask() { curl -sS --max-time 30 -H "Authorization: Bearer $TOKEN" "https://api.cloudflare.com/client/v4/$1"; }
 
           [ -n "$TOKEN" ] || stop "GitHub has no repository secret named AUTOPUBLISHEA."
-          case "$TOKEN" in *[[:space:]]*) stop "The saved token has a space or a line break in it. Save the token alone." ;; esac
+          # A stray space or line break around the token does no harm. More than one word does.
+          set -f; words=(${TOKEN//$'\r'/ }); set +f
+          case "${words[0]}" in curl*) stop "AUTOPUBLISHEA holds Cloudflare's example command. Save the token alone." ;; esac
+          [ "${#words[@]}" = 1 ] || stop "AUTOPUBLISHEA holds ${#words[@]} pieces of text ($(for w in "${words[@]}"; do printf '%s ' "${#w}"; done)characters). Save the token alone."
+          TOKEN=${words[0]}
+          echo "::add-mask::$TOKEN"
           if [[ "$TOKEN" =~ ^[0-9a-f]{32}$ ]]; then stop "AUTOPUBLISHEA holds an account ID. It must hold the token."; fi
 
           if [ -z "$ACCOUNT" ]; then
@@ -79,6 +84,9 @@ jobs:
       # The token is never given to the build or the tests.
       - name: Upload to Cloudflare Pages
         env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.AUTOPUBLISHEA }}
+          TOKEN: ${{ secrets.AUTOPUBLISHEA }}
           CLOUDFLARE_ACCOUNT_ID: ${{ steps.cloudflare.outputs.account }}
-        run: npx --no-install wrangler pages deploy dist --project-name easyaquatix --branch main
+        run: |
+          CLOUDFLARE_API_TOKEN=$(tr -d '[:space:]' <<< "$TOKEN")
+          export CLOUDFLARE_API_TOKEN
+          npx --no-install wrangler pages deploy dist --project-name easyaquatix --branch main
