@@ -12,6 +12,7 @@ import { products } from '../support/products/index.js'
 import { getPack } from '../support/products/packs.js'
 import { parseAnswer, parseInline, plainAnswer } from '../src/services/supportAnswer.js'
 import { buildCase, createLineReader, loadChat, newReference, problems, saveChat, writingFrom } from '../src/services/supportChat.js'
+import { describeTrail, ENDS, handoverFrom, loadTrail, nextAfter, saveTrail, startOf, stepAt } from '../src/services/supportGuided.js'
 import { createCleaner, explainNames, FILE_LIMITS, readSupportFile, restoreNames } from '../src/services/supportLog.js'
 import { log as logRules } from '../support/products/aquatic-sentinel/log.js'
 import { onRequestGet as getStatus } from '../functions/api/support/status.js'
@@ -126,7 +127,7 @@ test('the guide holds nothing but public addresses, and the browser never gets i
     assert.match(section.url, /^https:\/\/github\.com\/Aquaman-TSH\/aquasentinel-releases\/blob\/main\//)
   }
   assert.doesNotMatch(guide, /AS-Code|C:\\\\Dev/)
-  for (const file of ['src/components/support/HelpDesk.jsx', 'support/products/index.js', 'support/products/aquatic-sentinel/product.js', 'support/products/aquatic-sentinel/log.js', 'src/components/support/SupportChat.jsx']) {
+  for (const file of ['src/components/support/HelpDesk.jsx', 'support/products/index.js', 'support/products/aquatic-sentinel/product.js', 'support/products/aquatic-sentinel/log.js', 'support/products/aquatic-sentinel/guided.js', 'src/components/support/GuidedHelp.jsx', 'src/services/supportGuided.js', 'src/components/support/SupportChat.jsx']) {
     assert.doesNotMatch(read(file), /import[^\n]*(packs|rules|checks|evidence|guide\.json|lib\/)/, `${file} stays small`)
   }
 })
@@ -213,6 +214,97 @@ test('every check is complete, safe to follow, and points at checks that exist',
     for (const [other] of `${text}\n${pack.evidence}`.matchAll(/check:[a-z-]+/g)) assert.ok(pack.sections.has(other), `${id} mentions ${other}`)
     assert.doesNotMatch(text, /regedit|disable (?:the|your) firewall|0\.0\.0\.0/i, id)
   }
+})
+
+// Step-by-step help without AI.
+const withSteps = products.filter((product) => product.guided)
+const checksOf = ({ guided }) => [guided.urgent, ...guided.checks]
+const stepsOf = (product) =>
+  checksOf(product).flatMap((check) => Object.entries(check.steps).map(([name, step]) => ({ at: `${check.id}/${name}`, step })))
+
+/** Every way through a check, as trails. Fails on a loop, so nobody can go round in circles. */
+function trailsFrom(guided, at, trail = []) {
+  assert.ok(!trail.some((answer) => answer.at === at), `${at} comes back to itself: ${trail.map((t) => t.at).join(' > ')}`)
+  return stepAt(guided, at).step.choices.flatMap(([choice]) => {
+    const answers = [...trail, { at, choice }]
+    const next = nextAfter(guided, at, choice)
+    assert.ok(next && (ENDS.includes(next) || stepAt(guided, next)), `${at}: "${choice}" leads nowhere`)
+    return ENDS.includes(next) ? [{ end: next, trail: answers }] : trailsFrom(guided, next, answers)
+  })
+}
+
+test('step-by-step help never ends in nothing or goes in circles, and every step can be reached', () => {
+  assert.ok(withSteps.length > 0)
+  for (const product of withSteps) {
+    const seen = new Set()
+    for (const check of checksOf(product)) {
+      const ways = trailsFrom(product.guided, startOf(check))
+      assert.deepEqual([...new Set(ways.map((way) => way.end))].sort(), ['fixed', 'help'], check.id)
+      ways.forEach((way) => way.trail.forEach(({ at }) => seen.add(at)))
+      // What was tried goes along with the first question, so it has to leave room for one.
+      const longest = Math.max(...ways.map((way) => describeTrail(product.guided, way.trail).length))
+      assert.ok(longest < 2500, `${check.id}: ${longest} characters`)
+      // The assistant is one click away at every step, but nobody should need it out of boredom.
+      const own = ways.map((way) => way.trail.filter(({ at }) => at.startsWith(`${check.id}/`)).length)
+      assert.ok(Math.max(...own) <= 12 && Math.max(...ways.map((way) => way.trail.length)) <= 20, `${check.id} asks too many questions`)
+    }
+    for (const { at, step } of stepsOf(product)) {
+      assert.ok(seen.has(at), `${at} is never reached`)
+      const labels = step.choices.map(([label]) => label)
+      assert.ok(step.ask.endsWith('?') && labels.length > 1 && new Set(labels).size === labels.length, at)
+    }
+  }
+})
+
+test('step-by-step help names only what is in the guide, and is safe to follow', () => {
+  for (const product of withSteps) {
+    const { sections } = getPack(product.id)
+    const words = [...sections.values()].filter((section) => !section.id.startsWith('check:')).map((section) => section.text).join('\n').replace(/[*`_]/g, '').toLowerCase()
+    for (const { at, step } of stepsOf(product)) {
+      const text = `${step.text ?? ''} ${step.ask} ${step.choices.flat().join(' ')}`
+      for (const [, name] of text.matchAll(/\*\*([^*]+)\*\*/g)) {
+        for (const part of name.split('→')) assert.ok(words.includes(part.trim().toLowerCase()), `${at}: "${part.trim()}" is not in the guide`)
+      }
+      if (step.guide) assert.equal(product.guideUrl(step.guide[0]), sections.get(step.guide[0])?.url, at)
+      assert.doesNotMatch(text, /regedit|registry|factory reset|(?:turn|switch) (?:off )?(?:the |your )?firewall(?: off)?|\bMac\b/i, at)
+      assert.doesNotMatch(text, /(?:send|tell|give) us (?:your|the) (?:password|link|code|key)/i, at)
+    }
+  }
+})
+
+test('the answers become a note for whoever goes on, and nothing without answers', () => {
+  const [{ guided }] = withSteps
+  const start = 'devices-offline/count'
+  const trail = [{ at: start, choice: 'One' }, { at: 'devices-offline/kind', choice: 'A Kasa plug' }]
+  assert.equal(nextAfter(guided, start, 'One'), 'devices-offline/kind')
+  assert.equal(nextAfter(guided, start, 'no such button'), null)
+  assert.equal(nextAfter(guided, 'schedule-missed/due', 'Yes'), start, 'a check can go on in another one')
+  const { text, tried } = handoverFrom(guided, start, trail)
+  assert.equal(text, 'My devices show offline.')
+  assert.match(tried, /“My devices show offline”:\n- How many devices show offline\? One\n- What kind of device is it\? A Kasa plug$/)
+  assert.deepEqual(handoverFrom(guided, start, []), { text: 'My devices show offline.', tried: '' })
+  const water = { at: 'urgent/what', choice: 'Water on the floor, or a leak alarm' }
+  assert.equal(handoverFrom(guided, water.at, [water]).text, 'Water on the floor, or a leak alarm.')
+})
+
+test('the steps are kept in the browser for a day, and dropped when they no longer fit', () => {
+  const [product] = withSteps
+  const store = new Map()
+  const storage = { getItem: (k) => store.get(k) ?? null, setItem: (k, v) => store.set(k, v), removeItem: (k) => store.delete(k) }
+  const trail = [{ at: 'page-missing/which', choice: 'Home' }]
+  assert.equal(loadTrail(product, storage), null)
+  saveTrail(product, trail, storage)
+  assert.deepEqual(loadTrail(product, storage), trail)
+  assert.equal(loadTrail({ ...product, id: 'another' }, storage), null)
+  const [key] = store.keys()
+  store.set(key, JSON.stringify({ product: product.id, trail, at: Date.now() - 25 * 60 * 60 * 1000 }))
+  assert.equal(loadTrail(product, storage), null, 'after a day')
+  for (const wrong of [[{ at: 'page-missing/gone', choice: 'Home' }], [{ at: 'page-missing/which', choice: 'gone' }], [...trail, { at: 'page-missing/menu', choice: 'No' }]]) {
+    saveTrail(product, wrong, storage)
+    assert.equal(loadTrail(product, storage), null)
+  }
+  saveTrail(product, [], storage)
+  assert.equal(store.size, 0)
 })
 
 test('the evidence notes explain every event that the browser counts', () => {
@@ -652,6 +744,14 @@ test('a case is an email with a reference, what was typed, and the chat in plain
   assert.doesNotMatch(buildCase({ product, reference: 'x', form, messages: [] }).message, /Chat with/)
   assert.equal(plainAnswer('**A** b [[c#d]].'), 'A b.')
   assert.match(newReference('AS'), /^AS-[2-9A-HJKMNP-Z]{5}$/)
+})
+
+test('a case tells a person which steps were tried', () => {
+  const form = { email: 'a@b.co', title: 'Offline', problem: 'Offline.', tried: 'I tried it.', findings: '', version: '', platform: '' }
+  const messages = [{ from: 'visitor', text: 'Offline.', tried: 'I already went through it:\n- Is it back? No' }, { from: 'assistant', text: 'Try this.' }]
+  const { message } = buildCase({ product: products[0], reference: 'AS-22222', form, messages })
+  assert.match(message, /Already tried:\nI tried it\./)
+  assert.match(message, /Visitor: Offline\.\nI already went through it:\n- Is it back\? No\n\nAssistant: Try this\./)
 })
 
 test('a case brings along the findings, the extract and what its labels stand for', () => {

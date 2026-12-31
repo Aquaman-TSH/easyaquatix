@@ -10,18 +10,24 @@ import { fieldClass, labelClass, primaryButton, quietButton, textLink } from './
 
 const MAX_QUESTION = 4000
 
-/** One product's assistant: the first question, the chat, and the way out to a person. */
-export default function SupportChat({ product, siteKey, initial }) {
+/**
+ * One product's assistant: the first question, the chat, and the way out to a person.
+ * `handover` is what step-by-step help found out: { text, tried }. Without it, an earlier
+ * chat goes on.
+ */
+export default function SupportChat({ product, siteKey, initial, handover = {} }) {
   // This component is only shown in the browser, so it may look for an earlier chat right away.
   const [earlier] = useState(() => {
+    if ('text' in handover) return null // a new problem
     const saved = loadChat()
     return saved?.product === product.id ? saved : null
   })
   const [resumed, setResumed] = useState(Boolean(earlier))
   const [startedAt, setStartedAt] = useState(earlier?.startedAt ?? 0)
   const [details, setDetails] = useState(earlier?.details ?? { version: initial.version, platform: initial.platform })
-  const [text, setText] = useState('')
-  const [messages, setMessages] = useState(earlier?.messages ?? []) // { from: 'visitor' | 'assistant', text, file, links, urls, choices }
+  const [text, setText] = useState(handover.text ?? '')
+  const [tried, setTried] = useState(handover.tried ?? '')
+  const [messages, setMessages] = useState(earlier?.messages ?? []) // { from: 'visitor' | 'assistant', text, tried, file, links, urls, choices }
   const [chat, setChat] = useState(earlier?.chat ?? null)
   const [left, setLeft] = useState(earlier?.left ?? null)
   // What labels such as device-1 stand for. It never leaves the browser.
@@ -56,7 +62,7 @@ export default function SupportChat({ product, siteKey, initial }) {
     setDraft({
       title: '',
       problem: messages.find((m) => m.from === 'visitor')?.text ?? text,
-      tried: '',
+      tried: messages.find((m) => m.tried)?.tried ?? tried,
       ...own,
       byAssistant: Boolean(filled),
       version: own.version || details.version,
@@ -74,7 +80,7 @@ export default function SupportChat({ product, siteKey, initial }) {
     setProblem(null)
     setDraft(null)
     setResumed(false)
-    setMessages((all) => [...all, { from: 'visitor', text: question, file }])
+    setMessages((all) => [...all, { from: 'visitor', text: question, tried, file }])
     setText('')
     try {
       let current = chat
@@ -86,9 +92,10 @@ export default function SupportChat({ product, siteKey, initial }) {
         setChat(current)
         setStartedAt(Date.now())
       }
-      const result = await sendMessage({ chat: current, text: explainNames(question, known?.names), file, onReading: setReading })
+      const result = await sendMessage({ chat: current, text: explainNames([question, tried].filter(Boolean).join('\n\n'), known?.names), file, onReading: setReading })
       setMemory(known)
       setAdded(null)
+      setTried('')
       setChat(result.chat)
       setLeft(result.left)
       setMessages((all) => [...all, { from: 'assistant', ...result.reply }])
@@ -120,6 +127,7 @@ export default function SupportChat({ product, siteKey, initial }) {
     setProblem(null)
     setDraft(null)
     setText('')
+    setTried('')
   }
 
   const sendOnEnter = (event) => {
@@ -147,6 +155,7 @@ export default function SupportChat({ product, siteKey, initial }) {
               {message.from === 'visitor' ? (
                 <div className="ml-auto max-w-[85%] w-fit rounded-2xl rounded-br-sm bg-primary-700 text-white px-4 py-3 text-sm whitespace-pre-wrap break-words">
                   <span className="sr-only">You: </span>{restoreNames(message.text, names)}
+                  {message.tried && <span className="block mt-1 text-xs text-primary-100">With the steps you already tried</span>}
                   {message.file && <span className="block mt-1 text-xs text-primary-100">With an extract of your {message.file.kind === 'report' ? 'support report' : message.file.kind === 'log' ? 'diagnostic log' : 'file'}</span>}
                 </div>
               ) : (
@@ -204,12 +213,19 @@ export default function SupportChat({ product, siteKey, initial }) {
                   onChange={(e) => setText(e.target.value)}
                   onKeyDown={started ? sendOnEnter : undefined}
                   required={!added}
-                  maxLength={MAX_QUESTION}
+                  maxLength={MAX_QUESTION - tried.length}
                   rows={started ? 2 : 4}
                   aria-describedby="support-note"
                   className={fieldClass}
                 />
               </div>
+
+              {tried && (
+                <details className="rounded-lg border border-gray-200 bg-gray-50 px-4 py-3 text-sm text-gray-700">
+                  <summary className="cursor-pointer font-medium">The steps you already tried go with it</summary>
+                  <p className="mt-2 whitespace-pre-line">{tried}</p>
+                </details>
+              )}
 
               {!started && !text && product.starters && (
                 <div className="flex flex-wrap gap-2" role="group" aria-label="Common problems">
