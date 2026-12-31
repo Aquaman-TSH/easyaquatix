@@ -6,7 +6,7 @@ import { answerQuestion, checkLinks, requestFor, SupportError, takeChoices } fro
 import { buildGuide, githubAnchor, splitFile } from '../support/lib/guide.js'
 import { LIMITS, readSettings } from '../support/lib/http.js'
 import { Limits, VISITOR_LIMITS } from '../support/lib/limits.js'
-import { costOf, models, worstCaseCost } from '../support/lib/models.js'
+import { costOf, DEFAULT_MODEL, models, worstCaseCost } from '../support/lib/models.js'
 import { openChat, signChat, visitorCode } from '../support/lib/signing.js'
 import { products } from '../support/products/index.js'
 import { getPack } from '../support/products/packs.js'
@@ -504,6 +504,9 @@ test('the assistant stays off unless it is switched on and every setting is ther
   assert.equal(readSettings(fullEnv({ SUPPORT_AGENT: 'off' })), null)
   const quiet = console.error
   console.error = () => {}
+  assert.equal(readSettings(fullEnv()).model, DEFAULT_MODEL)
+  assert.ok(models[DEFAULT_MODEL], 'the default model has a price, or the assistant would be off')
+  assert.equal(readSettings(fullEnv({ SUPPORT_MODEL: 'claude-opus-5-6' })).model, 'claude-opus-5-6')
   assert.equal(readSettings(fullEnv({ SUPPORT_MODEL: 'nonsense' })), null)
   assert.equal(readSettings(fullEnv({ SUPPORT_MONTHLY_CAP_USD: 'lots' })), null)
   console.error = quiet

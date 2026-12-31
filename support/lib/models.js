@@ -9,7 +9,10 @@ export const models = {
   'claude-haiku-5-5': { input: 0.1, output: 0.5, cacheRead: 0.01, cacheWrite: 0.2, fallbacks: false },
 }
 
-export const DEFAULT_MODEL = 'claude-opus-5-6'
+// Compared on 38 made-up conversations in December 2026, graded blind: Sonnet answered as well as
+// Opus for a bit over half the money. Haiku made a serious mistake in 8 to 19 of them, such as
+// putting CO2 straight on a wall outlet, so don't choose it on price alone.
+export const DEFAULT_MODEL = 'claude-sonnet-5-6'
 
 // A declined request can be answered by an older model. Count it at the dearest one.
 const FALLBACK_PRICE = { input: 5, output: 25, cacheRead: 0.5, cacheWrite: 10 }
