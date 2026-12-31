@@ -31,10 +31,11 @@ export const platforms = [
     detail: 'Windows 10 or 11 (64-bit)',
     fileHint: 'AquaSentinel-Setup-<version>.exe',
     assetPattern: /^AquaSentinel-Setup-.+\.exe$/i,
-    requirements: ['Windows 10 or 11 (64-bit)', '4 GB of memory (8 GB recommended)', 'About 300 MB of disk space'],
+    requirements: ['Windows 10 or 11 (64-bit)', '4 GB of memory (8 GB recommended)', 'About 750 MB of disk space'],
     steps: [
       'Download the installer and run it.',
       'If Windows shows "Windows protected your PC", click More info, then Run anyway. It appears because beta installers are not code-signed yet, not because Windows found a problem with the file.',
+      'If Setup opens and goes away again, restart your computer and run it once more. An earlier Setup may still be open where you cannot see it.',
       'Choose an install folder (the default is fine). The installer adds a desktop shortcut and a Start Menu entry.',
       'Start Aquatic Sentinel. After this first install, updates install themselves and your data is kept.',
     ],

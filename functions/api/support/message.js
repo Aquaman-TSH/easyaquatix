@@ -78,7 +78,7 @@ export async function onRequestPost({ request, env, waitUntil }) {
       })
       chat.turns.push({ question, answer: answer.text, sections: answer.sections, ...(file && { file }) })
       await send({
-        reply: { text: answer.text, links: answer.links, urls: answer.urls, choices: answer.choices, case: answer.case },
+        reply: { text: answer.text, links: answer.links, urls: answer.urls, choices: answer.choices, fields: answer.fields, case: answer.case },
         chat: await signChat(chat, settings.turnstileSecret),
         left: LIMITS.messagesPerChat - chat.turns.length,
       })
