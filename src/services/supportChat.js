@@ -103,6 +103,13 @@ export function newReference(prefix) {
   return `${prefix}-${[...bytes].map((byte) => CODE_LETTERS[byte % CODE_LETTERS.length]).join('')}`
 }
 
+/** What a person gets of a file: the extract, and what its labels stand for. */
+export function forPerson(text, names = {}) {
+  const extract = text.slice(0, MAX_EXTRACT_CHARS)
+  const key = Object.entries(names).filter(([made]) => !made.startsWith('net-') && new RegExp(`\\b${made}\\b`).test(extract))
+  return { extract, names: key.map(([made, name]) => `${made} = ${name}`).join('\n') }
+}
+
 /** The email that a case becomes. `file` is the last extract that was added, `names` what its labels mean. */
 export function buildCase({ product, reference, form, messages, file, names = {} }) {
   const line = (label, value) => (value.trim() ? `${label}: ${value.trim()}\n` : '')
@@ -113,8 +120,7 @@ export function buildCase({ product, reference, form, messages, file, names = {}
   if (transcript.length > MAX_TRANSCRIPT_CHARS) {
     transcript = `[earlier messages left out]\n${transcript.slice(-MAX_TRANSCRIPT_CHARS)}`
   }
-  const extract = file ? file.text.slice(0, MAX_EXTRACT_CHARS) : ''
-  const key = Object.entries(names).filter(([made]) => !made.startsWith('net-') && extract.includes(made))
+  const extract = forPerson(file?.text ?? '', names)
   return {
     email: form.email.trim(),
     subject: `[Support ${reference}] ${product.name}: ${form.title.trim()}`,
@@ -124,8 +130,8 @@ export function buildCase({ product, reference, form, messages, file, names = {}
       part('Already tried', form.tried) +
       part('What the assistant found', form.findings) +
       part('Chat with the assistant', transcript) +
-      part(`Extract of their ${file?.kind === 'report' ? 'support report' : 'file'}`, extract) +
-      part('Names in the extract', key.map(([made, name]) => `${made} = ${name}`).join('\n')),
+      part(`Extract of their ${file?.kind === 'report' ? 'support report' : 'file'}`, extract.extract) +
+      part('Names in the extract', extract.names),
   }
 }
 

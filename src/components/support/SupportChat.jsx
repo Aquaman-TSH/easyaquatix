@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import { loadChat, problemFor, saveChat, sendMessage, startChat, writingFrom } from '../../services/supportChat'
 import { explainNames, restoreNames } from '../../services/supportLog'
 import AddFile from './AddFile'
@@ -13,8 +13,8 @@ const MAX_QUESTION = 4000
 
 /**
  * One product's assistant: the first question, the chat, and the way out to a person.
- * `handover` is what step-by-step help found out: { text, tried }. Without it, an earlier
- * chat goes on.
+ * `handover` is what step-by-step help found out: { text, tried }. Without them, an earlier
+ * chat goes on. Its `report` says that they come with a report: see AddFile.
  */
 export default function SupportChat({ product, siteKey, initial, handover = {} }) {
   // This component is only shown in the browser, so it may look for an earlier chat right away.
@@ -34,6 +34,8 @@ export default function SupportChat({ product, siteKey, initial, handover = {} }
   // What labels such as device-1 stand for. It never leaves the browser.
   const [memory, setMemory] = useState(earlier?.memory)
   const [added, setAdded] = useState(null)
+  const [report, setReport] = useState(handover.report)
+  const [, setParams] = useSearchParams()
   const [working, setWorking] = useState(false)
   const [reading, setReading] = useState([])
   const [problem, setProblem] = useState(null)
@@ -97,6 +99,11 @@ export default function SupportChat({ product, siteKey, initial, handover = {} }
       const result = await sendMessage({ chat: current, text: explainNames([question, tried].filter(Boolean).join('\n\n'), known?.names), file, onReading: setReading })
       setMemory(known)
       setAdded(null)
+      if (file && report) {
+        setReport(undefined)
+        // So that a reload does not ask for the same report again.
+        setParams((params) => { params.delete('report'); return params }, { replace: true, preventScrollReset: true })
+      }
       setTried('')
       setChat(result.chat)
       setLeft(result.left)
@@ -141,6 +148,10 @@ export default function SupportChat({ product, siteKey, initial, handover = {} }
 
   const waitingForCheck = !chat && !check.token && !check.failed
   const full = left === 0
+  const addFile = product.log && (
+    // In a chat the assistant may have asked for a report, so offer both ways there.
+    <AddFile product={product} added={added} memory={memory} onChange={setAdded} disabled={working} report={report ?? (started ? 'any' : undefined)} />
+  )
 
   return (
     <div className="space-y-6">
@@ -183,7 +194,7 @@ export default function SupportChat({ product, siteKey, initial, handover = {} }
       )}
 
       {draft ? (
-        <CaseForm key={messages.length} product={product} draft={draft} messages={messages} file={messages.findLast((m) => m.file)?.file} names={names} onCancel={() => setDraft(null)} />
+        <CaseForm key={messages.length} product={product} draft={draft} messages={messages} file={messages.findLast((m) => m.file)?.file} waiting={added} memory={memory} report={report} onCancel={() => setDraft(null)} />
       ) : (
         <>
           {answered && !working && (
@@ -207,6 +218,7 @@ export default function SupportChat({ product, siteKey, initial, handover = {} }
             </div>
           ) : (
             <form onSubmit={ask} className="space-y-5">
+              {report && addFile}
               <div>
                 <label htmlFor="support-question" className={labelClass}>{!started ? "What's going wrong?" : fields.length > 0 && !working ? 'Or write a reply' : 'Your reply'}</label>
                 <textarea
@@ -256,7 +268,7 @@ export default function SupportChat({ product, siteKey, initial, handover = {} }
                 </div>
               )}
 
-              {product.log && <AddFile product={product} added={added} memory={memory} onChange={setAdded} disabled={working} />}
+              {!report && addFile}
 
               {!chat && (
                 <BotCheck

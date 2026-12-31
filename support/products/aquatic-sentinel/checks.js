@@ -10,9 +10,10 @@ export const checks = [
 1. In the left menu, near the bottom, click Get Help. If it is not there, their version does not have it yet: use check:diagnostic-log instead, and mention that updating brings it.
 2. Press Run the check. It takes up to a minute and switches nothing on or off.
 3. Read what it says: every line is fine, a warning or a problem, in plain words. It may already name the cause.
-4. Press Save report, come back to this page, press "Add a log or report" under the message box and choose the file.
+4. Press Send to support. It copies the report and opens this support page in their browser. There they press "Add the report you copied" and then Send. If the browser asks whether the page may see what was copied, they allow it; if it does not work, pressing Ctrl + V on the page (⌘ + V on a Macintosh) does the same.
+   No Send to support button? Then press Save report, come back to this page, press "Add a log or report" and choose the file, or drag the file onto this page.
 
-They can read what is sent before they send it. Names of devices and addresses are replaced by labels.
+If this chat is not on the page that opened, it opened in another browser: they can come back to this one and press "Add the report you copied" here. They can read what is sent before they send it. Names of devices and addresses are replaced by labels.
 
 If they are writing to you from another device, such as a phone, the file is on the computer: they can open this page there and start a chat with the file, or send themselves the file.`,
   },
@@ -26,7 +27,7 @@ If they are writing to you from another device, such as a phone, the file is on 
 2. Is "Write debug log to file" ticked? If not, tick it now. Then the problem has to happen once more, or make it happen: refresh the device that is offline, or wait for the next schedule.
 3. Windows and Macintosh: press Open Folder. The file is aquasentinel-debug.log. Older parts end in .1, .2 and so on, with .1 the most recent of them.
    Linux server and Android: press Download Log, in the browser on that same machine. It is not offered through remote access.
-4. Back on this page, press "Add a log or report" under the message box and choose the file. If they know when it went wrong, have them fill in that time: the extract is then about that moment.
+4. Back on this page, press "Add a log or report" near the message box and choose the file, or drag the file from the folder onto this page. If they know when it went wrong, have them fill in that time: the extract is then about that moment.
 
 The browser cleans the file on their own computer and shows what will be sent. They must not post the raw file anywhere public: it can contain their remote access link.
 
