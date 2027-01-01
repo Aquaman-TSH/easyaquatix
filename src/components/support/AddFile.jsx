@@ -12,21 +12,30 @@ const forField = (ms) => new Date(ms - new Date(ms).getTimezoneOffset() * 60000)
  * in their browser; only the extract that they can read below goes with it.
  * `added` is { name, file, around } with what readSupportFile returned, or null.
  *
- * There are four ways in: choose a file, drop one anywhere on the page, press "Add the report
- * you copied", or paste. `report` says that the app sent them here: 'copied' or 'saved', or
- * 'any' when they said themselves that they have one. `toPerson` is for the form that goes to
- * a person, who gets the names of the devices as well.
+ * There are four ways in: choose a file, drop one anywhere on the page, take the copy with a
+ * button, or paste. `report` says that the app sent them here: 'copied' or 'saved', or 'any'
+ * when they said themselves that they have one. `toPerson` is for the form that goes to a
+ * person, who gets the names of the devices as well.
+ *
+ * For the assistant, `onChange` gets true as its second argument when a report is to be sent
+ * right away: one press is enough, and nobody has to look for a second button. "Look at it
+ * first" is for those who want to read it before. `children` is the question field; with it,
+ * this is a card that holds all there is to do. `waiting` is true while it is about to go.
  */
-export default function AddFile({ product, added, memory, onChange, disabled, report, toPerson }) {
+export default function AddFile({ product, added, memory, onChange, disabled, report, toPerson, waiting, children }) {
   const picker = useRef(null)
   const box = useRef(null)
+  const looking = useRef(false) // they want to read the file before it goes
   const latest = useRef(0) // only the newest reading counts, when the time is changed quickly
   const [state, setState] = useState('idle') // 'idle' | 'reading' | a sentence that says what is wrong
-  const [pasting, setPasting] = useState(false) // the browser did not let us read the copy, so they paste it
+  // The browser did not let us read the copy, so they paste it: false | 'send' | 'look'
+  const [pasting, setPasting] = useState(false)
   const [over, setOver] = useState(false) // a file is being dragged over the page
   const { log } = product
+  const sentByApp = report === 'copied' || report === 'saved'
+  const card = sentByApp || Boolean(children)
 
-  const read = async (file, around) => {
+  const read = async (file, { around, now = false } = {}) => {
     if (file.size > FILE_LIMITS.bytes) {
       setState('That file is too large. Please choose one of up to 30 MB.')
       return
@@ -40,7 +49,7 @@ export default function AddFile({ product, added, memory, onChange, disabled, re
       if (turn !== latest.current) return
       const result = readSupportFile(source, log, { memory, around })
       if (result) {
-        onChange({ name: file.name, file, around, ...result })
+        onChange({ name: file.name, file, around, ...result }, now && !toPerson && result.kind === 'report')
         setPasting(false)
       }
       setState(result ? 'idle' : 'That does not look like a log or a text file. Please choose another one.')
@@ -52,35 +61,36 @@ export default function AddFile({ product, added, memory, onChange, disabled, re
   }
 
   // Whatever else was copied is none of our business: only a report is taken, and nothing is shown.
-  const take = (text) => {
-    if (isReport(text, log)) read(new File([text.trimStart()], `Report from ${product.name}`))
+  const take = (text, now) => {
+    if (isReport(text, log)) read(new File([text.trimStart()], `Report from ${product.name}`), { now })
     else setState(`What you copied is not a report from ${product.name}. ${log.copyAgain}`)
   }
 
-  const readCopied = async () => {
+  const readCopied = async (how) => {
     setState('idle')
     let text
     try {
       text = await navigator.clipboard.readText()
     } catch {
-      setPasting(true) // refused, or this browser cannot do it
+      setPasting(how) // refused, or this browser cannot do it
       return
     }
-    take(text)
+    take(text, how === 'send')
   }
+  const pasted = (text) => take(text, pasting ? pasting === 'send' : card)
 
   const onPaste = useEffectEvent((event) => {
     const text = event.clipboardData?.getData('text') ?? ''
     // Pasting anything else, anywhere else, is ordinary typing.
     if (disabled || !(isReport(text, log) || event.target.id === 'report-paste')) return
     event.preventDefault()
-    take(text)
+    pasted(text)
   })
   const onDrag = useEffectEvent((event) => {
     if (!event.dataTransfer?.types.includes('Files')) return
     event.preventDefault() // or the browser opens the file instead of this page
     setOver(event.type === 'dragover' && !disabled)
-    if (event.type === 'drop' && !disabled && event.dataTransfer.files[0]) read(event.dataTransfer.files[0])
+    if (event.type === 'drop' && !disabled && event.dataTransfer.files[0]) read(event.dataTransfer.files[0], { now: card })
   })
   useEffect(() => {
     const paste = (event) => onPaste(event)
@@ -98,8 +108,21 @@ export default function AddFile({ product, added, memory, onChange, disabled, re
     }
   }, [])
 
+  const choose = (look) => {
+    looking.current = look
+    picker.current.click()
+  }
+
   const busy = disabled || state === 'reading'
-  const sentByApp = report === 'copied' || report === 'saved'
+  const words = toPerson
+    ? report === 'copied'
+      ? { title: 'Your report is ready to add', text: `${product.name} copied it for you. If your browser asks whether this page may see it, allow it.` }
+      : { title: 'Your report is saved on your computer', text: 'Drag the file onto this page, or choose it here.' }
+    : {
+        copied: { title: 'Your report is ready', text: `${product.name} copied it for you. The assistant reads it and tells you what it found and what to do next.` },
+        saved: { title: 'Your report is saved on your computer', text: 'Choose it here or drag it onto this page. The assistant reads it right away and tells you what it found and what to do next.' },
+        any: { title: 'Your report or log', text: 'Did you copy a report in the app? Press Analyze my report. Did you save one, or a log? Choose the file or drag it onto this page.' },
+      }[report]
   const person = toPerson && added && forPerson(added.extract, added.memory.names)
 
   return (
@@ -113,7 +136,7 @@ export default function AddFile({ product, added, memory, onChange, disabled, re
         onChange={(event) => {
           const [file] = event.target.files
           event.target.value = ''
-          if (file) read(file)
+          if (file) read(file, { now: card && !looking.current })
         }}
       />
       {over && (
@@ -122,26 +145,38 @@ export default function AddFile({ product, added, memory, onChange, disabled, re
         </div>
       )}
       {!added && (
-        <div className={sentByApp ? 'space-y-3 rounded-xl border border-primary-200 bg-primary-50 p-4' : ''}>
-          {sentByApp && (
+        <div className={card ? 'space-y-4 rounded-xl border border-primary-200 bg-primary-50 p-4 sm:p-5' : ''}>
+          {card && (
             <p className="text-sm text-gray-700">
-              <span className="block font-semibold text-gray-900">{report === 'copied' ? 'Your report is ready to add' : 'Your report is saved on your computer'}</span>
-              {report === 'copied' ? `${product.name} copied it for you. If your browser asks whether this page may see it, allow it.` : 'Drag the file onto this page, or choose it here.'}
+              <span className="block text-base font-semibold text-gray-900">{words.title}</span>
+              {words.text}
             </p>
           )}
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+          {children}
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
             {report && report !== 'saved' && (
-              <button type="button" className={sentByApp ? primaryButton : quietButton} disabled={busy} onClick={readCopied}>
-                {sentByApp && state === 'reading' ? 'Reading the report…' : 'Add the report you copied'}
+              <button type="button" className={card ? primaryButton : quietButton} disabled={busy} onClick={() => readCopied('send')}>
+                {card && state === 'reading' ? 'Reading the report…' : toPerson ? 'Add the report you copied' : card ? 'Analyze my report' : 'Analyze a copied report'}
               </button>
             )}
-            <button type="button" className={report === 'copied' ? `${textLink} text-sm` : quietButton} disabled={busy} onClick={() => picker.current.click()}>
-              {!sentByApp && state === 'reading' ? 'Reading the file…' : report === 'copied' ? 'Choose a file instead' : 'Add a log or report'}
+            {card && !toPerson && report !== 'saved' && (
+              <button type="button" className={`${textLink} text-sm`} disabled={busy} onClick={() => readCopied('look')}>Look at it first</button>
+            )}
+            <button
+              type="button"
+              className={report === 'saved' && !toPerson ? primaryButton : card && report !== 'saved' ? `${textLink} text-sm` : quietButton}
+              disabled={busy}
+              onClick={() => choose(false)}
+            >
+              {state === 'reading' && (!card || report === 'saved') ? 'Reading the file…' : card && report !== 'saved' ? 'Choose a file instead' : card && !toPerson ? 'Choose the report' : 'Add a log or report'}
             </button>
-            {!sentByApp && <span className="text-xs text-gray-500">Optional. It is cleaned on your device first.</span>}
+            {report === 'saved' && !toPerson && (
+              <button type="button" className={`${textLink} text-sm`} disabled={busy} onClick={() => choose(true)}>Look at it first</button>
+            )}
+            {!card && <span className="text-xs text-gray-500">Optional. It is cleaned on your device first.</span>}
           </div>
           {pasting && (
-            <div className={sentByApp ? '' : 'mt-4'}>
+            <div className={card ? '' : 'mt-4'}>
               <label htmlFor="report-paste" className={labelClass}>Your browser wants you to paste it yourself. Click in this box and press Ctrl + V. On a Macintosh press ⌘ + V, on a phone hold your finger on it.</label>
               <textarea
                 id="report-paste"
@@ -149,11 +184,17 @@ export default function AddFile({ product, added, memory, onChange, disabled, re
                 rows={2}
                 value=""
                 // Some phone keyboards put the copy in without a paste event.
-                onChange={(event) => take(event.target.value)}
+                onChange={(event) => pasted(event.target.value)}
                 placeholder="Paste here"
                 className={fieldClass}
               />
             </div>
+          )}
+          {card && !toPerson && (
+            <p className="text-xs text-gray-600">
+              {report !== 'saved' && 'If your browser asks whether this page may see what you copied, allow it. '}
+              Only a short extract goes to the assistant, without keys, links, addresses or the names of your devices. Names you gave to other things may still be in it: Look at it first shows you.
+            </p>
           )}
         </div>
       )}
@@ -165,12 +206,13 @@ export default function AddFile({ product, added, memory, onChange, disabled, re
               <p className="mt-1">
                 {added.from ? `${added.lines.toLocaleString()} lines, ${when(added.from)} to ${when(added.to)}. ` : ''}
                 {person
-                  ? 'Not sent yet. Only the short extract below goes with it, without keys or links. It has the names of your devices, so that a person can follow it.'
-                  : 'Not sent yet. Only the short extract below goes with your message, without keys, links, addresses or the names of your devices. Names you gave to other things may still be in it.'}
+                  ? 'It goes along when you press Send. Only the short extract below goes with it, without keys or links. It has the names of your devices, so that a person can follow it.'
+                  : 'Only the short extract below goes to the assistant, without keys, links, addresses or the names of your devices. Names you gave to other things may still be in it.'}
               </p>
             </div>
             <button type="button" className={`${textLink} ml-auto`} onClick={() => onChange(null)}>Remove</button>
           </div>
+          {waiting && <p role="status" className="mt-3 font-medium text-primary-800">One moment, it is about to go. If a box below asks whether you are a person, tick it.</p>}
           {added.from && (
             <div className="mt-4 max-w-xs">
               <label htmlFor="file-when" className={labelClass}>When did it go wrong? <span className="font-normal text-gray-500">(optional)</span></label>
@@ -183,7 +225,7 @@ export default function AddFile({ product, added, memory, onChange, disabled, re
                 defaultValue={added.around ? forField(added.around) : ''}
                 onChange={(event) => {
                   const around = Date.parse(event.target.value)
-                  read(added.file, Number.isNaN(around) ? undefined : around)
+                  read(added.file, { around: Number.isNaN(around) ? undefined : around })
                 }}
               />
             </div>

@@ -6,7 +6,7 @@ export const log = {
   // How a support report from the app begins.
   report: /^Aquatic Sentinel support report \d/,
 
-  // Said when somebody presses "Add the report you copied" and copied something else.
+  // Said when somebody wants their copied report analyzed and copied something else.
   copyAgain: 'In the app, press Get Help, Run the check and Send to support, then come back here.',
 
   // Where names that people gave their things appear. The group's name says what it is, and

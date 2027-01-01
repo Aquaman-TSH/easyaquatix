@@ -179,7 +179,7 @@ Everything is set in the Cloudflare dashboard, not in this public repository. Do
 
 **What a visitor can use:** 6 chats and 80 messages a day; 30 messages and 3 files in one chat, which stays open for a day (`support/lib/limits.js`, `support/lib/http.js`).
 
-**Logs and reports:** the file stays on the visitor's computer. In Aquatic Sentinel, **Send to support** copies the report and opens this page with `report=copied` in the link, and one button here takes it from the clipboard. Their browser makes an extract of at most 14,000 characters, takes out keys, links, addresses and device names, and shows it before anything is sent. If they send you a case, the extract and the real device names come with it unless they untick that.
+**Logs and reports:** the file stays on the visitor's computer. In Aquatic Sentinel, **Send to support** copies the report and opens this page with `report=copied` in the link, and **Analyze my report** here takes it from the clipboard and sends it in one press. Their browser makes an extract of at most 14,000 characters first and takes out keys, links, addresses and device names. **Look at it first** shows the extract before it goes; afterwards it stays readable in the chat. If they send you a case, the extract and the real device names come with it unless they untick that.
 
 ### After each app release
 
