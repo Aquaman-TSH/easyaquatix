@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useEffectEvent, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { loadChat, problemFor, saveChat, sendMessage, startChat, writingFrom } from '../../services/supportChat'
 import { explainNames, restoreNames } from '../../services/supportLog'
@@ -34,6 +34,7 @@ export default function SupportChat({ product, siteKey, initial, handover = {} }
   // What labels such as device-1 stand for. It never leaves the browser.
   const [memory, setMemory] = useState(earlier?.memory)
   const [added, setAdded] = useState(null)
+  const [going, setGoing] = useState(false) // the report goes as soon as the check for people is through
   const [report, setReport] = useState(handover.report)
   const [, setParams] = useSearchParams()
   const [working, setWorking] = useState(false)
@@ -63,6 +64,7 @@ export default function SupportChat({ product, siteKey, initial, handover = {} }
 
   const openCase = (filled, known = names) => {
     const own = Object.fromEntries(Object.entries(filled ?? {}).map(([field, value]) => [field, restoreNames(value, known)]))
+    setGoing(false) // it goes along with the form now
     setDraft({
       title: '',
       problem: messages.find((m) => m.from === 'visitor')?.text ?? text,
@@ -75,11 +77,12 @@ export default function SupportChat({ product, siteKey, initial, handover = {} }
   }
 
   const send = async (words) => {
-    const question = words.trim() || (added ? 'Here is my file.' : '')
+    const question = words.trim() || (added ? `Please analyze ${added.kind === 'report' ? 'my report' : 'this file'}.` : '')
     if (!question || working || (!chat && !check.token)) return
     const file = added && { kind: added.kind, text: added.extract }
     const known = added?.memory ?? memory
     setWorking(true)
+    setGoing(false)
     setReading([])
     setProblem(null)
     setDraft(null)
@@ -120,6 +123,17 @@ export default function SupportChat({ product, siteKey, initial, handover = {} }
     }
   }
 
+  const ready = Boolean(chat || check.token)
+  const sendReport = useEffectEvent(() => send(text))
+  useEffect(() => {
+    if (going && added && ready) sendReport()
+  }, [going, added, ready])
+
+  const add = (file, now = false) => {
+    setAdded(file)
+    setGoing(now)
+  }
+
   const ask = (event) => {
     event.preventDefault()
     send(text)
@@ -132,7 +146,7 @@ export default function SupportChat({ product, siteKey, initial, handover = {} }
     setChat(null)
     setLeft(null)
     setMemory(undefined)
-    setAdded(null)
+    add(null)
     setProblem(null)
     setDraft(null)
     setText('')
@@ -146,11 +160,36 @@ export default function SupportChat({ product, siteKey, initial, handover = {} }
     }
   }
 
-  const waitingForCheck = !chat && !check.token && !check.failed
+  const waitingForCheck = !ready && !check.failed
   const full = left === 0
-  const addFile = product.log && (
+  // They came with a report, and it is not here yet: one card holds all there is to do.
+  const card = Boolean(report && !added)
+  const question = (
+    <div>
+      <label htmlFor="support-question" className={labelClass}>
+        {report ? <>{started ? 'Anything to add?' : "What's going wrong?"} <span className="font-normal text-gray-500">(optional)</span></> : !started ? "What's going wrong?" : fields.length > 0 && !working ? 'Or write a reply' : 'Your reply'}
+      </label>
+      <textarea
+        id="support-question"
+        ref={input}
+        value={text}
+        onChange={(e) => setText(e.target.value)}
+        onKeyDown={started && !card ? sendOnEnter : undefined}
+        required={!added && !card}
+        maxLength={MAX_QUESTION - tried.length}
+        rows={started || report ? 2 : 4}
+        placeholder={started && !report ? 'Type your answer here' : undefined}
+        aria-describedby="support-note"
+        className={fieldClass}
+      />
+    </div>
+  )
+  // While the assistant goes through a file, the chat says so.
+  const addFile = product.log && !(working && added) && (
     // In a chat the assistant may have asked for a report, so offer both ways there.
-    <AddFile product={product} added={added} memory={memory} onChange={setAdded} disabled={working} report={report ?? (started ? 'any' : undefined)} />
+    <AddFile product={product} added={added} memory={memory} onChange={add} disabled={working} waiting={going && waitingForCheck} report={report ?? (started ? 'any' : undefined)}>
+      {card && question}
+    </AddFile>
   )
 
   return (
@@ -169,7 +208,12 @@ export default function SupportChat({ product, siteKey, initial, handover = {} }
                 <div className="ml-auto max-w-[85%] w-fit rounded-2xl rounded-br-sm bg-primary-700 text-white px-4 py-3 text-sm whitespace-pre-wrap break-words">
                   <span className="sr-only">You: </span>{restoreNames(message.text, names)}
                   {message.tried && <span className="block mt-1 text-xs text-primary-100">With the steps you already tried</span>}
-                  {message.file && <span className="block mt-1 text-xs text-primary-100">With an extract of your {message.file.kind === 'report' ? 'support report' : message.file.kind === 'log' ? 'diagnostic log' : 'file'}</span>}
+                  {message.file && (
+                    <details className="mt-1 text-xs text-primary-100">
+                      <summary className="cursor-pointer">With an extract of your {message.file.kind === 'report' ? 'support report' : message.file.kind === 'log' ? 'diagnostic log' : 'file'}. See what was sent</summary>
+                      <pre className="mt-2 max-h-60 overflow-auto rounded-lg bg-primary-900 p-3 whitespace-pre-wrap break-words">{message.file.text}</pre>
+                    </details>
+                  )}
                 </div>
               ) : (
                 <div className="max-w-[95%] rounded-2xl rounded-bl-sm bg-gray-50 border border-gray-200 px-4 py-3 text-sm text-gray-700 break-words">
@@ -181,7 +225,7 @@ export default function SupportChat({ product, siteKey, initial, handover = {} }
           ))}
           {working && (
             <p className="text-sm text-gray-500 motion-safe:animate-pulse">
-              {reading.length > 0 ? `Looking up: ${reading.join(', ')}…` : added ? 'Going through your file…' : 'Looking into it…'}
+              {reading.length > 0 ? `Looking up: ${reading.join(', ')}…` : added ? `Going through your ${added.kind === 'report' ? 'report' : 'file'}…` : 'Looking into it…'}
             </p>
           )}
         </div>
@@ -219,22 +263,7 @@ export default function SupportChat({ product, siteKey, initial, handover = {} }
           ) : (
             <form onSubmit={ask} className="space-y-5">
               {report && addFile}
-              <div>
-                <label htmlFor="support-question" className={labelClass}>{!started ? "What's going wrong?" : fields.length > 0 && !working ? 'Or write a reply' : 'Your reply'}</label>
-                <textarea
-                  id="support-question"
-                  ref={input}
-                  value={text}
-                  onChange={(e) => setText(e.target.value)}
-                  onKeyDown={started ? sendOnEnter : undefined}
-                  required={!added}
-                  maxLength={MAX_QUESTION - tried.length}
-                  rows={started ? 2 : 4}
-                  placeholder={started ? 'Type your answer here' : undefined}
-                  aria-describedby="support-note"
-                  className={fieldClass}
-                />
-              </div>
+              {!card && question}
 
               {tried && (
                 <details className="rounded-lg border border-gray-200 bg-gray-50 px-4 py-3 text-sm text-gray-700">
@@ -243,7 +272,7 @@ export default function SupportChat({ product, siteKey, initial, handover = {} }
                 </details>
               )}
 
-              {!started && !text && product.starters && (
+              {!started && !report && !text && product.starters && (
                 <div className="flex flex-wrap gap-2" role="group" aria-label="Common problems">
                   {product.starters.map((starter) => (
                     <button key={starter} type="button" className={quietButton} onClick={() => { setText(starter); input.current?.focus() }}>{starter}</button>
@@ -251,7 +280,8 @@ export default function SupportChat({ product, siteKey, initial, handover = {} }
                 </div>
               )}
 
-              {!started && (
+              {/* A report says both by itself. */}
+              {!started && !report && (
                 <div className="grid sm:grid-cols-2 gap-5">
                   <div>
                     <label htmlFor="support-platform" className={labelClass}>What are you using it on? <span className="font-normal text-gray-500">(optional)</span></label>
@@ -285,9 +315,13 @@ export default function SupportChat({ product, siteKey, initial, handover = {} }
               )}
 
               <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
-                <button type="submit" disabled={working || !(text.trim() || added) || (!chat && !check.token)} className={primaryButton}>
-                  {started ? 'Send' : waitingForCheck && (text.trim() || added) ? 'One moment…' : 'Get help'}
-                </button>
+                {card ? text.trim() && (
+                  <button type="submit" disabled={working || !ready} className={`${textLink} text-sm`}>Send without the report</button>
+                ) : (
+                  <button type="submit" disabled={working || !(text.trim() || added) || !ready} className={primaryButton}>
+                    {waitingForCheck && (text.trim() || added) ? 'One moment…' : added && !working ? `Analyze ${added.kind === 'report' ? 'my report' : 'this file'}` : started ? 'Send' : 'Get help'}
+                  </button>
+                )}
                 {!answered && !working && (
                   <button type="button" className={`${textLink} text-sm`} onClick={() => openCase()}>Send it to a person instead</button>
                 )}

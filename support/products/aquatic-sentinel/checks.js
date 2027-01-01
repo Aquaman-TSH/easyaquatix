@@ -10,10 +10,10 @@ export const checks = [
 1. In the left menu, near the bottom, click Get Help. If it is not there, their version does not have it yet: use check:diagnostic-log instead, and mention that updating brings it.
 2. Press Run the check. It takes up to a minute and switches nothing on or off.
 3. Read what it says: every line is fine, a warning or a problem, in plain words. It may already name the cause.
-4. Press Send to support. It copies the report and opens this support page in their browser. There they press "Add the report you copied" and then Send. If the browser asks whether the page may see what was copied, they allow it; if it does not work, pressing Ctrl + V on the page (⌘ + V on a Macintosh) does the same.
-   No Send to support button? Then press Save report, come back to this page, press "Add a log or report" and choose the file, or drag the file onto this page.
+4. Press Send to support. It copies the report and opens this support page in their browser. There they press "Analyze my report", and it comes to you at once. If the browser asks whether the page may see what was copied, they allow it; if it does not work, pressing Ctrl + V on the page (⌘ + V on a Macintosh) does the same.
+   No Send to support button? Then press Save report, come back to this page, press "Add a log or report", choose the file and press "Analyze my report". Dragging the file onto this page works too.
 
-If this chat is not on the page that opened, it opened in another browser: they can come back to this one and press "Add the report you copied" here. They can read what is sent before they send it. Names of devices and addresses are replaced by labels.
+If this chat is not on the page that opened, it opened in another browser: they can come back to this one and press "Analyze a copied report" here. To read what is sent before it goes, they press "Look at it first" on the page that opened. Names of devices and addresses are replaced by labels.
 
 If they are writing to you from another device, such as a phone, the file is on the computer: they can open this page there and start a chat with the file, or send themselves the file.`,
   },
